@@ -1,4 +1,4 @@
-import { ArrowLeft, MoonStar, Sparkles, Star, ShoppingCart, CalendarClock, MessagesSquare, FileSearch } from 'lucide-react';
+import { ArrowLeft, MoonStar, Sparkles, Star, Orbit, ShoppingCart, CalendarClock, MessagesSquare, FileSearch } from 'lucide-react';
 import { Link } from 'wouter';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -21,8 +21,13 @@ const analyses = [
   },
   {
     icon: Star,
-    title: '星宿綜合分析',
-    description: '結合星宿命盤觀點，交叉比對八字與紫微斗數，給出綜合性的方向建議。',
+    title: '星宿分析',
+    description: '結合星宿命盤觀點，看個人特質、人際緣分與適合的發展方向。',
+  },
+  {
+    icon: Orbit,
+    title: '星盤分析',
+    description: '以出生星盤解析太陽、月亮、上升與行星落點，看性格天賦與人生課題。',
   },
 ];
 
@@ -34,8 +39,8 @@ const steps = [
   },
   {
     icon: FileSearch,
-    title: '三盤綜合分析',
-    description: '八字、紫微斗數、星宿三種命盤交叉分析，不只看單一系統。',
+    title: '多種算命綜合分析',
+    description: '八字、紫微斗數、星宿、星盤多種命盤交叉分析，不只看單一系統。',
   },
   {
     icon: MoonStar,
@@ -80,14 +85,14 @@ export default function FortuneTellingPage() {
               算命專區
             </h1>
             <p className="text-white/80 text-lg max-w-2xl leading-relaxed">
-              八字、紫微斗數、星宿綜合分析，三盤交叉比對，看清事業、財運、感情與人生走向。
+              八字、紫微斗數、星宿、星盤，多種算命綜合分析，交叉比對看清事業、財運、感情與人生走向。
             </p>
           </div>
         </section>
 
         {/* 三種分析 */}
         <section className="container px-6 py-16 md:py-20">
-          <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto">
             {analyses.map((item) => (
               <div
                 key={item.title}
@@ -112,7 +117,7 @@ export default function FortuneTellingPage() {
               />
               <div className="text-center mt-8 px-8">
                 <h2 className="text-white text-2xl font-bold mb-1">算命綜合分析</h2>
-                <p className="text-white/70 text-sm mb-3">八字・紫微斗數・星宿</p>
+                <p className="text-white/70 text-sm mb-3">八字・紫微斗數・星宿・星盤</p>
                 <p className="text-3xl font-extrabold text-white">
                   NT$<span className="text-amber-300">2,000</span>
                   <span className="text-base font-medium text-white/70"> ／次</span>
