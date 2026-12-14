@@ -28,7 +28,7 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     id: 'branding',
     titleKey: 'website.branding',
     serviceId: 'website-branding',
-    price: 15960,
+    price: 2000,
     priceNote: '一次性費用',
     cta: '請求報價',
     features: [
@@ -51,7 +51,7 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     id: 'shopping',
     titleKey: 'website.shopping',
     serviceId: 'website-shopping',
-    price: 30960,
+    price: 10000,
     priceNote: '一次性費用',
     cta: '請求報價',
     features: [
@@ -80,7 +80,7 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     id: 'blog',
     titleKey: 'website.blog',
     serviceId: 'website-blog',
-    price: 15960,
+    price: 2000,
     priceNote: '一次性費用',
     cta: '請求報價',
     features: [
@@ -101,7 +101,7 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     id: 'onepage',
     titleKey: 'website.onepage',
     serviceId: 'website-onepage',
-    price: 6800,
+    price: 1000,
     priceNote: '一次性費用',
     cta: '請求報價',
     features: [
@@ -124,7 +124,7 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     id: 'special',
     titleKey: 'website.special',
     serviceId: 'website-special',
-    price: 50000,
+    price: 2000,
     priceFrom: true,
     priceNote: '一次性費用',
     cta: '請求報價',
@@ -146,7 +146,7 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     id: 'fixedshop',
     titleKey: 'website.fixedshop',
     serviceId: 'website-fixedshop',
-    price: 30960,
+    price: 10000,
     priceNote: '一次性費用',
     cta: '請求報價',
     features: [
