@@ -188,7 +188,7 @@ function PricingCard({ planId }: { planId: string }) {
           <h2 className="text-white text-2xl font-bold mb-1">{t(plan.titleKey)}</h2>
           {isPressReleaseWriting && (
             <p className="text-3xl font-extrabold text-white">
-              NT$<span className="text-sky-300">2,000</span>
+              NT$<span className="text-sky-300">3,000</span>
             </p>
           )}
         </div>
