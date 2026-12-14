@@ -100,9 +100,9 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     id: 'press-release',
     title: '新聞稿撰寫',
     titleEn: 'Press Release',
-    description: 'NT$3,000',
-    descriptionEn: 'NT$3,000.',
-    price: 3000,
+    description: 'NT$2,000',
+    descriptionEn: 'NT$2,000.',
+    price: 2000,
   },
   {
     id: 'fortune-telling',
