@@ -28,7 +28,7 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     id: 'branding',
     titleKey: 'website.branding',
     serviceId: 'website-branding',
-    price: 42000,
+    price: 2000,
     priceNote: '一次性費用',
     cta: '請求報價',
     features: [

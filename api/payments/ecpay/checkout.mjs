@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 const serviceCatalog = new Map([
-  ['website-branding', ['形象網站', 42000]],
+  ['website-branding', ['形象網站', 2000]],
   ['website-shopping', ['購物網站', 68000]],
   ['website-blog', ['部落格網站', 34000]],
   ['website-onepage', ['一頁式網站', 16000]],

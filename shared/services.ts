@@ -17,7 +17,7 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     titleEn: 'Branding Website',
     description: '一次性費用，5 頁客製化形象網站',
     descriptionEn: 'One-time fee for a custom 5-page branding website',
-    price: 42000,
+    price: 2000,
   },
   {
     id: 'website-shopping',
