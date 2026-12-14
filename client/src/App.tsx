@@ -22,6 +22,7 @@ import ServicesPage, { VideoProductionPage } from "./pages/ServicesPage";
 import PortfolioPage from "./pages/PortfolioPage";
 import ContactPage from "./pages/ContactPage";
 import GroupBuyPage from "./pages/GroupBuyPage";
+import FortuneTellingPage from "./pages/FortuneTellingPage";
 import EnterpriseSecurityPage from "./pages/EnterpriseSecurityPage";
 import { LanguageProvider } from "./contexts/LanguageContext";
 
@@ -69,6 +70,7 @@ function Router() {
       <Route path="/portfolio" component={PortfolioPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/group-buy" component={GroupBuyPage} />
+      <Route path="/fortune-telling" component={FortuneTellingPage} />
       
       <Route path="/404" component={NotFound} />
       <Route path="/" component={Home} />

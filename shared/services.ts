@@ -105,6 +105,14 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     price: 3000,
   },
   {
+    id: 'fortune-telling',
+    title: '算命（八字・紫微斗數・星宿綜合分析）',
+    titleEn: 'Fortune Telling (BaZi, Zi Wei Dou Shu & Astrology)',
+    description: 'NT$2,000／次',
+    descriptionEn: 'NT$2,000 per session.',
+    price: 2000,
+  },
+  {
     id: 'media-geo-maintenance-basic',
     title: '網站社群經營+GEO｜基礎季度維護費',
     titleEn: 'Website Social Media + GEO | Basic Quarterly Maintenance',

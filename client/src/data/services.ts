@@ -1,4 +1,4 @@
-import { FileText, Globe, IdCard, Palette, Megaphone, Newspaper, ShieldCheck, Video } from 'lucide-react';
+import { FileText, Globe, IdCard, Palette, Megaphone, MoonStar, Newspaper, ShieldCheck, Video } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { serviceCatalog, type ServiceCatalogItem } from '@shared/services';
 import { pressReleaseMediaServices } from '@shared/pressReleaseMedia';
@@ -61,6 +61,10 @@ export const services: ServiceItem[] = [
   {
     ...serviceCatalog.find((s) => s.id === 'press-release')!,
     icon: Newspaper,
+  },
+  {
+    ...serviceCatalog.find((service) => service.id === 'fortune-telling')!,
+    icon: MoonStar,
   },
   ...pressReleaseMediaServices.map((service) => ({
     ...service,
