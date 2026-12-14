@@ -2,11 +2,11 @@ import { createHash, randomBytes } from 'node:crypto';
 
 const serviceCatalog = new Map([
   ['website-branding', ['形象網站', 2000]],
-  ['website-shopping', ['購物網站', 68000]],
-  ['website-blog', ['部落格網站', 34000]],
-  ['website-onepage', ['一頁式網站', 16000]],
-  ['website-special', ['特殊功能網站', 60000]],
-  ['website-fixedshop', ['定版式購物網站', 28000]],
+  ['website-shopping', ['購物網站', 10000]],
+  ['website-blog', ['部落格網站', 2000]],
+  ['website-onepage', ['一頁式網站', 500]],
+  ['website-special', ['特殊功能網站', 2000]],
+  ['website-fixedshop', ['定版式購物網站', 10000]],
   ['enterprise-security', ['企業資安服務', 150000]],
   ['video-production', ['影音製作', null]],
   ['business-card', ['名片設計', null]],
