@@ -42,7 +42,7 @@ export const pressReleaseMediaSeeds: PressReleaseMediaSeed[] = [
   { media: '自由電子報', price: 45000 },
   { media: '東森新聞雲', price: 45000 },
   { media: '中天新聞網', price: 30000 },
-  { media: '商業周刊網', price: 150000 },
+  { media: '商業周刊網', price: 80000 },
   { media: '信傳媒', price: 15000 },
   { media: '巴哈姆特', price: 9000 },
   { media: 'Mobile 01', price: 9000 },

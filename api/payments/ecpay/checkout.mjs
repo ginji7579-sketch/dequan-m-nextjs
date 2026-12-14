@@ -54,7 +54,7 @@ const serviceCatalog = new Map([
   ['press-release-media-pnu-n5d-ttn-i1c-hf5', ['自由電子報新聞稿刊登', 45000]],
   ['press-release-media-kfl-kq6-k34-pcu-tte', ['東森新聞雲新聞稿刊登', 45000]],
   ['press-release-media-ffx-hm1-k34-pcu-otu', ['中天新聞網新聞稿刊登', 30000]],
-  ['press-release-media-gue-ktp-go8-g7e-otu', ['商業周刊網新聞稿刊登', 150000]],
+  ['press-release-media-gue-ktp-go8-g7e-otu', ['商業周刊網新聞稿刊登', 80000]],
   ['press-release-media-fs1-fxv-hw2', ['信傳媒新聞稿刊登', 15000]],
   ['press-release-media-ik4-gqw-hqe-mm1', ['巴哈姆特新聞稿刊登', 9000]],
   ['press-release-media-25-33-2q-2x-30-2t-w-1c-1d', ['Mobile 01新聞稿刊登', 9000]],
