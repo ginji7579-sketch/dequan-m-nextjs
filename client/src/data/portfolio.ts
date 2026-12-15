@@ -11,6 +11,16 @@ export interface PortfolioItem {
 
 export const portfolioItems: PortfolioItem[] = [
   {
+    id: 'hongmen-shang-yishan',
+    title: '洪門尚義山官方網站',
+    titleEn: 'Hongmen Shang-Yishan Official Website',
+    description: '中國洪門尚義山總會官方網站，深墨藍配香檳金的高端視覺，包含組織架構、入會須知、洪門文化、最新消息、活動花絮與新聞發佈等完整頁面，並串接線上入會與聯繫表單。',
+    descriptionEn: 'The official website of Hongmen Shang-Yishan, with a deep ink-navy and champagne-gold design covering organization, membership, culture, news, events, and press pages, plus online membership and contact forms.',
+    image: '/images/hongmen_shangyishan.svg',
+    tags: ['形象網站', '社團官網'],
+    link: 'https://ginji7579-sketch.github.io/hongmen-shang-yishan/',
+  },
+  {
     id: 'freezer-shop',
     title: 'Freezer Shop - 高端服飾形象網站',
     titleEn: 'Freezer Shop - Premium Fashion Website',
