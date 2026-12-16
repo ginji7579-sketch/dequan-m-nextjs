@@ -55,8 +55,9 @@ export default function Home() {
                 <Link
                   key={s.href}
                   href={s.href}
-                  className="group relative block bg-white px-8 py-10 transition-all duration-300 hover:-translate-y-1"
+                  className="group relative block px-8 py-10 transition-all duration-300 hover:-translate-y-1"
                   style={{
+                    backgroundColor: '#FFFFFF',
                     border: '1px solid rgba(169,133,72,0.35)',
                     boxShadow: '0 6px 24px rgba(20,69,63,0.06)',
                   }}
@@ -88,8 +89,8 @@ export default function Home() {
               {values.map((v) => (
                 <div
                   key={v.title}
-                  className="bg-white/70 px-7 py-9 text-center"
-                  style={{ border: '1px solid rgba(169,133,72,0.3)' }}
+                  className="px-7 py-9 text-center"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.7)', border: '1px solid rgba(169,133,72,0.3)' }}
                 >
                   <span className="mx-auto block h-2 w-2 rotate-45" style={{ backgroundColor: '#A98548' }} aria-hidden="true" />
                   <h3 className="mt-5 text-xl font-bold tracking-wide" style={{ color: '#14453F' }}>
