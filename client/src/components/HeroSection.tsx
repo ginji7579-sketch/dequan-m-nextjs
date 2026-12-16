@@ -10,7 +10,7 @@ export default function HeroSection() {
     <section
       className="relative min-h-[calc(100vh-80px)] flex items-center overflow-hidden"
       style={{
-        backgroundImage: `url('/images/hero_bg.webp')`,
+        backgroundImage: `linear-gradient(120deg, rgba(10,42,34,0.94) 0%, rgba(16,64,50,0.88) 48%, rgba(8,34,28,0.92) 100%), url('/images/hero_bg.webp')`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
@@ -20,7 +20,7 @@ export default function HeroSection() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(105deg, rgba(7,13,11,0.82) 0%, rgba(10,18,15,0.62) 45%, rgba(10,18,15,0.18) 100%)',
+            'linear-gradient(105deg, rgba(8,38,30,0.55) 0%, rgba(14,58,46,0.35) 45%, rgba(10,44,36,0.15) 100%)',
         }}
       ></div>
 
@@ -32,7 +32,7 @@ export default function HeroSection() {
               <h1
                 className="text-3xl md:text-5xl font-bold leading-tight"
                 style={{
-                  backgroundImage: 'linear-gradient(92deg, #F2EBDD 0%, #E6C87A 55%, #C9A96A 100%)',
+                  backgroundImage: 'linear-gradient(92deg, #F9E7B2 0%, #E6C87A 45%, #C9A96A 100%)',
                   WebkitBackgroundClip: 'text',
                   backgroundClip: 'text',
                   color: 'transparent',
@@ -42,7 +42,7 @@ export default function HeroSection() {
               </h1>
             </div>
 
-            <div className="space-y-4 text-xl md:text-2xl font-semibold leading-relaxed max-w-lg mt-6" style={{ color: '#D9DFD2' }}>
+            <div className="space-y-4 text-xl md:text-2xl font-semibold leading-relaxed max-w-lg mt-6" style={{ color: '#EAD9A8' }}>
               <p>
                 {t('hero.desc')}
               </p>

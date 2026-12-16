@@ -23,8 +23,9 @@ const BlobLogo = () => {
       <mesh ref={mesh1} position={[0, 0, 0]} rotation={[0, 0, Math.PI * 0.2]}>
         <torusGeometry args={[1, 0.4, 32, 100, Math.PI * 1.5]} />
         <meshPhysicalMaterial 
-          color="#3A8E7D" 
-          roughness={0.3} 
+          color="#C9A96A"
+          metalness={0.65}
+          roughness={0.25} 
           clearcoat={1}
         />
       </mesh>
@@ -33,7 +34,8 @@ const BlobLogo = () => {
       <mesh ref={mesh2} position={[1.2, 0, 0]}>
         <sphereGeometry args={[0.5, 64, 64]} />
         <meshPhysicalMaterial 
-          color="#F28C28" 
+          color="#E6C87A"
+          metalness={0.7}
           roughness={0.2}
         />
       </mesh>
