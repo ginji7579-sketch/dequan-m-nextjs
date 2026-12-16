@@ -345,3 +345,36 @@
   [class*="bg-[#F5F1E8]"] { background-color: #F7F3EC !important; }
   [class*="bg-[#FAFAFA]"] { background-color: #FBF8F2 !important; }
 }
+
+/* 低調奢華背景：暖象牙漸層＋古銅金光暈＋細膩織紋（不改字體） */
+@layer base {
+  html {
+    background-color: #F3EDE1;
+  }
+  body {
+    background-color: #F7F3EC;
+    background-image:
+      radial-gradient(1100px 620px at 88% -8%, rgba(169, 133, 72, 0.16), rgba(169, 133, 72, 0) 62%),
+      radial-gradient(900px 560px at -12% 18%, rgba(28, 91, 84, 0.10), rgba(28, 91, 84, 0) 60%),
+      radial-gradient(1000px 700px at 50% 115%, rgba(169, 133, 72, 0.10), rgba(169, 133, 72, 0) 65%),
+      repeating-linear-gradient(45deg, rgba(169, 133, 72, 0.022) 0 1px, rgba(169, 133, 72, 0) 1px 7px),
+      linear-gradient(180deg, #FCF9F3 0%, #F7F3EC 42%, #F1E9DA 100%);
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+    background-size: auto, auto, auto, auto, 100% 100%;
+    min-height: 100vh;
+  }
+}
+
+@layer utilities {
+  /* 區塊／卡片底色與背景協調：微透暖白，讓底層漸層透出質感 */
+  [class~="bg-white"] { background-color: rgba(253, 251, 247, 0.86) !important; }
+  [class~="bg-gray-50"] { background-color: rgba(247, 243, 236, 0.72) !important; }
+  [class~="bg-gray-100"] { background-color: rgba(237, 232, 220, 0.78) !important; }
+  [class~="bg-orange-50"], [class~="bg-amber-50"] { background-color: rgba(243, 235, 221, 0.82) !important; }
+  [class~="bg-amber-100"] { background-color: rgba(238, 226, 201, 0.85) !important; }
+  [class*="bg-[#F5F1E8]"] { background-color: rgba(247, 243, 236, 0.72) !important; }
+  [class*="bg-[#FAFAFA]"], [class*="bg-[#F8FAFC]"], [class*="bg-[#F8F9FA]"] { background-color: rgba(251, 248, 242, 0.78) !important; }
+  [class*="bg-[#f2ece4]"], [class*="bg-[#F7F5F0]"], [class*="bg-[#fcfaf7]"] { background-color: rgba(246, 240, 230, 0.78) !important; }
+  [class*="bg-[#E8F3F2]"] { background-color: rgba(233, 239, 234, 0.82) !important; }
+  [class*="bg-[#F3F4F6]"] { background-color: rgba(237, 232, 220, 0.78) !important; }
+}
