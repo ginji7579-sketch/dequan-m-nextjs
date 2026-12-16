@@ -420,3 +420,67 @@
   [class*="border-[#F25C05]"], [class*="border-[#F5A623]"] { border-color: rgba(185, 151, 91, 0.55) !important; }
   [class*="border-[#2C3E50]"] { border-color: rgba(185, 151, 91, 0.35) !important; }
 }
+
+/* 顏色搭配深色背景：補齊 hover／連結／表單／badge 等（不改字體） */
+@layer base {
+  a { color: inherit; }
+  label { color: #EFE7D6; }
+  input, select, textarea {
+    color: #EFE7D6;
+    caret-color: #C9A96A;
+  }
+  select option { background-color: #14201B; color: #EFE7D6; }
+  input[type="checkbox"], input[type="radio"] { accent-color: #B9975B; }
+  :disabled { opacity: 0.55; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #0A120F; }
+  ::-webkit-scrollbar-thumb { background: #2A3B34; border-radius: 6px; border: 2px solid #0A120F; }
+  ::-webkit-scrollbar-thumb:hover { background: #A98548; }
+}
+
+@layer utilities {
+  /* hover 淺底改深色微亮，文字不變暗 */
+  [class~="hover:bg-gray-50"]:hover, [class~="hover:bg-gray-100"]:hover,
+  [class~="hover:bg-gray-200"]:hover, [class~="hover:bg-white"]:hover {
+    background-color: rgba(35, 54, 46, 0.92) !important;
+  }
+  [class~="hover:bg-orange-50"]:hover, [class~="hover:bg-amber-100"]:hover {
+    background-color: rgba(58, 48, 28, 0.92) !important;
+  }
+  [class~="hover:bg-red-50"]:hover { background-color: rgba(66, 32, 30, 0.92) !important; }
+  [class~="hover:bg-sky-50"]:hover { background-color: rgba(24, 44, 48, 0.92) !important; }
+  [class~="hover:bg-gray-500"]:hover, [class~="hover:bg-gray-800"]:hover {
+    background-color: #23362E !important;
+  }
+  [class~="hover:bg-blue-700"]:hover { background-color: #1C5B54 !important; }
+  [class~="hover:bg-amber-600"]:hover { background-color: #B9975B !important; }
+  [class~="hover:text-gray-700"]:hover { color: #F5EFE0 !important; }
+  [class~="hover:border-gray-300"]:hover, [class~="hover:border-sky-300"]:hover {
+    border-color: rgba(185, 151, 91, 0.55) !important;
+  }
+  .group:hover [class~="group-hover:text-orange-500"] { color: #D8BC84 !important; }
+
+  /* 漏網文字色：調暖、提亮，搭配深底 */
+  [class~="text-gray-300"], [class~="text-gray-200"] { color: #D8D2C2 !important; }
+  [class~="text-sky-600"], [class~="text-sky-300"] { color: #9FC6D8 !important; }
+  [class~="text-amber-600"] { color: #D0AF76 !important; }
+  [class~="text-amber-300"] { color: #E3C98F !important; }
+  [class~="text-slate-500"], [class~="text-slate-400"], [class~="text-slate-800"] { color: #B9C2B8 !important; }
+
+  /* 太跳的色塊收進深墨綠／古銅金色系 */
+  [class~="bg-blue-50"] { background-color: rgba(22, 40, 44, 0.88) !important; }
+  [class~="bg-blue-500"], [class~="bg-blue-600"], [class*="bg-[#1B6E86]"] {
+    background-color: #1C5B54 !important;
+  }
+  [class~="bg-purple-400"], [class*="bg-[#7C3AED]"] { background-color: #4A3A5E !important; }
+  [class~="bg-cyan-400"] { background-color: #2E7D72 !important; }
+  [class~="bg-gray-400"] { background-color: #3E4A42 !important; }
+  [class~="bg-amber-300"] { background-color: #C9A96A !important; }
+  [class~="bg-gray-50/60"] { background-color: rgba(22, 36, 30, 0.60) !important; }
+  [class*="bg-[#dc941f]"], [class*="bg-[#d94f00]"] { background-color: #A98548 !important; }
+  [class*="bg-[#1B4F72]"] { background-color: #173A3F !important; }
+
+  /* 金底按鈕配深色字，對比足夠 */
+  [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-orange-500"],
+  [class~="bg-orange-400"], [class~="bg-amber-300"] { color: #171208 !important; }
+}
