@@ -66,7 +66,7 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     titleEn: 'Enterprise Cybersecurity Service',
     description: '企業資安服務專案',
     descriptionEn: 'Enterprise cybersecurity service package',
-    price: 150000,
+    price: 50000,
   },
   {
     id: 'video-production',

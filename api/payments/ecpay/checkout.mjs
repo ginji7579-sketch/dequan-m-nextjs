@@ -7,7 +7,7 @@ const serviceCatalog = new Map([
   ['website-onepage', ['一頁式網站', 1000]],
   ['website-special', ['特殊功能網站', 2000]],
   ['website-fixedshop', ['定版式購物網站', 10000]],
-  ['enterprise-security', ['企業資安服務', 150000]],
+  ['enterprise-security', ['企業資安服務', 50000]],
   ['video-production', ['影音製作', null]],
   ['business-card', ['名片設計', null]],
   ['logo-design', ['logo設計', null]],

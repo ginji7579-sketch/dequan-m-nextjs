@@ -1,5 +1,4 @@
-import { ArrowRight, ClipboardCheck, KeyRound, ScanSearch, ShoppingCart } from 'lucide-react';
-import { Link } from 'wouter';
+import { ClipboardCheck, KeyRound, ScanSearch, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 import CartDrawer from '@/components/CartDrawer';
 import Footer from '@/components/Footer';
@@ -51,11 +50,15 @@ export default function EnterpriseSecurityPage() {
             aria-hidden="true"
           />
           <div className="container relative z-10 mx-auto max-w-4xl text-center">
+            <h1 className="text-3xl font-extrabold text-[#f3ead8] sm:text-4xl">企業資安</h1>
+            <p className="mx-auto mb-8 mt-4 max-w-2xl text-left leading-8 text-[#d8e2da] sm:text-center">
+              德全有限公司提供企業資安服務，協助公司檢查系統與網站的安全風險，強化存取控管、資料備份與防護設定，降低資料外洩與系統中斷的風險，讓企業安心營運。
+            </p>
             <div className="inline-flex flex-col items-center gap-4 rounded-2xl bg-[#F5F1E8] px-6 py-5 sm:flex-row sm:gap-7">
               <div className="text-center sm:text-left">
                 <p className="text-sm text-gray-600">{t('security.price.note')}</p>
                 <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#1B4F72]">
-                  NT$150,000
+                  NT$50,000
                 </p>
               </div>
               <button
@@ -66,15 +69,6 @@ export default function EnterpriseSecurityPage() {
                 <ShoppingCart className="h-5 w-5" aria-hidden="true" />
                 {t('security.addToCart')}
               </button>
-            </div>
-            <div>
-              <Link
-                href="/contact"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#2B8A8A] transition-colors hover:text-[#1B4F72]"
-              >
-                {t('security.cta.button')}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
             </div>
           </div>
         </section>
@@ -116,13 +110,6 @@ export default function EnterpriseSecurityPage() {
           <div className="mx-auto max-w-4xl rounded-2xl bg-[#1B4F72] px-6 py-10 text-center text-white shadow-xl sm:px-10 sm:py-14">
             <h2 className="text-2xl font-extrabold sm:text-3xl">{t('security.cta.title')}</h2>
             <p className="mx-auto mt-4 max-w-2xl leading-7 text-white/85">{t('security.cta.desc')}</p>
-            <Link
-              href="/contact"
-              className="mt-7 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 font-bold text-[#1B4F72] transition-colors hover:bg-gray-100"
-            >
-              {t('security.cta.button')}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
             <p className="mx-auto mt-6 max-w-3xl text-xs leading-6 text-white/70">
               {t('security.disclaimer')}
             </p>
