@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useParams } from 'wouter';
 import {
-  ChevronRight, ArrowLeft, ChevronLeft,
+  ChevronRight,
   Target, Rocket, Star, MessageCircle, Share2, Tv, HandCoins, Globe,
   Newspaper, FileText, Mic2, Heart, TrendingUp, ShoppingCart,
 } from 'lucide-react';
@@ -147,7 +147,6 @@ const marketingPlanOrder = categories.flatMap((category) =>
     : [category],
 );
 const validCategoryIds = new Set(marketingPlanOrder.map(({ id }) => id));
-const marketingCategoryOrder = [...marketingPlanOrder.map(({ id }) => id), 'adspace'];
 
 function getMarketingPlanHref(planId: string) {
   return `/media-marketing-pricing/${planId}`;
@@ -740,23 +739,6 @@ export function MarketingPricingDetail() {
   }
 
   const plan = plans[planId];
-  const currentIndex = marketingCategoryOrder.indexOf(planId);
-  const previousId = marketingCategoryOrder[
-    (currentIndex - 1 + marketingCategoryOrder.length) % marketingCategoryOrder.length
-  ];
-  const nextId = marketingCategoryOrder[(currentIndex + 1) % marketingCategoryOrder.length];
-  const previousHref = previousId === 'adspace'
-    ? '/media-marketing-pricing/ad-space'
-    : getMarketingPlanHref(previousId);
-  const nextHref = nextId === 'adspace'
-    ? '/media-marketing-pricing/ad-space'
-    : getMarketingPlanHref(nextId);
-  const previousLabel = previousId === 'adspace'
-    ? t('media.adspace')
-    : t(marketingPlanOrder.find((item) => item.id === previousId)!.labelKey);
-  const nextLabel = nextId === 'adspace'
-    ? t('media.adspace')
-    : t(marketingPlanOrder.find((item) => item.id === nextId)!.labelKey);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F1E8]">
@@ -792,32 +774,6 @@ export function MarketingPricingDetail() {
                 <PricingCard planId={planId} />
               )}
 
-              <nav aria-label="分類切換" className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
-                <Link href={previousHref}>
-                  <span className="flex min-h-[56px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 sm:px-4">
-                    <ChevronLeft className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-normal text-gray-400">上一個</span>
-                      <span className="block truncate">{previousLabel}</span>
-                    </span>
-                  </span>
-                </Link>
-                <Link href={nextHref}>
-                  <span className="flex min-h-[56px] items-center justify-end gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-right text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:bg-gray-50 sm:px-4">
-                    <span className="min-w-0">
-                      <span className="block text-xs font-normal text-gray-400">下一個</span>
-                      <span className="block truncate">{nextLabel}</span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-                  </span>
-                </Link>
-              </nav>
-              <Link href="/media-marketing-pricing">
-                <span className="mt-4 flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 lg:hidden">
-                  <ArrowLeft className="h-4 w-4" />
-                  查看所有分類
-                </span>
-              </Link>
             </div>
 
             <aside className="hidden lg:block">

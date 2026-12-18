@@ -1,5 +1,5 @@
 import { Link, useParams } from 'wouter';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
@@ -28,10 +28,6 @@ export default function WebsitePricingDetail() {
     return <NotFound />;
   }
 
-  const plan = pricingPlans[planId];
-  const index = websitePlanOrder.indexOf(planId);
-  const prevId = websitePlanOrder[(index - 1 + websitePlanOrder.length) % websitePlanOrder.length];
-  const nextId = websitePlanOrder[(index + 1) % websitePlanOrder.length];
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F1E8]">
@@ -39,7 +35,7 @@ export default function WebsitePricingDetail() {
 
       <main className="flex-1">
 
-        <PlanDetailBody planId={planId} prevId={prevId} nextId={nextId} />
+        <PlanDetailBody planId={planId} />
       </main>
 
       <Footer />
@@ -50,12 +46,8 @@ export default function WebsitePricingDetail() {
 
 function PlanDetailBody({
   planId,
-  prevId,
-  nextId,
 }: {
   planId: PricingPlanId;
-  prevId: PricingPlanId;
-  nextId: PricingPlanId;
 }) {
   const { t } = useLanguage();
 
@@ -65,35 +57,6 @@ function PlanDetailBody({
         <div className="min-w-0">
           <PricingCard planId={planId} />
 
-          {/* 上一個／下一個方案 */}
-          <nav aria-label="方案切換" className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
-            <Link href={getPlanHref(prevId)}>
-              <a className="flex min-h-[56px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:border-gray-300 hover:bg-gray-50 sm:px-4">
-                <ChevronLeft className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block text-xs font-normal text-gray-400">上一個</span>
-                  <span className="block truncate">{t(planMeta[prevId].labelKey)}</span>
-                </span>
-              </a>
-            </Link>
-
-            <Link href={getPlanHref(nextId)}>
-              <a className="flex min-h-[56px] items-center justify-end gap-2 rounded-xl border border-gray-200 bg-white px-3 py-3 text-right text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:border-gray-300 hover:bg-gray-50 sm:px-4">
-                <span className="min-w-0">
-                  <span className="block text-xs font-normal text-gray-400">下一個</span>
-                  <span className="block truncate">{t(planMeta[nextId].labelKey)}</span>
-                </span>
-                <ChevronRight className="h-4 w-4 flex-shrink-0 text-gray-400" aria-hidden="true" />
-              </a>
-            </Link>
-          </nav>
-
-          <Link href="/website-pricing">
-            <a className="mt-4 flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 lg:hidden">
-              <ArrowLeft className="h-4 w-4" />
-              查看所有方案
-            </a>
-          </Link>
         </div>
 
         {/* 桌面版側欄：所有方案 */}
