@@ -29,7 +29,6 @@ export default function WebsitePricingDetail() {
   }
 
   const plan = pricingPlans[planId];
-  const meta = planMeta[planId];
   const index = websitePlanOrder.indexOf(planId);
   const prevId = websitePlanOrder[(index - 1 + websitePlanOrder.length) % websitePlanOrder.length];
   const nextId = websitePlanOrder[(index + 1) % websitePlanOrder.length];
@@ -39,58 +38,6 @@ export default function WebsitePricingDetail() {
       <Header />
 
       <main className="flex-1">
-        <section
-          className="relative overflow-hidden py-10 sm:py-12 md:py-16"
-          style={{ background: `linear-gradient(135deg, ${plan.accentFrom} 0%, ${plan.accentTo} 100%)` }}
-        >
-          <div
-            className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full opacity-20 blur-3xl"
-            style={{ background: plan.glowColor }}
-            aria-hidden="true"
-          />
-
-          <div className="container relative z-10">
-            <Link href="/">
-              <a className="mb-5 inline-flex items-center gap-1.5 text-sm text-white/80 transition-colors hover:text-white">
-                <ArrowLeft className="h-4 w-4" />
-                {t('pricing.backToHome')}
-              </a>
-            </Link>
-
-            <nav aria-label="麵包屑" className="mb-4">
-              <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/70">
-                <li>
-                  <Link href="/website-pricing">
-                    <a className="transition-colors hover:text-white">
-                      {t('pricing.websiteTitle')}
-                    </a>
-                  </Link>
-                </li>
-                <li aria-hidden="true">
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </li>
-                <li className="font-semibold text-white" aria-current="page">
-                  {t(plan.titleKey)}
-                </li>
-              </ol>
-            </nav>
-
-            <div className="flex items-center gap-3">
-              <span
-                className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-white/20"
-                aria-hidden="true"
-              >
-                <meta.icon className="h-6 w-6 text-white" />
-              </span>
-              <div className="min-w-0">
-                <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-3xl md:text-4xl">
-                  {t(plan.titleKey)}
-                </h1>
-                <p className="mt-1 text-sm text-white/80">（{plan.priceNote}）</p>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <PlanDetailBody planId={planId} prevId={prevId} nextId={nextId} />
       </main>

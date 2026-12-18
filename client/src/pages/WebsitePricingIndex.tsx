@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
-import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
@@ -36,53 +35,6 @@ export default function WebsitePricing() {
       <Header />
 
       <main className="flex-1">
-        {/* Hero：標題 + 裝飾分隔線 + 說明文字 */}
-        <section className="relative overflow-hidden bg-white py-10 sm:py-14 md:py-16">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.06]"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 12% 18%, #2B8A8A 0, transparent 42%), radial-gradient(circle at 88% 78%, #F25C05 0, transparent 42%)',
-            }}
-            aria-hidden="true"
-          />
-
-          <div className="container relative z-10 text-center">
-            <Link href="/">
-              <a className="mb-6 inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-brand-primary">
-                <ArrowLeft className="h-4 w-4" />
-                {t('pricing.backToHome')}
-              </a>
-            </Link>
-
-            <h1 className="text-3xl font-extrabold leading-tight text-gray-800 sm:text-4xl">
-              {t('pricing.basicPrice')}
-            </h1>
-
-            {/* 手寫感分隔線 */}
-            <svg
-              className="mx-auto mt-3 h-4 w-28 text-[#F25C05]"
-              viewBox="0 0 120 16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M2 11c10-7 20 3 30-2s20 4 30-1 20 3 30-1 16 2 26 0"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            <div className="mx-auto mt-6 max-w-2xl rounded-2xl bg-[#F7F5F0] px-5 py-6 shadow-sm sm:px-8 sm:py-8">
-              <p className="text-base leading-loose text-gray-600 sm:text-lg">
-                以下各類型網站均為<strong className="font-bold text-gray-800">基本架構</strong>與
-                <strong className="font-bold text-gray-800">基本方案報價</strong>
-                ，且都是客製化設計，絕非套版。精確報價須雙方共同討論後決定；若功能需求較簡單，有時會低於基本方案價格。
-              </p>
-            </div>
-          </div>
-        </section>
 
         {/* 方案導覽面板：手機滿版堆疊，桌面多欄網格 */}
         <section className="container pb-14 pt-8 sm:pb-16 sm:pt-10 md:pb-20 md:pt-12">

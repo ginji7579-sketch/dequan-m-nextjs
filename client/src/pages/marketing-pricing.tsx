@@ -697,30 +697,6 @@ export default function MarketingPricing() {
       <Header />
 
       <main className="flex-1">
-        {/* Hero */}
-        <section
-          className="relative py-16 md:py-20 overflow-hidden"
-          style={{ background: 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)' }}
-        >
-          <div className="pointer-events-none absolute top-0 right-0 w-80 h-80 rounded-full opacity-10 blur-3xl" style={{ background: '#7C3AED', transform: 'translate(30%,-30%)' }} />
-          <div className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 rounded-full opacity-10 blur-3xl" style={{ background: '#059669', transform: 'translate(-30%,30%)' }} />
-
-          <div className="container relative z-10">
-            <Link href="/">
-              <span className="inline-flex items-center gap-1.5 text-white/60 hover:text-white text-sm mb-6 transition-colors">
-                <ArrowLeft className="w-4 h-4" />
-                {t('pricing.backToHome')}
-              </span>
-            </Link>
-            <div className="h-1 w-12 rounded-full bg-[#7C3AED] mb-4" />
-            <h1 className="text-white text-3xl md:text-4xl font-extrabold mb-3 leading-tight">
-              {t('pricing.marketingTitle')}
-            </h1>
-            <p className="text-gray-300 text-base md:text-lg max-w-xl">
-              {t('pricing.marketingDesc')}
-            </p>
-          </div>
-        </section>
 
         <section className="container pb-14 pt-8 sm:pb-16 sm:pt-10 md:pb-20 md:pt-12">
           <div
@@ -764,8 +740,6 @@ export function MarketingPricingDetail() {
   }
 
   const plan = plans[planId];
-  const category = marketingPlanOrder.find((item) => item.id === planId);
-  const CategoryIcon = category?.icon;
   const currentIndex = marketingCategoryOrder.indexOf(planId);
   const previousId = marketingCategoryOrder[
     (currentIndex - 1 + marketingCategoryOrder.length) % marketingCategoryOrder.length
@@ -788,47 +762,6 @@ export function MarketingPricingDetail() {
     <div className="flex min-h-screen flex-col bg-[#F5F1E8]">
       <Header />
       <main className="flex-1">
-        <section
-          className="relative overflow-hidden py-10 sm:py-12 md:py-16"
-          style={{ background: `linear-gradient(135deg, ${plan.accentFrom} 0%, ${plan.accentTo} 100%)` }}
-        >
-          <div
-            className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full opacity-20 blur-3xl"
-            style={{ background: plan.glowColor }}
-            aria-hidden="true"
-          />
-          <div className="container relative z-10">
-            <Link href="/">
-              <span className="mb-5 inline-flex items-center gap-1.5 text-sm text-white/80 transition-colors hover:text-white">
-                <ArrowLeft className="h-4 w-4" />
-                {t('pricing.backToHome')}
-              </span>
-            </Link>
-            <nav aria-label="麵包屑" className="mb-4">
-              <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/70">
-                <li>
-                  <Link href="/media-marketing-pricing">
-                    <span className="transition-colors hover:text-white">{t('pricing.marketingTitle')}</span>
-                  </Link>
-                </li>
-                <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
-                <li className="font-semibold text-white" aria-current="page">
-                  {t(plan.titleKey)}
-                </li>
-              </ol>
-            </nav>
-            <div className="flex items-center gap-3">
-              {CategoryIcon && (
-                <span className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-white/20" aria-hidden="true">
-                  <CategoryIcon className="h-6 w-6 text-white" />
-                </span>
-              )}
-              <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-3xl md:text-4xl">
-                {t(plan.titleKey)}
-              </h1>
-            </div>
-          </div>
-        </section>
 
         <section className="container py-8 md:py-12">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-10">

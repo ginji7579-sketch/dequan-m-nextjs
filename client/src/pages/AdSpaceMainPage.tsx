@@ -48,30 +48,6 @@ export default function AdSpaceMainPage() {
     <div className="min-h-screen flex flex-col bg-[#F5F1E8]">
       <Header />
 
-      {/* Hero 區塊（與媒體行銷方案報價頁面相同） */}
-      <section
-        className="relative py-16 md:py-20 overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)' }}
-      >
-        <div className="pointer-events-none absolute top-0 right-0 w-80 h-80 rounded-full opacity-10 blur-3xl" style={{ background: '#7C3AED', transform: 'translate(30%,-30%)' }} />
-        <div className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 rounded-full opacity-10 blur-3xl" style={{ background: '#059669', transform: 'translate(-30%,30%)' }} />
-
-        <div className="container relative z-10">
-          <Link href="/">
-            <a className="inline-flex items-center gap-1.5 text-white/60 hover:text-white text-sm mb-6 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-              {t('pricing.backToHome')}
-            </a>
-          </Link>
-          <div className="h-1 w-12 rounded-full bg-[#7C3AED] mb-4" />
-          <h1 className="text-white text-3xl md:text-4xl font-extrabold mb-3 leading-tight">
-            {t('adspace.title')}
-          </h1>
-          <p className="text-gray-300 text-base md:text-lg max-w-xl">
-            {t('adspace.desc')}
-          </p>
-        </div>
-      </section>
 
       {/* 左右兩欄布局 */}
       <section className="container py-10 md:py-16">

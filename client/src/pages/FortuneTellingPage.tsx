@@ -1,5 +1,4 @@
-import { ArrowLeft, MoonStar, Star, Orbit, ShoppingCart, CalendarClock, MessagesSquare, FileSearch } from 'lucide-react';
-import { Link } from 'wouter';
+import { MoonStar, Star, Orbit, ShoppingCart, CalendarClock, MessagesSquare, FileSearch } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
@@ -60,30 +59,6 @@ export default function FortuneTellingPage() {
       <Header />
 
       <main className="flex-grow">
-        {/* Banner */}
-        <section
-          className="relative py-20 text-white overflow-hidden"
-          style={{ background: 'linear-gradient(135deg, #1a1033 0%, #2d1b4e 55%, #4a2a6b 100%)' }}
-        >
-          <div className="absolute top-0 right-0 w-96 h-96 bg-purple-400 opacity-20 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/3" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-300 opacity-15 rounded-full blur-2xl pointer-events-none translate-y-1/3 -translate-x-1/4" />
-
-          <div className="container relative z-10 px-6">
-            <Link href="/">
-              <a className="inline-flex items-center gap-2 text-white/70 hover:text-white mb-6 text-sm transition-colors group">
-                <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                {t('pricing.backToHome')}
-              </a>
-            </Link>
-            <div className="h-1.5 w-16 bg-[#F25C05] rounded-full mb-6" />
-            <h1 className="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight drop-shadow-sm">
-              算命專區
-            </h1>
-            <p className="text-white/80 text-lg max-w-2xl leading-relaxed">
-              八字、星宿、星盤，多種算命綜合分析，交叉比對看清事業、財運、感情與人生走向。
-            </p>
-          </div>
-        </section>
 
         {/* 三種分析 */}
         <section className="container px-6 py-16 md:py-20">

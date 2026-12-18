@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardCheck, KeyRound, ScanSearch, ShieldCheck, ShoppingCart } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, KeyRound, ScanSearch, ShoppingCart } from 'lucide-react';
 import { Link } from 'wouter';
 import { toast } from 'sonner';
 import CartDrawer from '@/components/CartDrawer';
@@ -41,7 +41,7 @@ export default function EnterpriseSecurityPage() {
       <Header />
 
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-white px-4 py-16 sm:py-20 md:py-24">
+        <section className="relative overflow-hidden px-4 py-10 sm:py-12">
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.07]"
             style={{
@@ -51,19 +51,7 @@ export default function EnterpriseSecurityPage() {
             aria-hidden="true"
           />
           <div className="container relative z-10 mx-auto max-w-4xl text-center">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E8F3F2] text-[#2B8A8A]">
-              <ShieldCheck className="h-9 w-9" aria-hidden="true" />
-            </div>
-            <p className="mb-3 text-sm font-bold tracking-[0.2em] text-[#2B8A8A]">
-              {t('security.eyebrow')}
-            </p>
-            <h1 className="text-3xl font-extrabold leading-tight text-gray-800 sm:text-4xl md:text-5xl">
-              {t('security.title')}
-            </h1>
-            <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-gray-600 sm:text-lg">
-              {t('security.intro')}
-            </p>
-            <div className="mt-8 inline-flex flex-col items-center gap-4 rounded-2xl bg-[#F5F1E8] px-6 py-5 sm:flex-row sm:gap-7">
+            <div className="inline-flex flex-col items-center gap-4 rounded-2xl bg-[#F5F1E8] px-6 py-5 sm:flex-row sm:gap-7">
               <div className="text-center sm:text-left">
                 <p className="text-sm text-gray-600">{t('security.price.note')}</p>
                 <p className="mt-1 text-3xl font-extrabold tabular-nums text-[#1B4F72]">
