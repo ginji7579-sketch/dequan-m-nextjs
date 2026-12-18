@@ -1,17 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Menu, ShoppingCart, X, User as UserIcon, LogOut, ChevronDown, ChevronRight, Search, Globe } from 'lucide-react';
+import { Menu, ShoppingCart, User as UserIcon, LogOut, ChevronDown, ChevronRight, Search, Globe } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-  SheetClose,
-} from '@/components/ui/sheet';
-
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const logoSrc = '/images/logo.jpg';
@@ -169,33 +160,16 @@ export default function Header() {
                 )}
               </button>
 
-              <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-                <SheetTrigger asChild>
-                  <button
-                    className={`p-2 transition-colors ${iconColorClass}`}
-                    aria-label="開啟選單"
-                  >
-                    <Menu className="w-6 h-6" />
-                  </button>
-                </SheetTrigger>
-                <SheetContent side="left" showCloseButton={false} className="w-full p-0 flex flex-col bg-white">
-                  <SheetHeader className="flex flex-row items-center justify-between px-4 py-4 border-b border-gray-100">
-                    <SheetClose className="p-2">
-                      <ChevronDown className="w-6 h-6 text-gray-500" />
-                    </SheetClose>
-                    <div className="flex-1 flex justify-center items-center gap-2">
-                      <img
-                        src={logoSrc}
-                        alt="Logo"
-                        className="h-8 w-auto"
-                      />
-                      <SheetTitle className="text-lg font-bold">德全有限公司 DEQUAN</SheetTitle>
-                    </div>
-                    <SheetClose className="p-2" aria-label="關閉選單">
-                      <X className="w-6 h-6 text-gray-500" aria-hidden="true" />
-                    </SheetClose>
-                  </SheetHeader>
-
+              <button
+                className={`p-2 transition-colors ${iconColorClass}`}
+                aria-label={isMenuOpen ? '關閉選單' : '開啟選單'}
+                aria-expanded={isMenuOpen}
+                onClick={() => setIsMenuOpen((open) => !open)}
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+              {isMenuOpen && (
+                <div className="fixed inset-x-0 top-[84px] bottom-0 z-40 w-full flex flex-col bg-white overflow-y-auto">
                   <div className="flex-1 overflow-y-auto">
                     <div>
                       <div className="py-2">
@@ -456,8 +430,8 @@ export default function Header() {
                       </div>
                     </div>
                   </div>
-                </SheetContent>
-              </Sheet>
+                </div>
+              )}
             </div>
           </div>
         </div>
