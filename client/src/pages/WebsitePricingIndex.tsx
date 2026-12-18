@@ -35,6 +35,16 @@ export default function WebsitePricing() {
       <Header />
 
       <main className="flex-1">
+        {/* 網站架設介紹 */}
+        <section className="container pt-10 sm:pt-12 md:pt-14">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-3xl font-extrabold text-white sm:text-4xl">網站架設</h1>
+            <p className="mt-5 text-left text-base leading-loose text-[#D8E2DA] sm:text-lg">
+              德全有限公司提供多種網站架設方案，從形象網站、購物網站到一頁式網站，依你的需求選擇。所有方案皆含響應式設計（電腦＋手機＋平板）、基本
+              SEO 優化與搜尋登錄，讓客人查得到你。形象網站 2,000 元起，點下方方案看詳細內容與價格。
+            </p>
+          </div>
+        </section>
 
         {/* 方案導覽面板：手機滿版堆疊，桌面多欄網格 */}
         <section className="container pb-14 pt-8 sm:pb-16 sm:pt-10 md:pb-20 md:pt-12">
