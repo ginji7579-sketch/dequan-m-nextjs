@@ -13,8 +13,8 @@ export default function GroupBuyPage() {
       
       <main className="flex-grow">
 
-        <section className="container px-6 py-16 md:py-24">
-          <div className="mx-auto flex max-w-xl flex-col items-center rounded-3xl border border-gray-100 bg-white px-6 py-14 text-center shadow-sm">
+        <section className="container px-6 py-6 md:py-8">
+          <div className="mx-auto flex max-w-xl flex-col items-center rounded-3xl border border-gray-100 bg-white px-6 py-8 text-center shadow-sm">
             <Gift className="mb-5 h-10 w-10 text-brand-primary" aria-hidden="true" />
             <h2 className="text-xl font-bold text-gray-900">{t('groupbuy.empty')}</h2>
           </div>

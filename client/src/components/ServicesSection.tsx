@@ -65,7 +65,7 @@ export default function ServicesSection({ mode = 'graphic' }: ServicesSectionPro
   const style = planStyles[activeId] || planStyles['business-card'];
 
   return (
-    <section id="services" className="container py-10 md:py-16">
+    <section id="services" className="container py-6 md:py-8">
       <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
         {/* Sidebar */}
         <aside className="flex-shrink-0 lg:w-56">

@@ -35,8 +35,8 @@ export default function AdSpaceMainPage() {
       <Header />
 
       {/* 廣告版面內容卡：依序全部顯示 */}
-      <section className="container py-10 md:py-16">
-        <div className="flex flex-col items-center gap-10">
+      <section className="container py-6 md:py-8">
+        <div className="flex flex-col items-center gap-6">
           {adSpaces.map((current) => (
             <div key={current.id} className="w-full max-w-md">
               <div className="animate-fade-in-up flex justify-center">

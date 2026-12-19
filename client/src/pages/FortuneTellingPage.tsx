@@ -61,7 +61,7 @@ export default function FortuneTellingPage() {
       <main className="flex-grow">
 
         {/* 三種分析 */}
-        <section className="container px-6 py-16 md:py-20">
+        <section className="container px-6 py-6 md:py-8">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
             {analyses.map((item) => (
               <div
@@ -76,7 +76,7 @@ export default function FortuneTellingPage() {
           </div>
 
           {/* 價格卡 */}
-          <div className="flex justify-center mt-14">
+          <div className="flex justify-center mt-8">
             <div
               className="relative w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl"
               style={{ background: 'linear-gradient(160deg, #1a1033, #2d1b4e, #4a2a6b)' }}
@@ -108,7 +108,7 @@ export default function FortuneTellingPage() {
           </div>
 
           {/* 流程 */}
-          <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto mt-16">
+          <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto mt-8">
             {steps.map((step, index) => (
               <div key={step.title} className="text-center px-4">
                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2d1b4e] text-white">
@@ -122,7 +122,7 @@ export default function FortuneTellingPage() {
             ))}
           </div>
 
-          <p className="text-center text-sm text-gray-400 mt-14 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-center text-sm text-gray-400 mt-8 max-w-2xl mx-auto leading-relaxed">
             ※ 命理分析僅供參考，人生方向仍取決於自身努力與選擇；如有重大決策，建議多方評估。
           </p>
         </section>

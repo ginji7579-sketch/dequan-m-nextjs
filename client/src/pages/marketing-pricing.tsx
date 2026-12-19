@@ -697,7 +697,7 @@ export default function MarketingPricing() {
 
       <main className="flex-1">
 
-        <section className="container pb-14 pt-8 sm:pb-16 sm:pt-10 md:pb-20 md:pt-12">
+        <section className="container pb-8 pt-6 sm:pb-10">
           <div
             className="rounded-2xl p-4 shadow-xl sm:p-6 md:p-8"
             style={{ background: 'linear-gradient(160deg, #1B4F72, #2B8A8A 60%, #2c5364)' }}
@@ -745,7 +745,7 @@ export function MarketingPricingDetail() {
       <Header />
       <main className="flex-1">
 
-        <section className="container py-8 md:py-12">
+        <section className="container py-4 md:py-6">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-10">
             <div className="min-w-0">
               {planId === 'website-social-geo' ? (

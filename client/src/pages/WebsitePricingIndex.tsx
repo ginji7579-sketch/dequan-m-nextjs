@@ -36,7 +36,7 @@ export default function WebsitePricing() {
 
       <main className="flex-1">
         {/* 網站架設介紹 */}
-        <section className="container pt-10 sm:pt-12 md:pt-14">
+        <section className="container pt-6 sm:pt-8">
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-3xl font-extrabold text-white sm:text-4xl">網站架設</h1>
             <p className="mt-5 text-left text-base leading-loose text-[#D8E2DA] sm:text-lg">
@@ -47,7 +47,7 @@ export default function WebsitePricing() {
         </section>
 
         {/* 方案導覽面板：手機滿版堆疊，桌面多欄網格 */}
-        <section className="container pb-14 pt-8 sm:pb-16 sm:pt-10 md:pb-20 md:pt-12">
+        <section className="container pb-8 pt-6 sm:pb-10">
           <div
             className="rounded-2xl p-4 shadow-xl sm:p-6 md:p-8"
             style={{ background: 'linear-gradient(160deg, #1B4F72, #2B8A8A 60%, #2c5364)' }}
