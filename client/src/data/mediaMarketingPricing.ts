@@ -194,3 +194,77 @@ export const pressReleaseMediaTable: MediaListingTable = {
     '不要 DM 格式，修改費一次 NT$3,000，內容最終以該編輯台修改為主',
   ],
 };
+
+export type GeoPackagePlan = {
+  serviceId: string;
+  serviceId2Yr: string;
+  name: string;
+  intro: string;
+  items: string[];
+  price: number;
+  price2Yr: number;
+};
+
+export const geoPackagePlans: GeoPackagePlan[] = [
+  {
+    serviceId: 'geo-package-a',
+    serviceId2Yr: 'geo-package-a-2yr',
+    name: '方案A－全新規劃行銷與計畫',
+    intro:
+      '適合新架設且尚未有流量的網站！全新品牌網站量身打造。我們不只做技術優化，更專注於提高網站內容豐富度，透過結構化的內容佈局，快速填補網站資訊缺口，進而有效提高 Google 搜尋排名力。讓你的網站不再是網路荒島，而是具備競爭力的產業新星。',
+    items: [
+      '關鍵字選定：協助優化網頁提升排名及流量，由雙方選定 15 個關鍵字',
+      '排名保證：合約期間保證 3 個關鍵字達到 Google 搜尋引擎排名第一頁',
+      'SEO 專利結構優化、網頁程式碼優化',
+      '網站銷售漏斗調整',
+      '分析工具：GA + GSC 安裝，數據評估',
+      '撰寫專業文章 2 篇，2 年簽者文章 6 篇',
+      '新聞稿 5 篇不選品牌，如要選品牌另計費用，2 年簽約者 10 篇新聞稿，一樣不可選文章',
+      '送 GEO 製作（GEO 會一直改變所以不保證）',
+    ],
+    price: 61500,
+    price2Yr: 50500,
+  },
+  {
+    serviceId: 'geo-package-b',
+    serviceId2Yr: 'geo-package-b-2yr',
+    name: '方案B－現有品牌打出知名度',
+    intro:
+      '已有 SEO 基礎概念打造穩固流量及提高曝光度，同時網站內容品質維護，讓品牌在競爭激烈的市場中脫穎而出，將流量轉化為深遠的產業影響力。',
+    items: [
+      '包含入門方案全部內容',
+      '深度主題權威地圖規劃（Topic Cluster）',
+      'FAQ 內容建立（AI 回答優化）5 篇',
+      'SEO 高品質長文 3 篇',
+      '舊文章優化 2 篇',
+      '進階外部連結（內容型外鏈）',
+      '媒體曝光 10 篇（品牌曝光＋引用來源）',
+      '基礎 GEO（AI 推薦邏輯佈局）',
+      '搜尋 + AI 曝光成效分析',
+    ],
+    price: 105500,
+    price2Yr: 94500,
+  },
+];
+
+export type GeoSingleItem = {
+  serviceId: string;
+  module: string;
+  content: string;
+  unit: string;
+  price: number;
+  note: string;
+};
+
+export const geoSingleItems: GeoSingleItem[] = [
+  { serviceId: 'geo-single-tech-seo', module: 'SEO基礎', content: '技術SEO優化（速度/結構/Rank Math）', unit: '1次', price: 17500, note: '一次性' },
+  { serviceId: 'geo-single-keyword', module: '關鍵字策略', content: '關鍵字研究 + 佈局規劃', unit: '10組', price: 14200, note: '可加購' },
+  { serviceId: 'geo-single-faq', module: 'AEO內容', content: 'FAQ文章（AI回答優化）', unit: '1篇', price: 4300, note: '主力' },
+  { serviceId: 'geo-single-seo-article', module: 'SEO長文', content: '深度文章（1500~3000字）', unit: '1篇', price: 7600, note: '排名用' },
+  { serviceId: 'geo-single-backlink-basic', module: '外鏈建設（基礎）', content: '目錄站/基本曝光', unit: '10條', price: 7600, note: '入門' },
+  { serviceId: 'geo-single-backlink-advanced', module: '外鏈建設（進階）', content: '部落格/內容型外鏈', unit: '10條', price: 17500, note: 'SEO用' },
+  { serviceId: 'geo-single-media-news', module: '媒體曝光（新聞）', content: '新聞稿撰寫 + 發布', unit: '1篇', price: 17500, note: 'GEO核心' },
+  { serviceId: 'geo-single-media-interview', module: '媒體專訪', content: '品牌專訪/人物故事', unit: '1篇', price: 34000, note: '高轉換' },
+  { serviceId: 'geo-single-reputation', module: '口碑行銷', content: '基礎外部連結建設，提供合適參考人選', unit: '1篇', price: 23000, note: '建議有' },
+  { serviceId: 'geo-single-influencer', module: '社群網紅', content: '找網紅平均粉絲8萬以上', unit: '1位', price: 17500, note: '比較有效果' },
+];

@@ -14,6 +14,8 @@ import NotFound from '@/pages/NotFound';
 import { services } from '@/data/services';
 import { toast } from 'sonner';
 import {
+  geoPackagePlans,
+  geoSingleItems,
   pressReleaseMediaTable,
   websiteSocialGeoTables,
   type ComparisonTable,
@@ -391,6 +393,93 @@ function ComparisonTable({
   );
 }
 
+
+function GeoPackageAndSingles() {
+  const { t } = useLanguage();
+  const { addItem } = useCart();
+
+  const handleAdd = (serviceId: string, expectedPrice: number) => {
+    const service = services.find((item) => item.id === serviceId);
+    if (!service || service.price !== expectedPrice) {
+      toast.error('方案價格資料尚未同步，請稍後再試');
+      return;
+    }
+    addItem(service);
+    toast.success(`${service.title} 已加入購物車`);
+  };
+
+  const cartButton = (serviceId: string, price: number, label?: string) => (
+    <button
+      type="button"
+      onClick={() => handleAdd(serviceId, price)}
+      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-[#F5821F] px-3 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#F5821F] focus:ring-offset-2"
+    >
+      <ShoppingCart className="h-4 w-4" />
+      {label ?? t('pricing.addToCart')}
+    </button>
+  );
+
+  return (
+    <>
+      <section className="space-y-4">
+        <h2 className="text-center text-2xl font-extrabold text-[#12312E]">GEO 包套方案</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {geoPackagePlans.map((plan) => (
+            <article
+              key={plan.serviceId}
+              className="flex flex-col rounded-2xl p-6 text-center text-[#F3EAD8] shadow-lg"
+              style={{ background: 'linear-gradient(160deg, #12312E, #0D2320)' }}
+            >
+              <h3 className="text-lg font-bold text-white">{plan.name}</h3>
+              <p className="mt-4 text-4xl font-extrabold text-[#F5A623]">
+                NT${plan.price.toLocaleString('en-US')}
+                <span className="text-sm font-semibold text-[#B9C4BD]">／月</span>
+              </p>
+              <p className="mt-2 text-sm text-[#D8E2DA]">
+                簽2年優惠 NT${plan.price2Yr.toLocaleString('en-US')}／月
+              </p>
+              <p className="mt-4 text-left text-sm leading-7 text-[#D8E2DA]">{plan.intro}</p>
+              <ul className="mt-3 flex-1 space-y-2 text-left text-sm leading-6 text-[#D8E2DA]">
+                {plan.items.map((item) => (
+                  <li key={item}>◎ {item}</li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {cartButton(plan.serviceId, plan.price)}
+                {cartButton(plan.serviceId2Yr, plan.price2Yr, '簽2年加入購物車')}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl shadow-lg" style={{ background: 'linear-gradient(160deg, #12312E, #0D2320)' }}>
+        <h2 className="px-6 pt-6 text-center text-2xl font-extrabold text-white">單項費用</h2>
+        <p className="px-6 pb-2 pt-1 text-center text-sm text-[#B9C4BD]">額外費用，針對客製化需求給予方案</p>
+        <ul className="divide-y divide-white/10 px-4 py-2 sm:px-6">
+          {geoSingleItems.map((item) => (
+            <li key={item.serviceId} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-white">
+                  {item.module}
+                  <span className="ml-2 text-sm font-semibold text-[#C9A86A]">{item.note}</span>
+                </p>
+                <p className="mt-1 text-sm leading-6 text-[#D8E2DA]">
+                  {item.content}（{item.unit}）
+                </p>
+              </div>
+              <p className="text-lg font-extrabold text-[#F5A623]">
+                NT${item.price.toLocaleString('en-US')}
+              </p>
+              {cartButton(item.serviceId, item.price)}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
 function WebsiteSocialGeoDetails({
   accentFrom,
   accentTo,
@@ -420,6 +509,8 @@ function WebsiteSocialGeoDetails({
       {[...websiteSocialGeoTables].reverse().map((table) => (
         <ComparisonTable key={table.title} table={table} accentFrom={accentFrom} />
       ))}
+
+      <GeoPackageAndSingles />
 
       <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#D8E1E5] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
         <div>

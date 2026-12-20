@@ -23,6 +23,20 @@ const websiteSocialGeoServiceIds = [
   'media-geo-maintenance-advanced',
   'media-geo-setup-basic',
   'media-geo-setup-advanced',
+  'geo-package-a',
+  'geo-package-a-2yr',
+  'geo-package-b',
+  'geo-package-b-2yr',
+  'geo-single-tech-seo',
+  'geo-single-keyword',
+  'geo-single-faq',
+  'geo-single-seo-article',
+  'geo-single-backlink-basic',
+  'geo-single-backlink-advanced',
+  'geo-single-media-news',
+  'geo-single-media-interview',
+  'geo-single-reputation',
+  'geo-single-influencer',
 ] as const;
 
 export const services: ServiceItem[] = [
