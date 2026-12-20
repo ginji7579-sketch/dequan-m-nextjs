@@ -41,7 +41,7 @@ export const websiteSocialGeoTables: ComparisonTable[] = [
         ],
         advanced: [
           '每月 4 支網站產業相關專欄文企劃＋撰寫＋投放',
-          '額外文章企劃＋撰寫＋投放 4500 元／支',
+          '額外文章企劃＋撰寫＋投放 2,650 元／支',
           '每月 8 篇高質感圖文＋12 篇限時動態（含節慶問候、商品介紹、知識懶人包）',
           '臉書相關社團內容投放每月 4 篇',
           '每月 2 次社群主題更新（配合半個月檔期的農曆節慶／促銷）',
@@ -52,11 +52,11 @@ export const websiteSocialGeoTables: ComparisonTable[] = [
         label: '短影音（Reels/Shorts）',
         basic: [
           '每月企劃＋拍攝＋剪輯 1 支短影音（或由客戶提供影片，代為上架）',
-          '額外短影音拍攝企劃＋拍攝＋剪輯 24000 元／支',
+          '額外短影音拍攝企劃＋拍攝＋剪輯 9,800 元／支',
         ],
         advanced: [
           '每月企劃＋拍攝＋剪輯 4 支短影音（內容涵蓋產業 QA、展示金工細節、教學等，加強品牌互動）',
-          '額外短影音拍攝企劃＋拍攝＋剪輯 24000 元／支',
+          '額外短影音拍攝企劃＋拍攝＋剪輯 9,800 元／支',
         ],
       },
       {
@@ -101,10 +101,10 @@ export const websiteSocialGeoTables: ComparisonTable[] = [
       },
     ],
     totalLabel: '總計費用（每月費用，不含選購）',
-    totals: ['NT$90,000', 'NT$210,000'],
+    totals: ['NT$34,000', 'NT$78,000'],
     totalCartItems: [
-      { serviceId: 'media-geo-maintenance-basic', price: 90000 },
-      { serviceId: 'media-geo-maintenance-advanced', price: 210000 },
+      { serviceId: 'media-geo-maintenance-basic', price: 34000 },
+      { serviceId: 'media-geo-maintenance-advanced', price: 78000 },
     ],
   },
   {
@@ -120,11 +120,11 @@ export const websiteSocialGeoTables: ComparisonTable[] = [
         label: '視覺設計內容',
         basic: [
           '輕量品牌色彩與字體規範（收斂現有品牌色，指定社群與官網的標準中英文字體，確保閱讀體驗一致）',
-          '設計 3 款基礎 IG／FB 共用貼文 Canva 版型（內容包含「商品展示款」、「知識懶人包款」、「通用公告款」版型設計，限修改 2 次，額外調整 3000 元／次）',
+          '設計 3 款基礎 IG／FB 共用貼文 Canva 版型（內容包含「商品展示款」、「知識懶人包款」、「通用公告款」版型設計，限修改 2 次，額外調整 2,100 元／次）',
         ],
         advanced: [
           '重新定義品牌的高級色調與標準字體設定',
-          '設計 5 款基礎 IG／FB 共用貼文 Canva 版型（內容包含方案 A 的 3 款，新增「節慶專屬問候款」、「客戶分享／作品」；限修改 4 次，額外調整 3000 元／次）',
+          '設計 5 款基礎 IG／FB 共用貼文 Canva 版型（內容包含方案 A 的 3 款，新增「節慶專屬問候款」、「客戶分享／作品」；限修改 4 次，額外調整 2,100 元／次）',
           '社群視覺常用 ICON 設計 5 個',
           'IG 精選動態（Highlight）質感封面 icon 1 套',
           '短影音（Reels／Shorts）專用標準封面底圖',
@@ -158,10 +158,10 @@ export const websiteSocialGeoTables: ComparisonTable[] = [
       },
     ],
     totalLabel: '總計費用',
-    totals: ['NT$45,000', 'NT$75,000'],
+    totals: ['NT$17,500', 'NT$28,500'],
     totalCartItems: [
-      { serviceId: 'media-geo-setup-basic', price: 45000 },
-      { serviceId: 'media-geo-setup-advanced', price: 75000 },
+      { serviceId: 'media-geo-setup-basic', price: 17500 },
+      { serviceId: 'media-geo-setup-advanced', price: 28500 },
     ],
   },
 ];

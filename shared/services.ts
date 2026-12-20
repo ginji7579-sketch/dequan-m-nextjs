@@ -118,7 +118,7 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     titleEn: 'Website Social Media + GEO | Basic Quarterly Maintenance',
     description: '每月費用，不含選購項目',
     descriptionEn: 'Monthly fee, optional items not included',
-    price: 90000,
+    price: 34000,
   },
   {
     id: 'media-geo-maintenance-advanced',
@@ -126,7 +126,7 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     titleEn: 'Website Social Media + GEO | Advanced Quarterly Maintenance',
     description: '每月費用，不含選購項目',
     descriptionEn: 'Monthly fee, optional items not included',
-    price: 210000,
+    price: 78000,
   },
   {
     id: 'media-geo-setup-basic',
@@ -134,7 +134,7 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     titleEn: 'Website Social Media + GEO | Plan A Project Setup',
     description: '一次性專案啟動費',
     descriptionEn: 'One-time project setup fee',
-    price: 45000,
+    price: 17500,
   },
   {
     id: 'media-geo-setup-advanced',
@@ -142,7 +142,7 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     titleEn: 'Website Social Media + GEO | Plan B Project Setup',
     description: '一次性專案啟動費',
     descriptionEn: 'One-time project setup fee',
-    price: 75000,
+    price: 28500,
   },
   ...pressReleaseMediaServices,
   {
