@@ -33,6 +33,7 @@ export default function Header() {
 
   const websiteSubCategories = [
     { label: t('website.branding'),      href: '/website-pricing/branding' },
+    { label: t('website.island'),        href: '/website-pricing/island' },
     { label: t('website.shopping'),      href: '/website-pricing/shopping' },
     { label: t('website.blog'),          href: '/website-pricing/blog' },
     { label: t('website.onepage'),       href: '/website-pricing/onepage' },
