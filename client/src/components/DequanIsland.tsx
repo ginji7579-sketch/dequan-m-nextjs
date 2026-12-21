@@ -193,10 +193,6 @@ const ISLAND_HTML = `<!doctype html>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         全景
       </button>
-      <button class="tool" id="btn-list" aria-label="服務清單">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
-        清單
-      </button>
       <button class="tool" id="btn-zoomin" aria-label="放大">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         放大
@@ -655,9 +651,9 @@ document.getElementById("detail-close").addEventListener("click", function(){
 var panel=document.getElementById("panel"), btnList=document.getElementById("btn-list");
 function setPanel(open){
   panel.classList.toggle("open",open);
-  btnList.classList.toggle("on",open);
+  if(btnList)btnList.classList.toggle("on",open);
 }
-btnList.addEventListener("click", function(){
+if(btnList)btnList.addEventListener("click", function(){
   if(window.innerWidth>820){
     var hidden = panel.style.display==="none";
     panel.style.display = hidden?"":"none";
