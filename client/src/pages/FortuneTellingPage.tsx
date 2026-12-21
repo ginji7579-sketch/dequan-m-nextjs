@@ -63,7 +63,7 @@ export default function FortuneTellingPage() {
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-3xl font-extrabold text-white sm:text-4xl">算命專區</h1>
             <p className="mt-5 text-left text-base leading-loose text-[#D8E2DA] sm:text-lg">
-              德全有限公司算命專區提供算命綜合分析，結合八字、星宿與星盤交叉比對，協助你看清事業、財運、感情與人生走向。每次 2,000 元，點下方方案即可查看詳細內容。
+              德全有限公司算命專區提供算命綜合分析，結合八字、星宿與星盤交叉比對，協助你看清事業、財運、感情與人生走向。每次 500 元，點下方方案即可查看詳細內容。
             </p>
           </div>
         </section>
@@ -97,7 +97,7 @@ export default function FortuneTellingPage() {
                 <h2 className="text-white text-2xl font-bold mb-1">算命綜合分析</h2>
                 <p className="text-white/70 text-sm mb-3">八字・星宿・星盤</p>
                 <p className="text-3xl font-extrabold text-white">
-                  NT$<span className="text-amber-300">2,000</span>
+                  NT$<span className="text-amber-300">500</span>
                   <span className="text-base font-medium text-white/70"> ／次</span>
                 </p>
               </div>

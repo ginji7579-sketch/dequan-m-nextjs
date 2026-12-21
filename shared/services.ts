@@ -116,9 +116,9 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     id: 'fortune-telling',
     title: '算命（八字・星宿・星盤多種綜合分析）',
     titleEn: 'Fortune Telling (BaZi, Zi Wei Dou Shu & Astrology)',
-    description: 'NT$2,000／次',
-    descriptionEn: 'NT$2,000 per session.',
-    price: 2000,
+    description: 'NT$500／次',
+    descriptionEn: 'NT$500 per session.',
+    price: 500,
   },
   {
     id: 'media-geo-maintenance-basic',

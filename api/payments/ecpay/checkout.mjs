@@ -15,7 +15,7 @@ const serviceCatalog = new Map([
   ['logo-design', ['logo設計', null]],
   ['ad-copy', ['廣告文宣', null]],
   ['press-release', ['新聞稿撰寫', 3000]],
-  ['fortune-telling', ['算命（八字・星宿・星盤多種綜合分析）', 2000]],
+  ['fortune-telling', ['算命（八字・星宿・星盤多種綜合分析）', 500]],
   ['media-geo-maintenance-basic', ['網站社群經營+GEO｜基礎季度維護費', 34000]],
   ['media-geo-maintenance-advanced', ['網站社群經營+GEO｜進階季度維護費', 78000]],
   ['media-geo-setup-basic', ['網站社群經營+GEO｜方案A專案啟動費', 17500]],
