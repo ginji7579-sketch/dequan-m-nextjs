@@ -89,31 +89,33 @@ export default function MemberCenter() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F1E8]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#2B8A8A]" />
+      <div className="min-h-screen flex items-center justify-center bg-[#0b2e2a]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#c9a45c]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F1E8]">
+    <div className="min-h-screen bg-[#0b2e2a]">
       <Header />
       <CartDrawer />
-      <main className="container mx-auto px-4 max-w-5xl pt-28 md:pt-36 pb-16">
-        <h1 className="text-3xl font-bold text-[#2C3E50] mb-8">會員中心</h1>
+      <main className="container mx-auto px-4 max-w-2xl pt-28 md:pt-36 pb-16">
+        <h1 className="text-3xl font-bold text-[#f5efe0] mb-8">會員中心</h1>
 
-        <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 md:p-8 mb-8 flex flex-col sm:flex-row sm:items-center gap-5">
+        <section className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-6 md:p-8 mb-8 flex flex-col sm:flex-row sm:items-center gap-5">
           {user.photoURL ? (
             <img src={user.photoURL} alt="" className="w-16 h-16 rounded-full object-cover" />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-[#E6F2F2] flex items-center justify-center">
-              <UserIcon className="w-8 h-8 text-[#2B8A8A]" />
+            <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
+              <UserIcon className="w-8 h-8 text-[#c9a45c]" />
             </div>
           )}
           <div className="flex-1">
-            <p className="text-lg font-bold text-[#2C3E50]">{user.displayName || "德全會員"}</p>
-            <p className="text-sm text-gray-500">{user.email}</p>
-            <p className="text-xs text-gray-400 mt-1">
+            <h2 className="text-base font-bold text-[#f5efe0] mb-2">我的會員資料</h2>
+            <p className="text-sm text-[#d8cfb8]">姓名：{user.displayName || "德全會員"}</p>
+            <p className="hidden">{user.displayName || "德全會員"}</p>
+            <p className="text-sm text-[#d8cfb8]">Email：{user.email}</p>
+            <p className="text-xs text-[#b8ad92] mt-1">
               註冊日期：{user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString("zh-TW") : "—"}
             </p>
           </div>
@@ -123,7 +125,7 @@ export default function MemberCenter() {
               await logout();
               setLocation("/");
             }}
-            className="rounded-full"
+            className="rounded-full text-[#f5efe0] border-[#c9a45c] bg-transparent hover:bg-white/10"
           >
             <LogOut className="w-4 h-4 mr-2" /> 登出
           </Button>
@@ -131,32 +133,32 @@ export default function MemberCenter() {
 
 
         <section className="mb-10">
-          <h2 className="text-xl font-bold text-[#2C3E50] mb-4 flex items-center gap-2">
-            <ShoppingCart className="w-5 h-5 text-[#2B8A8A]" /> 我的購物車
+          <h2 className="text-xl font-bold text-[#f5efe0] mb-4 flex items-center gap-2">
+            <ShoppingCart className="w-5 h-5 text-[#c9a45c]" /> 我的購物車（{cartItems.reduce((n, i) => n + i.quantity, 0)}）
           </h2>
           {cartItems.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#E8E6E1] p-10 text-center">
-              <p className="text-gray-500 mb-5">購物車目前是空的</p>
+            <div className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-10 text-center">
+              <p className="text-[#d8cfb8] mb-5">購物車目前是空的</p>
               <Link href="/media-marketing-pricing/pressrelease-media">
-                <Button className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">看看服務項目</Button>
+                <Button className="bg-[#c9a45c] hover:bg-[#b8934f] text-[#0b2e2a] font-bold rounded-full">看看服務項目</Button>
               </Link>
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-[#E8E6E1] p-6">
-              <ul className="divide-y divide-[#EFECE4]">
+            <div className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-6">
+              <ul className="divide-y divide-white/15">
                 {cartItems.map((item) => (
                   <li key={item.id} className="py-4 first:pt-0 last:pb-0">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="font-medium text-[#2C3E50]">{item.title}</p>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <p className="font-medium text-[#f5efe0]">{item.title}</p>
+                        <p className="text-sm text-[#d8cfb8] mt-1">
                           {item.price
                             ? `${item.priceFrom ? "起 " : ""}${currencyFormatter.format(item.price)}`
                             : "依需求報價"}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="font-bold text-[#2C3E50]">
+                        <p className="font-bold text-[#f5efe0]">
                           {item.price
                             ? `${item.priceFrom ? "起 " : ""}${currencyFormatter.format(item.price * item.quantity)}`
                             : "待報價"}
@@ -165,7 +167,7 @@ export default function MemberCenter() {
                           type="button"
                           onClick={() => removeItem(item.id)}
                           aria-label={`移除 ${item.title}`}
-                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-red-600 mt-2"
+                          className="inline-flex items-center gap-1 text-xs text-[#b8ad92] hover:text-red-600 mt-2"
                         >
                           <Trash2 className="w-3.5 h-3.5" /> 移除
                         </button>
@@ -177,7 +179,7 @@ export default function MemberCenter() {
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
                         disabled={item.quantity === 1}
                         aria-label={`減少 ${item.title} 數量`}
-                        className="w-8 h-8 rounded-full border border-[#E8E6E1] flex items-center justify-center disabled:opacity-40"
+                        className="w-8 h-8 rounded-full border border-[#c9a45c]/60 flex items-center justify-center disabled:opacity-40"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
@@ -186,7 +188,7 @@ export default function MemberCenter() {
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         aria-label={`增加 ${item.title} 數量`}
-                        className="w-8 h-8 rounded-full border border-[#E8E6E1] flex items-center justify-center"
+                        className="w-8 h-8 rounded-full border border-[#c9a45c]/60 flex items-center justify-center"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -194,19 +196,19 @@ export default function MemberCenter() {
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between items-center border-t border-[#EFECE4] mt-5 pt-5">
-                <span className="text-sm text-gray-500">固定價格小計</span>
-                <span className="text-lg font-bold text-[#2C3E50]">{currencyFormatter.format(fixedSubtotal)}</span>
+              <div className="flex justify-between items-center border-t border-white/15 mt-5 pt-5">
+                <span className="text-sm text-[#d8cfb8]">合計</span>
+                <span className="text-lg font-bold text-[#f5efe0]">{currencyFormatter.format(fixedSubtotal)}</span>
               </div>
               {quoteItemCount > 0 ? (
-                <p className="text-xs text-gray-400 mt-2">含 {quoteItemCount} 個需客製報價項目，送出後會由專人回覆。</p>
+                <p className="text-xs text-[#b8ad92] mt-2">含 {quoteItemCount} 個需客製報價項目，送出後會由專人回覆。</p>
               ) : null}
               <div className="flex flex-col sm:flex-row gap-3 mt-5">
-                <Button variant="outline" onClick={openCart} className="rounded-full flex-1">
+                <Button variant="outline" onClick={openCart} className="rounded-full flex-1 text-[#f5efe0] border-[#c9a45c] bg-transparent hover:bg-white/10">
                   查看購物車
                 </Button>
                 <Link href="/checkout" className="flex-1">
-                  <Button className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full w-full">前往結帳</Button>
+                  <Button className="bg-[#c9a45c] hover:bg-[#b8934f] text-[#0b2e2a] font-bold rounded-full w-full">前往結帳</Button>
                 </Link>
               </div>
             </div>
@@ -214,21 +216,21 @@ export default function MemberCenter() {
         </section>
 
         <section>
-          <h2 className="text-xl font-bold text-[#2C3E50] mb-4 flex items-center gap-2">
-            <Package className="w-5 h-5 text-[#2B8A8A]" /> 我的訂單
+          <h2 className="text-xl font-bold text-[#f5efe0] mb-4 flex items-center gap-2">
+            <Package className="w-5 h-5 text-[#c9a45c]" /> 我的訂單
           </h2>
 
           {ordersLoading ? (
-            <div className="bg-white rounded-xl border border-[#E8E6E1] p-10 flex justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-[#2B8A8A]" />
+            <div className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-10 flex justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-[#c9a45c]" />
             </div>
           ) : ordersError ? (
-            <div className="bg-white rounded-xl border border-[#E8E6E1] p-8 text-center text-gray-500">{ordersError}</div>
+            <div className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-8 text-center text-[#d8cfb8]">{ordersError}</div>
           ) : orders.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#E8E6E1] p-10 text-center">
-              <p className="text-gray-500 mb-5">目前還沒有訂單</p>
+            <div className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-10 text-center">
+              <p className="text-[#d8cfb8] mb-5">目前還沒有訂單</p>
               <Link href="/media-marketing-pricing/pressrelease-media">
-                <Button className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">看看服務項目</Button>
+                <Button className="bg-[#c9a45c] hover:bg-[#b8934f] text-[#0b2e2a] font-bold rounded-full">看看服務項目</Button>
               </Link>
             </div>
           ) : (
@@ -236,30 +238,30 @@ export default function MemberCenter() {
               {orders.map((order) => {
                 const status = statusLabel[order.status || "pending"] || statusLabel.pending;
                 return (
-                  <article key={order.id} className="bg-white rounded-xl border border-[#E8E6E1] p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-4 mb-4">
+                  <article key={order.id} className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4 mb-4">
                       <div>
-                        <p className="font-bold text-[#2C3E50]">訂單編號 {order.merchantTradeNo || order.id}</p>
-                        <p className="text-xs text-gray-400 mt-1">{formatDate(order.createdAt)}</p>
+                        <p className="font-bold text-[#f5efe0]">訂單編號 {order.merchantTradeNo || order.id}</p>
+                        <p className="text-xs text-[#b8ad92] mt-1">{formatDate(order.createdAt)}</p>
                       </div>
                       <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${status.className}`}>{status.text}</span>
                     </div>
                     <ul className="space-y-2">
                       {(order.items || []).map((item, index) => (
-                        <li key={`${item.id}-${index}`} className="flex justify-between gap-4 text-sm text-[#2C3E50]">
+                        <li key={`${item.id}-${index}`} className="flex justify-between gap-4 text-sm text-[#f5efe0]">
                           <span>{item.title} × {item.quantity}</span>
                           <span className="font-medium">{currencyFormatter.format(item.subtotal ?? item.unitPrice * item.quantity)}</span>
                         </li>
                       ))}
                     </ul>
-                    <div className="flex justify-between items-center border-t border-[#EFECE4] mt-4 pt-4">
-                      <span className="text-sm text-gray-500">總金額</span>
-                      <span className="text-lg font-bold text-[#2C3E50]">
+                    <div className="flex justify-between items-center border-t border-white/15 mt-4 pt-4">
+                      <span className="text-sm text-[#d8cfb8]">總金額</span>
+                      <span className="text-lg font-bold text-[#f5efe0]">
                         {currencyFormatter.format(order.totalAmount || 0)}
                       </span>
                     </div>
                     {order.paymentDate ? (
-                      <p className="text-xs text-gray-400 mt-2">付款時間：{order.paymentDate}</p>
+                      <p className="text-xs text-[#b8ad92] mt-2">付款時間：{order.paymentDate}</p>
                     ) : null}
                   </article>
                 );
