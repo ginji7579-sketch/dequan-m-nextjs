@@ -9,6 +9,8 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import MemberCenter from "./pages/MemberCenter";
+import AdminOrders from "./pages/AdminOrders";
 import Register from "./pages/Register";
 import Checkout from "./pages/Checkout";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
