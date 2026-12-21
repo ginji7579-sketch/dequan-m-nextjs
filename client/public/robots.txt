@@ -1,3 +1,8 @@
 User-agent: *
 Allow: /
-Sitemap: https://dequan-m.vercel.app/sitemap.xml
+Sitemap: https://www.dequan-m.com/sitemap.xml
+Disallow: /admin
+Disallow: /member
+Disallow: /checkout
+Disallow: /login
+Disallow: /register
