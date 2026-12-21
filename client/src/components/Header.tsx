@@ -137,15 +137,10 @@ export default function Header() {
                 <Search className="w-5 h-5" />
               </button>
 
-              {isAuthenticated ? (
-                <Link href="/member" aria-label="會員中心" className={`hidden sm:flex p-2 transition-colors flex-shrink-0 ${iconColorClass}`}>
-                  <UserIcon className="w-5 h-5" />
-                </Link>
-              ) : (
-                <Link href="/login" className={`hidden sm:flex p-2 transition-colors flex-shrink-0 ${iconColorClass}`}>
-                  <UserIcon className="w-5 h-5" />
-                </Link>
-              )}
+              <Link href={isAuthenticated ? "/member" : "/login"} aria-label="會員中心" className={`flex items-center gap-1 p-2 transition-colors flex-shrink-0 ${iconColorClass}`}>
+                <UserIcon className="w-5 h-5" />
+                <span className="text-xs md:text-sm font-medium whitespace-nowrap">會員中心</span>
+              </Link>
 
               <button
                 className={`relative p-2 transition-colors ${iconColorClass}`}
@@ -173,6 +168,16 @@ export default function Header() {
                   <div className="flex-1 overflow-y-auto">
                     <div>
                       <div className="py-2">
+                        <div className="border-b border-gray-100 bg-orange-50">
+                          <Link
+                            href={isAuthenticated ? "/member" : "/login"}
+                            className="flex items-center gap-2 px-6 py-4 text-[16px] font-bold text-gray-800 hover:bg-orange-100 transition-colors"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            <UserIcon className="w-5 h-5 text-[#F25C05]" />
+                            {isAuthenticated ? "會員中心／我的訂單" : "會員中心（請先登入）"}
+                          </Link>
+                        </div>
                         {navLinks.filter(link => link.href !== '/contact').map((link) => (
                           <div key={link.label} className="border-b border-gray-50 last:border-none">
                             <Link
