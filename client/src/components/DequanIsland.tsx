@@ -240,7 +240,7 @@ const ISLAND_HTML = `<!doctype html>
     </label>
     <div id="list"></div>
     <div class="foot">德全有限公司 DEQUAN-M｜新聞稿撰寫・新聞稿刊登・媒體曝光<br>
-      官網：<a href="https://dequan-m.vercel.app/" target="_top">dequan-m.vercel.app</a></div>
+      官網：<a href="https://www.dequan-m.com/" target="_top">www.dequan-m.com</a></div>
   </aside>
 </div>
 
