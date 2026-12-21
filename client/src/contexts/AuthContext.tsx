@@ -7,6 +7,7 @@ import {
   User,
   GoogleAuthProvider,
   signInWithRedirect,
+  signInWithPopup,
   getRedirectResult,
   setPersistence,
   browserLocalPersistence,
@@ -68,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const result = await getRedirectResult(auth);
         if (!mounted) return;
+        try { sessionStorage.removeItem('loginPending'); } catch {}
         if (result?.user) {
           console.log('✅ 重定向回來的用戶:', result.user.email);
         } else {
@@ -81,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         console.error('❌ getRedirectResult 錯誤:', errorCode);
-        try { sessionStorage.setItem('loginError', '登入沒有完成，請再按一次 Google 登入。'); } catch {}
+        try { if (sessionStorage.getItem('loginPending')) { sessionStorage.removeItem('loginPending'); sessionStorage.setItem('loginError', '登入沒有完成，請再按一次 Google 登入。'); } } catch {}
       }
     };
     checkRedirect();
@@ -109,10 +111,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithEmailAndPassword(auth, email, password);
 
   const loginWithGoogle = async (): Promise<void> => {
-    // 手機內建瀏覽器會擋 popup（auth/internal-error），一律用 redirect。
+    // popup 優先（iOS Chrome 最穩，不受跨頁 storage 分割影響）；
+    // popup 被擋才改 redirect 備援。
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    await signInWithRedirect(auth, provider);
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code.includes('popup-blocked') || code.includes('popup-closed') || code.includes('cancelled-popup') || code.includes('internal-error') || code.includes('operation-not-supported')) {
+        try { sessionStorage.setItem('loginPending', '1'); } catch {}
+        await signInWithRedirect(auth, provider);
+        return;
+      }
+      throw err;
+    }
   };
 
   const logout = async (): Promise<void> => {
