@@ -13,10 +13,20 @@ export default function Login() {
   // 登入後回到原本要去的頁（例如 /login?next=/admin 回商家後台），
   // 沒有指定才去會員中心。只接受站內路徑，避免被導去外部網站。
   const nextParam = new URLSearchParams(window.location.search).get('next');
+  const storedNext = (() => { try { return sessionStorage.getItem('loginNext'); } catch { return null; } })();
   const nextPath =
     nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
       ? nextParam
-      : '/member';
+      : storedNext && storedNext.startsWith('/') && !storedNext.startsWith('//')
+        ? storedNext
+        : '/member';
+
+  useEffect(() => {
+    try {
+      const msg = sessionStorage.getItem('loginError');
+      if (msg) { setError(msg); sessionStorage.removeItem('loginError'); }
+    } catch {}
+  }, []);
 
   const isLoggedIn = Boolean(user) || Boolean(sessionUser);
   useEffect(() => {
@@ -29,10 +39,11 @@ export default function Login() {
     setError('');
     setOauthLoading(true);
     try {
+      try { sessionStorage.setItem('loginNext', nextPath); } catch {}
       await loginWithGoogle();
-      setLocation(nextPath);
+      // redirect 登入會離開頁面，回來後由上方 effect 導去 nextPath
     } catch (err: any) {
-      setError(err.message || 'Google 登入失敗，請稍後再試');
+      setError('登入沒有完成，請再按一次 Google 登入。');
     } finally {
       setOauthLoading(false);
     }

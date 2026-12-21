@@ -6,7 +6,6 @@ import {
   onAuthStateChanged,
   User,
   GoogleAuthProvider,
-  signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
   setPersistence,
@@ -81,7 +80,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.warn('⚠️ 重定向結果可忽略:', errorCode);
           return;
         }
-        console.error('❌ getRedirectResult 錯誤:', errorCode, error?.message || error);
+        console.error('❌ getRedirectResult 錯誤:', errorCode);
+        try { sessionStorage.setItem('loginError', '登入沒有完成，請再按一次 Google 登入。'); } catch {}
       }
     };
     checkRedirect();
@@ -109,22 +109,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signInWithEmailAndPassword(auth, email, password);
 
   const loginWithGoogle = async (): Promise<void> => {
-    // 🚀 使用 popup 方式進行 Google 登入（手機也支援）
+    // 手機內建瀏覽器會擋 popup（auth/internal-error），一律用 redirect。
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    try {
-      // 優先嘗試 popup 方式（手機 Chrome/Safari 都可）
-      const result = await signInWithPopup(auth, provider);
-      console.log('✅ Google popup 登入成功:', result.user?.email);
-    } catch (popupErr: any) {
-      // 如果 popup 被阻擋（或不可用），fallback 到 redirect
-      if (popupErr?.code === 'auth/popup-blocked' || popupErr?.code === 'auth/popup-closed-by-user') {
-        console.log('ℹ️ Popup 被阻擋，改用 redirect 方式');
-        await signInWithRedirect(auth, provider);
-        return;
-      }
-      throw popupErr;
-    }
+    await signInWithRedirect(auth, provider);
   };
 
   const logout = async (): Promise<void> => {
