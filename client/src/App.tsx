@@ -11,7 +11,6 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import MemberCenter from "./pages/MemberCenter";
 import AdminOrders from "./pages/AdminOrders";
-import Register from "./pages/Register";
 import Checkout from "./pages/Checkout";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import WebsitePricing from "./pages/WebsitePricingIndex";
@@ -51,7 +50,7 @@ function Router() {
     <Switch>
       {/* 更具體的路徑優先 */}
       <Route path="/login" component={Login} />
-      <Route path="/register" component={Register} />
+      <Route path="/register" component={Login} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/member" component={MemberCenter} />
       <Route path="/orders" component={MemberCenter} />

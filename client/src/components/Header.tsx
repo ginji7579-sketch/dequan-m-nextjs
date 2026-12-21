@@ -411,13 +411,6 @@ export default function Header() {
                             >
                               {t('nav.login')}
                             </Link>
-                            <Link
-                              href="/login"
-                              className="block px-6 py-4 text-[16px] font-medium text-gray-800 hover:bg-gray-50"
-                              onClick={() => setIsMenuOpen(false)}
-                            >
-                              {t('nav.register')}
-                            </Link>
                           </>
                         )}
                       </div>

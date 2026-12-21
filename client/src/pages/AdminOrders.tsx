@@ -70,7 +70,7 @@ export default function AdminOrders() {
   const [filter, setFilter] = useState("all");
   const [updatingId, setUpdatingId] = useState("");
 
-  // Google / LINE 登入走 server session（sessionUser），email 密碼登入走
+  // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
   const member = user ?? sessionUser;
   const memberEmail = (user?.email || sessionUser?.email || "").toLowerCase();
@@ -83,10 +83,10 @@ export default function AdminOrders() {
   useEffect(() => {
     if (!isAdmin) return;
     if (!user) {
-      // 已用 Google / LINE 商家帳號登入，但 Firestore 訂單需 Firebase
+      // 已用舊 session 商家帳號登入，但 Firestore 訂單需 Firebase Google
       // 登入才讀得到；先顯示商家後台並說明，不要跳去會員中心。
       setOrdersLoading(false);
-      setOrdersError("你已用商家帳號登入。訂單要用 email＋密碼登入才看得到，請登出後用 ginji7579@gmail.com 的 email 登入再開商家後台。");
+      setOrdersError("你已用商家帳號登入。訂單要用 Google 重新登入才看得到，請登出後用 ginji7579@gmail.com 的 Google 帳號登入再開商家後台。");
       return;
     }
     let cancelled = false;
