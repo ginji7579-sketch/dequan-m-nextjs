@@ -1,4 +1,4 @@
-import { CreditCard, Loader2, Mail, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
+import { CreditCard, Loader2, Mail, Menu, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { toast } from 'sonner';
@@ -69,9 +69,21 @@ export default function CartDrawer() {
       <SheetContent className="w-full bg-white sm:max-w-md" showCloseButton={false}>
         <SheetHeader className="border-b border-[#E8E6E1] px-6 py-5">
           <SheetTitle className="sr-only">購物車</SheetTitle>
-          <SheetDescription>
-            {totalQuantity > 0 ? `目前共有 ${totalQuantity} 項服務` : '先從服務項目加入需要詢問的內容。'}
-          </SheetDescription>
+          <div className="flex items-center justify-between gap-3">
+            <SheetDescription>
+              {totalQuantity > 0 ? `目前共有 ${totalQuantity} 項服務` : '先從服務項目加入需要詢問的內容。'}
+            </SheetDescription>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setCartOpen(false)}
+              aria-label="關閉購物車"
+              className="shrink-0"
+            >
+              <Menu className="h-6 w-6" />
+            </Button>
+          </div>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
