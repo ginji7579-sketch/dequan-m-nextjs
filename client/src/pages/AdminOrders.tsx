@@ -69,6 +69,7 @@ export default function AdminOrders() {
   const [ordersError, setOrdersError] = useState("");
   const [filter, setFilter] = useState("all");
   const [updatingId, setUpdatingId] = useState("");
+  const [lastBackup, setLastBackup] = useState(() => localStorage.getItem("dequan-last-backup") || "");
 
   // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
@@ -99,6 +100,10 @@ export default function AdminOrders() {
           const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Order, "id">) }));
           list.sort((a, b) => dateValue(b.createdAt) - dateValue(a.createdAt));
           setOrders(list);
+          const today = new Date().toISOString().slice(0, 10);
+          if (localStorage.getItem("dequan-last-backup") !== today) {
+            setTimeout(() => downloadBackup(list), 800);
+          }
         }
       } catch (error) {
         console.error("Load all orders failed:", error);
@@ -111,6 +116,19 @@ export default function AdminOrders() {
       cancelled = true;
     };
   }, [isAdmin, user]);
+
+
+  const downloadBackup = (list: Order[]) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const data = { backupDate: today, exportedAt: new Date().toISOString(), orderCount: list.length, orders: list };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `dequan-orders-backup-${today}.json`; a.click();
+    URL.revokeObjectURL(url);
+    localStorage.setItem("dequan-last-backup", today);
+    setLastBackup(today);
+  };
 
   const visibleOrders = useMemo(
     () => (filter === "all" ? orders : orders.filter((o) => (o.status || "pending") === filter)),
@@ -176,6 +194,10 @@ export default function AdminOrders() {
         <p className="text-sm text-gray-500 mb-8">
           共 {orders.length} 筆訂單，已付款金額合計 {currencyFormatter.format(paidTotal)}
         </p>
+        <div className="flex flex-wrap items-center gap-3 mb-6">
+          <Button onClick={() => downloadBackup(orders)} className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">下載訂單備份</Button>
+          <span className="text-sm text-gray-500">每日自動備份：每天第一次開商家後台會自動下載當天備份{lastBackup ? `（上次 ${lastBackup}）` : ""}</span>
+        </div>
 
         <div className="flex flex-wrap gap-2 mb-6">
           {[{ value: "all", text: "全部" }, ...statusOptions].map((option) => (
