@@ -83,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return;
         }
         console.error('❌ getRedirectResult 錯誤:', errorCode);
-        try { if (sessionStorage.getItem('loginPending')) { sessionStorage.removeItem('loginPending'); sessionStorage.setItem('loginError', '登入沒有完成，請再按一次 Google 登入。'); } } catch {}
+        try { if (sessionStorage.getItem('loginPending')) { sessionStorage.removeItem('loginPending'); sessionStorage.setItem('loginError', `登入沒有完成，請再按一次 Google 登入。（${errorCode || 'unknown'}）`); } } catch {}
       }
     };
     checkRedirect();
@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signInWithPopup(auth, provider);
     } catch (err: any) {
       const code = err?.code || '';
-      if (code.includes('popup-blocked') || code.includes('popup-closed') || code.includes('cancelled-popup') || code.includes('internal-error') || code.includes('operation-not-supported')) {
+      if (code.includes('popup-blocked') || code.includes('operation-not-supported')) {
         try { sessionStorage.setItem('loginPending', '1'); } catch {}
         await signInWithRedirect(auth, provider);
         return;

@@ -43,7 +43,7 @@ export default function Login() {
       await loginWithGoogle();
       // redirect 登入會離開頁面，回來後由上方 effect 導去 nextPath
     } catch (err: any) {
-      setError('登入沒有完成，請再按一次 Google 登入。');
+      setError(`登入沒有完成，請再按一次 Google 登入。（${err?.code || err?.message || 'unknown'}）`);
     } finally {
       setOauthLoading(false);
     }
