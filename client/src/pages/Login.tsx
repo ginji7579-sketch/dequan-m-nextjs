@@ -77,7 +77,6 @@ export default function Login() {
             </svg>
             <span>{oauthLoading ? '登入中…' : '使用 Google 登入'}</span>
           </button>
-          <p className="text-center text-xs text-gray-500 mt-4">用 Google 帳號直接登入</p>
         </div>
       </main>
       <Footer />
