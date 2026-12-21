@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
-import { Loader2, LogOut, Package, User as UserIcon } from "lucide-react";
+import { Loader2, LogOut, Minus, Package, Plus, ShoppingCart, Trash2, User as UserIcon } from "lucide-react";
 import Header from "@/components/Header";
 import CartDrawer from "@/components/CartDrawer";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
 import { db } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 
@@ -49,6 +50,7 @@ function formatDate(value: Order["createdAt"]) {
 
 export default function MemberCenter() {
   const { user, logout, loading } = useAuth();
+  const { items: cartItems, fixedSubtotal, quoteItemCount, updateQuantity, removeItem, openCart } = useCart();
   const [, setLocation] = useLocation();
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
@@ -125,6 +127,90 @@ export default function MemberCenter() {
           >
             <LogOut className="w-4 h-4 mr-2" /> 登出
           </Button>
+        </section>
+
+
+        <section className="mb-10">
+          <h2 className="text-xl font-bold text-[#2C3E50] mb-4 flex items-center gap-2">
+            <ShoppingCart className="w-5 h-5 text-[#2B8A8A]" /> 我的購物車
+          </h2>
+          {cartItems.length === 0 ? (
+            <div className="bg-white rounded-xl border border-[#E8E6E1] p-10 text-center">
+              <p className="text-gray-500 mb-5">購物車目前是空的</p>
+              <Link href="/media-marketing-pricing/pressrelease-media">
+                <Button className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">看看服務項目</Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="bg-white rounded-xl border border-[#E8E6E1] p-6">
+              <ul className="divide-y divide-[#EFECE4]">
+                {cartItems.map((item) => (
+                  <li key={item.id} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <p className="font-medium text-[#2C3E50]">{item.title}</p>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {item.price
+                            ? `${item.priceFrom ? "起 " : ""}${currencyFormatter.format(item.price)}`
+                            : "依需求報價"}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-bold text-[#2C3E50]">
+                          {item.price
+                            ? `${item.priceFrom ? "起 " : ""}${currencyFormatter.format(item.price * item.quantity)}`
+                            : "待報價"}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.id)}
+                          aria-label={`移除 ${item.title}`}
+                          className="inline-flex items-center gap-1 text-xs text-gray-400 hover:text-red-600 mt-2"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> 移除
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 mt-3">
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        disabled={item.quantity === 1}
+                        aria-label={`減少 ${item.title} 數量`}
+                        className="w-8 h-8 rounded-full border border-[#E8E6E1] flex items-center justify-center disabled:opacity-40"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="w-10 text-center text-sm font-semibold">{item.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        aria-label={`增加 ${item.title} 數量`}
+                        className="w-8 h-8 rounded-full border border-[#E8E6E1] flex items-center justify-center"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex justify-between items-center border-t border-[#EFECE4] mt-5 pt-5">
+                <span className="text-sm text-gray-500">固定價格小計</span>
+                <span className="text-lg font-bold text-[#2C3E50]">{currencyFormatter.format(fixedSubtotal)}</span>
+              </div>
+              {quoteItemCount > 0 ? (
+                <p className="text-xs text-gray-400 mt-2">含 {quoteItemCount} 個需客製報價項目，送出後會由專人回覆。</p>
+              ) : null}
+              <div className="flex flex-col sm:flex-row gap-3 mt-5">
+                <Button variant="outline" onClick={openCart} className="rounded-full flex-1">
+                  查看購物車
+                </Button>
+                <Link href="/checkout" className="flex-1">
+                  <Button className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full w-full">前往結帳</Button>
+                </Link>
+              </div>
+            </div>
+          )}
         </section>
 
         <section>
