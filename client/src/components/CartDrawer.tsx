@@ -66,12 +66,9 @@ export default function CartDrawer() {
 
   return (
     <Sheet open={isCartOpen} onOpenChange={setCartOpen}>
-      <SheetContent className="w-full bg-white sm:max-w-md">
+      <SheetContent className="w-full bg-white sm:max-w-md" showCloseButton={false}>
         <SheetHeader className="border-b border-[#E8E6E1] px-6 py-5">
-          <SheetTitle className="flex items-center gap-2 text-xl" style={{ color: '#2C3E50' }}>
-            <ShoppingCart className="h-5 w-5" style={{ color: '#2B8A8A' }} />
-            購物車
-          </SheetTitle>
+          <SheetTitle className="sr-only">購物車</SheetTitle>
           <SheetDescription>
             {totalQuantity > 0 ? `目前共有 ${totalQuantity} 項服務` : '先從服務項目加入需要詢問的內容。'}
           </SheetDescription>
