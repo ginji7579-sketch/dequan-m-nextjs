@@ -3,16 +3,12 @@ import { useLocation } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { isInWebView, hasOpenExternalBrowserFlag } from '@/const';
 
 export default function Login() {
   const [error, setError] = useState('');
   const [oauthLoading, setOauthLoading] = useState(false);
   const [, setLocation] = useLocation();
   const { loginWithGoogle, user, loading, sessionUser } = useAuth();
-
-  const inWebView = isInWebView();
-  const hasExternalFlag = hasOpenExternalBrowserFlag();
 
   // 登入後回到原本要去的頁（例如 /login?next=/admin 回商家後台），
   // 沒有指定才去會員中心。只接受站內路徑，避免被導去外部網站。
@@ -31,10 +27,6 @@ export default function Login() {
 
   const handleGoogleLogin = async () => {
     setError('');
-    if (inWebView && !hasExternalFlag) {
-      setError('請使用系統瀏覽器登入。請點擊下方「使用系統瀏覽器開啟」或「複製連結」後，在 Chrome / Safari 中開啟。');
-      return;
-    }
     setOauthLoading(true);
     try {
       await loginWithGoogle();
@@ -43,28 +35,6 @@ export default function Login() {
       setError(err.message || 'Google 登入失敗，請稍後再試');
     } finally {
       setOauthLoading(false);
-    }
-  };
-
-  const handleOpenInSystemBrowser = () => {
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.set('openExternalBrowser', '1');
-      window.location.href = u.toString();
-    } catch {
-      const sep = window.location.href.includes('?') ? '&' : '?';
-      window.location.href = window.location.href + sep + 'openExternalBrowser=1';
-    }
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      const cleanUrl = window.location.href.split('?')[0];
-      await navigator.clipboard.writeText(cleanUrl);
-      setError('✅ 連結已複製！請貼到手機的 Chrome / Safari 瀏覽器中開啟。');
-      setTimeout(() => setError(''), 3000);
-    } catch {
-      setError('無法複製連結，請手動複製網址列。');
     }
   };
 
@@ -80,15 +50,6 @@ export default function Login() {
               <p className="mt-4 text-sm text-red-600 bg-red-50 rounded-lg p-3" role="alert">{error}</p>
             )}
           </div>
-
-          {inWebView && !hasExternalFlag && (
-            <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-              <p className="text-sm text-amber-800 font-medium mb-2">⚠️ 您正在使用應用程式內建瀏覽器</p>
-              <p className="text-xs text-amber-700 mb-3">Google 登入無法在此環境進行，請改用系統瀏覽器。</p>
-              <button type="button" onClick={handleOpenInSystemBrowser} className="w-full py-2 px-4 rounded-lg text-sm font-medium bg-amber-500 text-white hover:bg-amber-600 transition-colors mb-2">使用系統瀏覽器開啟</button>
-              <button type="button" onClick={handleCopyLink} className="w-full py-2 px-4 rounded-lg text-sm font-medium border border-amber-300 text-amber-700 hover:bg-amber-100 transition-colors">複製連結，手動到瀏覽器貼上</button>
-            </div>
-          )}
 
           <button
             type="button"
