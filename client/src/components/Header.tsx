@@ -137,11 +137,6 @@ export default function Header() {
                 <Search className="w-5 h-5" />
               </button>
 
-              <Link href={isAuthenticated ? "/member" : "/login"} aria-label="會員中心" className={`flex items-center gap-1 p-2 transition-colors flex-shrink-0 ${iconColorClass}`}>
-                <UserIcon className="w-5 h-5" />
-                <span className="text-xs md:text-sm font-medium whitespace-nowrap">會員中心</span>
-              </Link>
-
               <button
                 className={`relative p-2 transition-colors ${iconColorClass}`}
                 onClick={openCart}
@@ -397,13 +392,6 @@ export default function Header() {
                                 <span className="text-xs text-gray-500">已登入</span>
                               </div>
                             </div>
-                            <Link
-                              href="/member"
-                              className="block px-6 py-4 text-[16px] font-medium text-gray-800 hover:bg-gray-50"
-                              onClick={() => setIsMenuOpen(false)}
-                            >
-                              會員中心／我的訂單
-                            </Link>
                             <button
                               onClick={() => {
                                 logout();
