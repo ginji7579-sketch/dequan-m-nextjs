@@ -24,7 +24,7 @@ export default function DequanIsland() {
   return (
     <section
       className="py-10 md:py-14"
-      style={{ background: "linear-gradient(180deg, #141b38 0%, #0d1226 55%, #111831 100%)" }}
+      style={{ background: "#ffffff" }}
     >
       <style>{`
         @keyframes dequan-island-float {

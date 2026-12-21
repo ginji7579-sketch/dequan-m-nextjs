@@ -6,7 +6,7 @@ import CartDrawer from '@/components/CartDrawer';
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#0d1226' }}>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#ffffff' }}>
       <Header />
       <main className="flex-grow">
         <HeroSection />

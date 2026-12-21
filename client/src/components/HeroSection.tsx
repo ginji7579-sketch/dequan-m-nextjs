@@ -21,7 +21,7 @@ export default function HeroSection() {
     <section
       className="relative overflow-hidden"
       style={{
-        background: 'linear-gradient(180deg, #0d1226 0%, #141b38 100%)',
+        background: 'linear-gradient(180deg, #ffffff 0%, #ffffff 100%)',
       }}
     >
       <div
@@ -40,11 +40,11 @@ export default function HeroSection() {
 
           <Ornament />
 
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight tracking-wide" style={{ color: '#F3EAD8' }}>
+          <h1 className="text-4xl md:text-6xl font-bold leading-tight tracking-wide" style={{ color: '#123c36' }}>
             {t('hero.title')}
           </h1>
 
-          <p className="mx-auto max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#C9D4EA' }}>
+          <p className="mx-auto max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#3d5a56' }}>
             {t('hero.desc')}
           </p>
 
@@ -59,7 +59,7 @@ export default function HeroSection() {
             <Link
               href="/portfolio"
               className="inline-flex items-center justify-center px-9 py-3.5 text-base font-semibold transition-colors hover:bg-white/20"
-              style={{ color: '#F3EAD8', border: '1px solid #A98548', backgroundColor: 'rgba(255,255,255,0.08)' }}
+              style={{ color: '#123c36', border: '1px solid #A98548', backgroundColor: 'rgba(255,255,255,0.6)' }}
             >
               {t('nav.portfolio')}
             </Link>
