@@ -788,6 +788,17 @@ export default function MarketingPricing() {
 
       <main className="flex-1">
 
+        {/* 媒體行銷介紹 */}
+        <section className="container pt-6 sm:pt-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-3xl font-extrabold text-white sm:text-4xl">媒體行銷</h1>
+            <p className="mt-5 text-left text-base leading-loose text-[#D8E2DA] sm:text-lg">
+              德全有限公司提供新聞稿撰寫與媒體刊登服務，協助品牌把開幕、新品與重要消息整理成公開報導，讓客人搜尋時查得到、也更容易建立信任。新聞稿撰寫
+              3,000 元、媒體刊登 6,000 元起，點下方方案看詳細內容與價格，實際刊登以媒體審核與排程為準。
+            </p>
+          </div>
+        </section>
+
         <section className="container pb-8 pt-6 sm:pb-10">
           <div
             className="rounded-2xl p-4 shadow-xl sm:p-6 md:p-8"
