@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 
 type Language = 'zh' | 'en';
 
@@ -399,19 +399,26 @@ const translations: Record<Language, Record<string, string>> = {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Language>('zh');
+  const [lang, setLang] = useState<Language>(() => {
+    try { return localStorage.getItem('dequan-lang') === 'en' ? 'en' : 'zh'; } catch { return 'zh'; }
+  });
 
-  const toggleLanguage = () => {
+  useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-TW';
+    try { localStorage.setItem('dequan-lang', lang); } catch {}
+  }, [lang]);
+
+  const toggleLanguage = useCallback(() => {
     setLang((prev) => (prev === 'zh' ? 'en' : 'zh'));
-  };
+  }, []);
 
-  const t = (key: string) => {
-    return translations[lang][key] || key;
-  };
+  const t = useCallback((key: string) => {
+    return translations[lang][key] || translations.zh[key] || key;
+  }, [lang]);
 
   return (
     <LanguageContext.Provider value={{ lang, toggleLanguage, t }}>
-      {children}
+      <React.Fragment key={lang}>{children}</React.Fragment>
     </LanguageContext.Provider>
   );
 }
