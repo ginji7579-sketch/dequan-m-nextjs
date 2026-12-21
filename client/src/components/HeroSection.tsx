@@ -21,17 +21,14 @@ export default function HeroSection() {
     <section
       className="relative overflow-hidden"
       style={{
-        backgroundImage: `url('/images/hero_bg.webp')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
+        background: 'linear-gradient(180deg, #0d1226 0%, #141b38 100%)',
       }}
     >
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 55% 45% at 50% 0%, rgba(243,234,216,0.65), transparent 70%), linear-gradient(180deg, rgba(216,231,244,0.96) 0%, rgba(228,238,248,0.93) 55%, rgba(238,243,249,0.88) 100%)',
+            'radial-gradient(ellipse 55% 45% at 50% 0%, rgba(169,133,72,0.22), transparent 70%)',
         }}
       ></div>
 
@@ -43,11 +40,11 @@ export default function HeroSection() {
 
           <Ornament />
 
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight tracking-wide" style={{ color: '#14453F' }}>
+          <h1 className="text-4xl md:text-6xl font-bold leading-tight tracking-wide" style={{ color: '#F3EAD8' }}>
             {t('hero.title')}
           </h1>
 
-          <p className="mx-auto max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#3D4F4C' }}>
+          <p className="mx-auto max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#C9D4EA' }}>
             {t('hero.desc')}
           </p>
 
@@ -61,8 +58,8 @@ export default function HeroSection() {
             </Link>
             <Link
               href="/portfolio"
-              className="inline-flex items-center justify-center px-9 py-3.5 text-base font-semibold transition-colors hover:bg-white/60"
-              style={{ color: '#14453F', border: '1px solid #A98548', backgroundColor: 'rgba(255,255,255,0.35)' }}
+              className="inline-flex items-center justify-center px-9 py-3.5 text-base font-semibold transition-colors hover:bg-white/20"
+              style={{ color: '#F3EAD8', border: '1px solid #A98548', backgroundColor: 'rgba(255,255,255,0.08)' }}
             >
               {t('nav.portfolio')}
             </Link>
@@ -74,7 +71,7 @@ export default function HeroSection() {
             className="relative rounded-full p-3"
             style={{
               border: '1px solid rgba(169,133,72,0.55)',
-              backgroundColor: 'rgba(255,255,255,0.45)',
+              backgroundColor: 'rgba(255,255,255,0.10)',
               boxShadow: '0 24px 60px rgba(20,69,63,0.18), inset 0 0 0 6px rgba(255,255,255,0.35)',
             }}
           >
