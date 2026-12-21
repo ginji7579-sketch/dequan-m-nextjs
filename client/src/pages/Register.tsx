@@ -33,7 +33,7 @@ export default function Register() {
 
     try {
       await signup(email, password);
-      setLocation('/');
+      setLocation('/member');
     } catch (err: any) {
       const message = err.code === 'auth/email-already-in-use'
         ? '此電子郵件已註冊'

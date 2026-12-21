@@ -17,11 +17,11 @@ export default function Login() {
   const inWebView = isInWebView();
   const hasExternalFlag = hasOpenExternalBrowserFlag();
 
-  // 當使用者登入成功時自動導向首頁
+  // 當使用者登入成功時自動導向會員中心
   const isLoggedIn = Boolean(user) || Boolean(sessionUser);
   useEffect(() => {
     if (!loading && isLoggedIn) {
-      setLocation('/');
+      setLocation('/member');
     }
   }, [isLoggedIn, loading, setLocation, sessionUser, user]);
 
@@ -50,7 +50,7 @@ export default function Login() {
 
     try {
       await login(email, password);
-      setLocation('/');
+      setLocation('/member');
     } catch (err: any) {
       setError(err.message || '登入失敗，請稍後再試');
     }

@@ -49,7 +49,8 @@ function formatDate(value: Order["createdAt"]) {
 }
 
 export default function MemberCenter() {
-  const { user, logout, loading } = useAuth();
+  const { user, sessionUser, logout, loading } = useAuth();
+  const member = user ?? sessionUser;
   const { items: cartItems, fixedSubtotal, quoteItemCount, updateQuantity, removeItem, openCart } = useCart();
   const [, setLocation] = useLocation();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -57,11 +58,11 @@ export default function MemberCenter() {
   const [ordersError, setOrdersError] = useState("");
 
   useEffect(() => {
-    if (!loading && !user) setLocation("/login");
-  }, [loading, user, setLocation]);
+    if (!loading && !member) setLocation("/login");
+  }, [loading, member, setLocation]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) { setOrdersLoading(false); return; }
     let cancelled = false;
     (async () => {
       setOrdersLoading(true);
@@ -87,7 +88,7 @@ export default function MemberCenter() {
     };
   }, [user]);
 
-  if (loading || !user) {
+  if (loading || !member) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0b2e2a]">
         <Loader2 className="h-6 w-6 animate-spin text-[#c9a45c]" />
@@ -103,8 +104,8 @@ export default function MemberCenter() {
         <h1 className="text-3xl font-bold text-[#f5efe0] mb-8">會員中心</h1>
 
         <section className="bg-white/5 rounded-2xl border border-[#c9a45c]/70 p-6 md:p-8 mb-8 flex flex-col sm:flex-row sm:items-center gap-5">
-          {user.photoURL ? (
-            <img src={user.photoURL} alt="" className="w-16 h-16 rounded-full object-cover" />
+          {member.photoURL ? (
+            <img src={member.photoURL} alt="" className="w-16 h-16 rounded-full object-cover" />
           ) : (
             <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
               <UserIcon className="w-8 h-8 text-[#c9a45c]" />
@@ -112,11 +113,11 @@ export default function MemberCenter() {
           )}
           <div className="flex-1">
             <h2 className="text-base font-bold text-[#f5efe0] mb-2">我的會員資料</h2>
-            <p className="text-sm text-[#d8cfb8]">姓名：{user.displayName || "德全會員"}</p>
-            <p className="hidden">{user.displayName || "德全會員"}</p>
-            <p className="text-sm text-[#d8cfb8]">Email：{user.email}</p>
+            <p className="text-sm text-[#d8cfb8]">姓名：{member.displayName || "德全會員"}</p>
+            <p className="hidden">{member.displayName || "德全會員"}</p>
+            <p className="text-sm text-[#d8cfb8]">Email：{member.email}</p>
             <p className="text-xs text-[#b8ad92] mt-1">
-              註冊日期：{user.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString("zh-TW") : "—"}
+              註冊日期：{user?.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString("zh-TW") : "—"}
             </p>
           </div>
           <Button
