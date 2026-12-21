@@ -43,12 +43,6 @@ export default function DequanIsland() {
             alt="德全島"
             className="block w-full"
             loading="lazy"
-            style={{
-              WebkitMaskImage:
-                "radial-gradient(ellipse 78% 78% at 50% 50%, black 62%, transparent 99%)",
-              maskImage:
-                "radial-gradient(ellipse 78% 78% at 50% 50%, black 62%, transparent 99%)",
-            }}
           />
           {hotspots.map((item) => (
             <Link
