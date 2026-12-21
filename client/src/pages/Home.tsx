@@ -27,14 +27,6 @@ function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
 export default function Home() {
   const { t } = useLanguage();
 
-  const services = [
-    { label: t('nav.mediamarketing'), href: '/media-marketing-pricing' },
-    { label: t('nav.websitepricing'), href: '/website-pricing' },
-    { label: t('nav.services'), href: '/services' },
-    { label: t('nav.videoproduction'), href: '/video-production' },
-    { label: t('nav.enterprisesecurity'), href: '/enterprise-security' },
-    { label: t('nav.portfolio'), href: '/portfolio' },
-  ];
 
   const values = [1, 2, 3, 4].map((n) => ({
     title: t(`about.value${n}.title`),
@@ -47,41 +39,6 @@ export default function Home() {
       <main className="flex-grow">
         <HeroSection />
         <DequanIsland />
-
-        {/* Services */}
-        <section className="py-20 md:py-28" style={{ backgroundColor: '#FBFAF7' }}>
-          <div className="container">
-            <SectionHeader eyebrow="Services" title="服務項目" />
-            <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {services.map((s, i) => (
-                <Link
-                  key={s.href}
-                  href={s.href}
-                  className="group relative block px-8 py-10 transition-all duration-300 hover:-translate-y-1"
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid rgba(169,133,72,0.35)',
-                    boxShadow: '0 6px 24px rgba(20,69,63,0.06)',
-                  }}
-                >
-                  <span
-                    className="absolute top-0 left-0 h-[3px] w-0 transition-all duration-300 group-hover:w-full"
-                    style={{ backgroundColor: '#A98548' }}
-                  />
-                  <p className="text-sm font-semibold tracking-[0.3em]" style={{ color: '#A98548' }}>
-                    {String(i + 1).padStart(2, '0')}
-                  </p>
-                  <h3 className="mt-4 text-2xl font-bold tracking-wide" style={{ color: '#14453F' }}>
-                    {s.label}
-                  </h3>
-                  <p className="mt-6 text-sm font-semibold tracking-widest" style={{ color: '#2B8A8A' }}>
-                    瞭解更多 →
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* Core values */}
         <section className="py-20 md:py-28" style={{ backgroundColor: '#EAF1F8' }}>
