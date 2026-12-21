@@ -35,7 +35,21 @@ function ServicePage({ mode }: ServicesPageProps) {
                 >
                   影音製作詢價
                 </Link>
-                <p className="mt-3 text-center text-sm text-white/80">點下去聯絡我們，依需求報價</p>
+                <a
+                  href="https://line.me/ti/p/zz8b4pkw8C"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-[14px] px-4 py-4 text-lg font-extrabold text-white transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+                  style={{
+                    background: 'linear-gradient(135deg, #06c755, #00a63f)',
+                    boxShadow: '0 6px 16px rgba(6,199,85,.35)',
+                  }}
+                >
+                  <span className="rounded-full bg-white px-2.5 py-1 text-[13px] font-black tracking-wide text-[#06c755]">
+                    LINE
+                  </span>
+                  加 LINE 聯絡我們
+                </a>
               </div>
             </section>
           </>
