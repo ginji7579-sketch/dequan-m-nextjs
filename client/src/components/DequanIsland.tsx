@@ -30,7 +30,19 @@ export default function DequanIsland() {
       `}</style>
       <div className="container">
         <div className="dequan-island-float relative mx-auto w-full max-w-[520px]">
-          <img src={islandImage} alt="德全島" className="block w-full rounded-[24px] shadow-2xl" loading="lazy" />
+          <img
+            src={islandImage}
+            alt="德全島"
+            className="block w-full"
+            loading="lazy"
+            style={{
+              mixBlendMode: "multiply",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 74% 74% at 50% 50%, black 60%, transparent 98%)",
+              maskImage:
+                "radial-gradient(ellipse 74% 74% at 50% 50%, black 60%, transparent 98%)",
+            }}
+          />
           {labels.map((item) => (
             <Link
               key={item.href + item.label}
