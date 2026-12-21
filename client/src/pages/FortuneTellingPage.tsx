@@ -33,8 +33,8 @@ const steps = [
   },
   {
     icon: FileSearch,
-    title: '多種算命綜合分析',
-    description: '八字、星宿、星盤多種命盤交叉分析，不只看單一系統。',
+    title: '算命綜合分析',
+    description: '八字、星宿、星盤交叉分析，不只看單一系統。',
   },
   {
     icon: MoonStar,
@@ -58,7 +58,15 @@ export default function FortuneTellingPage() {
     <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
       <Header />
 
-      <main className="flex-grow">
+            <main className="flex-grow">
+        <section className="container pt-6 sm:pt-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-3xl font-extrabold text-white sm:text-4xl">算命專區</h1>
+            <p className="mt-5 text-left text-base leading-loose text-[#D8E2DA] sm:text-lg">
+              德全有限公司算命專區提供算命綜合分析，結合八字、星宿與星盤交叉比對，協助你看清事業、財運、感情與人生走向。每次 2,000 元，點下方方案即可查看詳細內容。
+            </p>
+          </div>
+        </section>
 
         {/* 三種分析 */}
         <section className="container px-6 py-6 md:py-8">
