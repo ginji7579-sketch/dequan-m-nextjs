@@ -170,7 +170,7 @@ export default function Header() {
                             onClick={() => setIsMenuOpen(false)}
                           >
                             <UserIcon className="w-5 h-5 text-[#F25C05]" />
-                            {isAuthenticated ? "會員中心／我的訂單" : "會員中心（請先登入）"}
+                            會員中心
                           </Link>
                         </div>
                         {navLinks.filter(link => link.href !== '/contact').map((link) => (
