@@ -138,7 +138,7 @@ export default function Header() {
               </button>
 
               {isAuthenticated ? (
-                <Link href="/" className={`hidden sm:flex p-2 transition-colors flex-shrink-0 ${iconColorClass}`}>
+                <Link href="/member" aria-label="會員中心" className={`hidden sm:flex p-2 transition-colors flex-shrink-0 ${iconColorClass}`}>
                   <UserIcon className="w-5 h-5" />
                 </Link>
               ) : (
@@ -392,6 +392,13 @@ export default function Header() {
                                 <span className="text-xs text-gray-500">已登入</span>
                               </div>
                             </div>
+                            <Link
+                              href="/member"
+                              className="block px-6 py-4 text-[16px] font-medium text-gray-800 hover:bg-gray-50"
+                              onClick={() => setIsMenuOpen(false)}
+                            >
+                              會員中心／我的訂單
+                            </Link>
                             <button
                               onClick={() => {
                                 logout();

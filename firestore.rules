@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && (request.auth.token.admin == true
+            || request.auth.token.email == 'ginji7579@gmail.com');
+    }
+    // Customers can only read/create their own orders, and new orders
+    // must start as pending. Payment status changes are server-side
+    // (service account) or by the merchant admin account.
+    match /users/{uid}/orders/{orderId} {
+      allow read: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.merchantTradeNo == orderId
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount > 0;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+    // Merchant admin listing all orders via collection group query.
+    match /{path=**}/orders/{orderId} {
+      allow read, update: if isAdmin();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

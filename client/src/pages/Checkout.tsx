@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -14,6 +15,7 @@ const currencyFormatter = new Intl.NumberFormat("zh-TW", {
 
 export default function Checkout() {
   const { items, fixedSubtotal } = useCart();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [formData, setFormData] = useState({
@@ -29,6 +31,11 @@ export default function Checkout() {
   };
 
   const handleCheckout = async () => {
+    if (!user) {
+      toast.error("請先登入會員再結帳，訂單會存到您的會員中心");
+      setLocation("/login");
+      return;
+    }
     if (!formData.name || !formData.phone || !formData.address) {
       toast.error("請填寫完整的收件資訊");
       return;
@@ -41,6 +48,7 @@ export default function Checkout() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${await user.getIdToken()}`,
         },
         body: JSON.stringify({
           items: items.map(({ id, quantity }) => ({ id, quantity })),
@@ -204,6 +212,11 @@ export default function Checkout() {
               確認結帳並前往付款
             </Button>
             
+            {!user && (
+              <p className="text-xs text-center mt-4 text-gray-500">
+                結帳前請先登入會員，訂單會存到會員中心方便查詢
+              </p>
+            )}
             {fixedSubtotal <= 0 && (
               <p className="text-xs text-center mt-4 text-gray-500">
                 無固定價格項目可付款

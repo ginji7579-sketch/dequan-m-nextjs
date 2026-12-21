@@ -1,3 +1,4 @@
+import { updateOrderStatus } from '../../_orders.mjs';
 import { createHash } from 'node:crypto';
 
 function verifyCheckMacValue(fields) {
@@ -30,6 +31,17 @@ function verifyCheckMacValue(fields) {
 
 export default async function handler(req, res) {
   const isPaid = verifyCheckMacValue(req.body) && String(req.body?.RtnCode || '') === '1';
+  if (verifyCheckMacValue(req.body)) {
+    try {
+      await updateOrderStatus({
+        uid: req.body?.CustomField1,
+        merchantTradeNo: req.body?.MerchantTradeNo,
+        status: isPaid ? 'paid' : 'failed',
+        tradeNo: req.body?.TradeNo,
+        paymentDate: req.body?.PaymentDate,
+      });
+    } catch (e) { console.error('Order status update error:', e); }
+  }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.status(200).send(`<!doctype html>
     <html lang="zh-Hant">
@@ -49,7 +61,7 @@ export default async function handler(req, res) {
         <main>
           <h1>${isPaid ? '付款完成' : '已收到付款結果'}</h1>
           <p>${isPaid ? '感謝您的付款，我們將盡快與您確認服務細節。' : '付款結果已回傳，若尚未完成付款可返回網站重新操作。'}</p>
-          <a href="/">回到首頁</a>
+          <a href="/member">查看我的訂單</a> <a href="/" style="background:#2C3E50">回到首頁</a>
         </main>
       </body>
     </html>`);

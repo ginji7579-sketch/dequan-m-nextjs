@@ -51,6 +51,9 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route path="/checkout" component={Checkout} />
+      <Route path="/member" component={MemberCenter} />
+      <Route path="/orders" component={MemberCenter} />
+      <Route path="/admin" component={AdminOrders} />
       <Route path="/privacy" component={PrivacyPolicy} />
       {/* 網站架設：詳細頁需排在索引頁之前，wouter 以先比對者為準 */}
       <Route path="/website-pricing/:planId" component={WebsitePricingDetail} />

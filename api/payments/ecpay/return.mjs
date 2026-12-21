@@ -1,3 +1,4 @@
+import { updateOrderStatus } from '../../_orders.mjs';
 import { createHash } from 'node:crypto';
 
 function verifyCheckMacValue(fields) {
@@ -38,5 +39,14 @@ export default async function handler(req, res) {
     return;
   }
 
+  try {
+    await updateOrderStatus({
+      uid: req.body?.CustomField1,
+      merchantTradeNo: req.body?.MerchantTradeNo,
+      status: String(req.body?.RtnCode || '') === '1' ? 'paid' : 'failed',
+      tradeNo: req.body?.TradeNo,
+      paymentDate: req.body?.PaymentDate,
+    });
+  } catch (e) { console.error('Order status update error:', e); }
   res.status(200).send('1|OK');
 }

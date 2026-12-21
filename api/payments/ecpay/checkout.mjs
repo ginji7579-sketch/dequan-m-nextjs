@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { verifyIdToken, createOrder } from '../../_orders.mjs';
 
 const serviceCatalog = new Map([
   ['website-branding', ['形象網站', 2000]],
@@ -156,7 +157,7 @@ function createMerchantTradeNo() {
   );
 }
 
-function createCheckout(body, headers) {
+function createCheckout(body, headers, uid) {
   const config = getEcpayConfig();
   if (!Array.isArray(body?.items) || body.items.length === 0) {
     throw new Error('購物車格式不正確');
@@ -210,6 +211,7 @@ function createCheckout(body, headers) {
     ClientBackURL: process.env.ECPAY_CLIENT_BACK_URL || origin,
     ChoosePayment: process.env.ECPAY_CHOOSE_PAYMENT || 'ALL',
     EncryptType: '1',
+    CustomField1: uid || '',
   };
 
   return {
@@ -229,7 +231,31 @@ export default async function handler(req, res) {
   }
 
   try {
-    res.status(200).json(createCheckout(req.body, req.headers));
+    const authHeader = req.headers.authorization || '';
+    const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    const member = await verifyIdToken(idToken);
+    if (!member) {
+      res.status(401).json({ message: '請先登入會員再結帳，訂單會存到您的會員中心' });
+      return;
+    }
+    const checkout = createCheckout(req.body, req.headers, member.uid);
+    let orderSaved = true;
+    try {
+      await createOrder({
+        uid: member.uid,
+        email: member.email,
+        idToken,
+        merchantTradeNo: checkout.merchantTradeNo,
+        items: checkout.payableItems,
+        totalAmount: checkout.totalAmount,
+        recipient: req.body?.recipient,
+      });
+    } catch (orderError) {
+      // Never block payment because order persistence failed; log for follow-up.
+      orderSaved = false;
+      console.error('Order save failed:', orderError);
+    }
+    res.status(200).json({ ...checkout, orderSaved });
   } catch (error) {
     console.error('Checkout error:', error);
     res.status(400).json({

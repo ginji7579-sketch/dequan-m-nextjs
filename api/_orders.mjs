@@ -1,0 +1,126 @@
+// Shared order persistence for ECPay checkout / callback.
+// Orders live in Firestore at users/{uid}/orders/{merchantTradeNo}.
+// Creation uses the customer's own Firebase ID token (Firestore rules only
+// allow owners to create/read their orders, status must start as "pending").
+// Status updates from the ECPay callback use a Firebase service account
+// from environment variables when configured; without it the update is
+// skipped (logged) so payments are never blocked.
+import { createSign } from 'node:crypto';
+
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || 'dequan-m';
+const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+export async function verifyIdToken(idToken) {
+  if (!idToken) return null;
+  try {
+    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+    if (!res.ok) return null;
+    const info = await res.json();
+    if (info.aud !== PROJECT_ID) return null;
+    if (!String(info.iss || '').includes('securetoken.google.com')) return null;
+    if (Number(info.exp) * 1000 < Date.now()) return null;
+    const uid = info.user_id || info.sub;
+    if (!uid) return null;
+    return { uid, email: info.email || null };
+  } catch {
+    return null;
+  }
+}
+
+function toFsValue(value) {
+  if (value === null || value === undefined) return { nullValue: null };
+  if (typeof value === 'number') return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
+  if (typeof value === 'boolean') return { booleanValue: value };
+  if (value instanceof Date) return { timestampValue: value.toISOString() };
+  if (Array.isArray(value)) return { arrayValue: { values: value.map(toFsValue) } };
+  if (typeof value === 'object') {
+    return { mapValue: { fields: Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toFsValue(v)])) } };
+  }
+  return { stringValue: String(value) };
+}
+
+export async function createOrder({ uid, email, idToken, merchantTradeNo, items, totalAmount, recipient }) {
+  const fields = {
+    merchantTradeNo: toFsValue(merchantTradeNo),
+    uid: toFsValue(uid),
+    items: toFsValue(items),
+    totalAmount: toFsValue(totalAmount),
+    status: toFsValue('pending'),
+    email: toFsValue(email || ''),
+    recipientName: toFsValue(recipient?.name || ''),
+    recipientPhone: toFsValue(recipient?.phone || ''),
+    recipientAddress: toFsValue(recipient?.address || ''),
+    createdAt: toFsValue(new Date()),
+    updatedAt: toFsValue(new Date()),
+  };
+  const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}`;
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+    body: JSON.stringify({ fields }),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Firestore order create failed ${res.status}: ${text.slice(0, 200)}`);
+  }
+}
+
+async function getAdminAccessToken() {
+  let clientEmail = process.env.FIREBASE_CLIENT_EMAIL || '';
+  let privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    try {
+      const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+      clientEmail = sa.client_email || clientEmail;
+      privateKey = (sa.private_key || privateKey).replace(/\\n/g, '\n');
+    } catch { /* ignore */ }
+  }
+  if (!clientEmail || !privateKey) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+  const claim = Buffer.from(JSON.stringify({
+    iss: clientEmail,
+    scope: 'https://www.googleapis.com/auth/datastore',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600,
+  })).toString('base64url');
+  const signer = createSign('RSA-SHA256');
+  signer.update(`${header}.${claim}`);
+  const signature = signer.sign(privateKey).toString('base64url');
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: `${header}.${claim}.${signature}`,
+    }),
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.access_token || null;
+}
+
+export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo, paymentDate }) {
+  if (!uid || !merchantTradeNo) return false;
+  const token = await getAdminAccessToken();
+  if (!token) {
+    console.warn('Order status update skipped: Firebase service account env not configured');
+    return false;
+  }
+  const fields = {
+    status: toFsValue(status),
+    ecpayTradeNo: toFsValue(tradeNo || ''),
+    paymentDate: toFsValue(paymentDate || ''),
+    updatedAt: toFsValue(new Date()),
+  };
+  const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
+  const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}?${mask}`;
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ fields }),
+  });
+  if (!res.ok) console.error('Order status update failed', res.status);
+  return res.ok;
+}
