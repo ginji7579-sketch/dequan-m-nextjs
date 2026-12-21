@@ -54,7 +54,17 @@ function ServicePage({ mode }: ServicesPageProps) {
             </section>
           </>
         ) : (
-          <ServicesSection mode={mode} />
+          <>
+            <section className="container pt-6 sm:pt-8">
+              <div className="mx-auto max-w-3xl text-center">
+                <h1 className="text-3xl font-extrabold text-white sm:text-4xl">美編設計</h1>
+                <p className="mt-5 text-left text-base leading-loose text-[#D8E2DA] sm:text-lg">
+                  德全有限公司提供美編設計服務，協助品牌整理視覺形象，讓名片、標誌與宣傳素材看起來一致、專業。下方是目前提供的設計方案，點選方案即可查看詳細內容與價格。
+                </p>
+              </div>
+            </section>
+            <ServicesSection mode={mode} />
+          </>
         )}
       </main>
       <Footer />
