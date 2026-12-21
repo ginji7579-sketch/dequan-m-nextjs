@@ -10,7 +10,6 @@ import { CartProvider } from "./contexts/CartContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Admin from "./pages/Admin";
 import Checkout from "./pages/Checkout";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import WebsitePricing from "./pages/WebsitePricingIndex";
@@ -51,7 +50,6 @@ function Router() {
       {/* 更具體的路徑優先 */}
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
-      <Route path="/admin" component={Admin} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/privacy" component={PrivacyPolicy} />
       {/* 網站架設：詳細頁需排在索引頁之前，wouter 以先比對者為準 */}

@@ -521,7 +521,6 @@ export default defineConfig({
           radix: ["@radix-ui/react-dialog", "@radix-ui/react-dropdown-menu", "@radix-ui/react-select"],
           lucide: ["lucide-react"],
           // 頁面組件分割
-          admin: ["@/pages/Admin"],
           auth: ["@/pages/Login", "@/pages/Register"],
           // 第三方庫分割
           firebase: ["firebase/app", "firebase/auth"],
