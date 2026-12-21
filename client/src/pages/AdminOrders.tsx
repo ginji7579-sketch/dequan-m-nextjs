@@ -62,7 +62,7 @@ function dateValue(value: Order["createdAt"]) {
 }
 
 export default function AdminOrders() {
-  const { user, loading } = useAuth();
+  const { user, sessionUser, loading } = useAuth();
   const [, setLocation] = useLocation();
   const [orders, setOrders] = useState<Order[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
@@ -70,14 +70,25 @@ export default function AdminOrders() {
   const [filter, setFilter] = useState("all");
   const [updatingId, setUpdatingId] = useState("");
 
-  const isAdmin = Boolean(user && user.email === ADMIN_EMAIL);
+  // Google / LINE 登入走 server session（sessionUser），email 密碼登入走
+  // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
+  const member = user ?? sessionUser;
+  const memberEmail = (user?.email || sessionUser?.email || "").toLowerCase();
+  const isAdmin = memberEmail === ADMIN_EMAIL;
 
   useEffect(() => {
-    if (!loading && !user) setLocation("/login");
-  }, [loading, user, setLocation]);
+    if (!loading && !member) setLocation("/login?next=/admin");
+  }, [loading, member, setLocation]);
 
   useEffect(() => {
     if (!isAdmin) return;
+    if (!user) {
+      // 已用 Google / LINE 商家帳號登入，但 Firestore 訂單需 Firebase
+      // 登入才讀得到；先顯示商家後台並說明，不要跳去會員中心。
+      setOrdersLoading(false);
+      setOrdersError("你已用商家帳號登入。訂單要用 email＋密碼登入才看得到，請登出後用 ginji7579@gmail.com 的 email 登入再開商家後台。");
+      return;
+    }
     let cancelled = false;
     (async () => {
       setOrdersLoading(true);
@@ -99,7 +110,7 @@ export default function AdminOrders() {
     return () => {
       cancelled = true;
     };
-  }, [isAdmin]);
+  }, [isAdmin, user]);
 
   const visibleOrders = useMemo(
     () => (filter === "all" ? orders : orders.filter((o) => (o.status || "pending") === filter)),
@@ -127,7 +138,7 @@ export default function AdminOrders() {
     }
   };
 
-  if (loading || !user) {
+  if (loading || !member) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F5F1E8]">
         <Loader2 className="h-6 w-6 animate-spin text-[#2B8A8A]" />

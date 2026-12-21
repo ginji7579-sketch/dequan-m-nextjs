@@ -17,13 +17,20 @@ export default function Login() {
   const inWebView = isInWebView();
   const hasExternalFlag = hasOpenExternalBrowserFlag();
 
-  // 當使用者登入成功時自動導向會員中心
+  // 登入後回到原本要去的頁（例如 /login?next=/admin 回商家後台），
+  // 沒有指定才去會員中心。只接受站內路徑，避免被導去外部網站。
+  const nextParam = new URLSearchParams(window.location.search).get('next');
+  const nextPath =
+    nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
+      ? nextParam
+      : '/member';
+
   const isLoggedIn = Boolean(user) || Boolean(sessionUser);
   useEffect(() => {
     if (!loading && isLoggedIn) {
-      setLocation('/member');
+      setLocation(nextPath);
     }
-  }, [isLoggedIn, loading, setLocation, sessionUser, user]);
+  }, [isLoggedIn, loading, nextPath, setLocation, sessionUser, user]);
 
   // 監聽 server-side OAuth popup 回傳的訊息
   useEffect(() => {
@@ -50,7 +57,7 @@ export default function Login() {
 
     try {
       await login(email, password);
-      setLocation('/member');
+      setLocation(nextPath);
     } catch (err: any) {
       setError(err.message || '登入失敗，請稍後再試');
     }
