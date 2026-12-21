@@ -28,7 +28,7 @@ const SERVICES: Service[] = [
 export default function DequanIsland() {
   const mountRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const stateRef = useRef({ yaw: 0.4, pitch: 0.42, targetYaw: 0.4, dist: 26, targetDist: 26, auto: true, dragging: false });
+  const stateRef = useRef({ yaw: 0.4, pitch: 0.42, targetYaw: 0.4, dist: 34, targetDist: 34, auto: true, dragging: false });
   const [selected, setSelected] = useState<Service | null>(null);
   const [query, setQuery] = useState("");
   const [step, setStep] = useState(0);
@@ -58,6 +58,7 @@ export default function DequanIsland() {
         const THREE = await import("three");
         if (disposed || !mountRef.current) return;
         const mount = mountRef.current;
+        if (mount.clientWidth >= 768) { stateRef.current.dist = 26; stateRef.current.targetDist = 26; }
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         mount.appendChild(renderer.domElement);
@@ -138,7 +139,9 @@ export default function DequanIsland() {
 
         const resize = () => {
           const w = mount.clientWidth || 1, h = mount.clientHeight || 1;
-          renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+          renderer.setSize(w, h); camera.aspect = w / h;
+          camera.fov = camera.aspect < 0.8 ? 66 : camera.aspect < 1.2 ? 54 : 42;
+          camera.updateProjectionMatrix();
         };
         resize();
         const ro = new ResizeObserver(resize); ro.observe(mount);
@@ -160,7 +163,7 @@ export default function DequanIsland() {
           } else if (pointers.size === 2) {
             const pts = [...pointers.values()];
             const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-            if (lastPinch) st.targetDist = Math.min(38, Math.max(15, st.targetDist * (lastPinch / d)));
+            if (lastPinch) st.targetDist = Math.min(50, Math.max(15, st.targetDist * (lastPinch / d)));
             lastPinch = d; moved += 10;
           }
         };
@@ -176,7 +179,7 @@ export default function DequanIsland() {
             if (hits.length) { const idx = hits[0].object.userData.index; focusService(SERVICES[idx], idx); }
           }
         };
-        const onWheel = (e: WheelEvent) => { e.preventDefault(); st.targetDist = Math.min(38, Math.max(15, st.targetDist + e.deltaY * 0.02)); };
+        const onWheel = (e: WheelEvent) => { e.preventDefault(); st.targetDist = Math.min(50, Math.max(15, st.targetDist + e.deltaY * 0.02)); };
         el.addEventListener("pointerdown", onDown);
         el.addEventListener("pointermove", onMove);
         el.addEventListener("pointerup", onUp);
@@ -238,30 +241,30 @@ export default function DequanIsland() {
       {/* labels */}
       {SERVICES.map((s, i) => (
         <button key={s.id} ref={(el) => { labelRefs.current[i] = el; }} onClick={() => focusService(s, i)}
-          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-white/95 px-3 py-1 text-[13px] font-bold shadow-md"
+          className="absolute left-0 top-0 whitespace-nowrap rounded-full bg-white/95 px-2.5 py-1 text-[12px] md:px-3 md:text-[13px] font-bold shadow-md"
           style={{ color: "#14565c", border: `2px solid ${s.css}`, willChange: "transform" }}>
           {s.icon} {s.name}
         </button>
       ))}
       {/* title */}
-      <div className="pointer-events-none absolute left-4 top-4 z-30 md:left-8 md:top-6">
+      <div className="pointer-events-none absolute left-4 right-20 top-4 z-30 md:left-8 md:right-auto md:top-6">
         <div className="text-[11px] font-bold tracking-[0.35em]" style={{ color: "#a07d2c" }}>DEQUAN-M CO.LTD</div>
         <h1 className="mt-1 text-3xl font-black md:text-4xl" style={{ color: "#0d2b26" }}>德全島</h1>
-        <p className="mt-1 text-sm font-medium" style={{ color: "#3d5a55" }}>穩固基礎，細節致遠 — 點一座小島，看看我們能幫你做什麼</p>
+        <p className="mt-1 max-w-full text-[13px] font-medium leading-relaxed md:text-sm" style={{ color: "#3d5a55" }}>穩固基礎，細節致遠 — 點一座小島，看看我們能幫你做什麼</p>
       </div>
       {/* compass */}
       <div className="absolute right-4 top-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-white/90 shadow md:right-8 md:top-6" aria-hidden>
         <div style={{ transform: `rotate(${-compass}deg)`, transition: "transform .2s linear" }} className="text-lg font-black text-red-500">↑<span className="text-[10px] text-gray-600">N</span></div>
       </div>
       {/* toolbar */}
-      <div className="absolute bottom-24 left-1/2 z-30 flex -translate-x-1/2 gap-2 md:bottom-6">
+      <div className="absolute bottom-24 left-1/2 z-30 flex w-max max-w-[96vw] -translate-x-1/2 flex-nowrap gap-1.5 md:bottom-6 md:gap-2">
         {[
-          { label: "全景", fn: () => { stateRef.current.targetDist = 26; setSelected(null); } },
+          { label: "全景", fn: () => { stateRef.current.targetDist = window.innerWidth < 768 ? 34 : 26; setSelected(null); } },
           { label: "放大＋", fn: () => { stateRef.current.targetDist = Math.max(15, stateRef.current.targetDist - 4); } },
           { label: "縮小－", fn: () => { stateRef.current.targetDist = Math.min(38, stateRef.current.targetDist + 4); } },
           { label: auto ? "暫停旋轉" : "自動旋轉", fn: () => { const v = !auto; setAuto(v); stateRef.current.auto = v; } },
         ].map((b) => (
-          <button key={b.label} onClick={b.fn} className="rounded-full bg-white/95 px-4 py-2 text-sm font-bold shadow" style={{ color: "#14565c" }}>{b.label}</button>
+          <button key={b.label} onClick={b.fn} className="whitespace-nowrap rounded-full bg-white/95 px-3 py-2 text-[13px] font-bold shadow md:px-4 md:text-sm" style={{ color: "#14565c" }}>{b.label}</button>
         ))}
       </div>
       {/* desktop list */}
@@ -277,7 +280,7 @@ export default function DequanIsland() {
         </div>
       </aside>
       {/* mobile list toggle + drawer */}
-      <button onClick={() => setListOpen(!listOpen)} className="absolute bottom-40 right-4 z-30 rounded-full px-4 py-2 text-sm font-bold text-white shadow md:hidden" style={{ background: "#14565c" }}>
+      <button onClick={() => setListOpen(!listOpen)} className="absolute bottom-[9.5rem] right-4 z-30 whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold text-white shadow md:hidden" style={{ background: "#14565c" }}>
         {listOpen ? "關閉清單" : "服務清單"}
       </button>
       {listOpen && (
