@@ -29,35 +29,35 @@ const ISLAND_HTML = `<!doctype html>
     box-shadow:0 6px 20px rgba(10,45,45,.25);pointer-events:none;
   }
   .badge .seal{
-    width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+    width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
     background:radial-gradient(circle at 35% 30%,#2c5f52,#17352e);color:#e8c87a;
-    font-family:"Noto Serif TC",serif;font-weight:900;font-size:17px;
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:19px;
     border:2px solid #c9a24d;
   }
-  .badge h1{margin:0;font-family:"Noto Serif TC",serif;font-size:24px;letter-spacing:.14em;line-height:1}
-  .badge small{display:block;font-size:10px;letter-spacing:.32em;color:#8a6d2f;margin-top:3px;font-weight:700}
+  .badge h1{margin:0;font-family:"Noto Serif TC",serif;font-size:27px;letter-spacing:.14em;line-height:1}
+  .badge small{display:block;font-size:11px;letter-spacing:.32em;color:#8a6d2f;margin-top:3px;font-weight:700}
   /* floating island labels */
   #labels{position:absolute;inset:0;z-index:4;pointer-events:none}
   .isle-label{
     position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;
     transform:translate(-50%,-130%);background:rgba(255,255,255,.95);border:1.5px solid transparent;
-    border-radius:999px;padding:4px 11px 4px 5px;font-size:13px;font-weight:700;color:#17352e;
+    border-radius:999px;padding:5px 13px 5px 6px;font-size:15px;font-weight:700;color:#17352e;
     box-shadow:0 4px 12px rgba(10,45,45,.28);white-space:nowrap;transition:border-color .15s,background .15s;
   }
   .isle-label .num{
-    width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;
-    color:#fff;font-size:11px;font-weight:900;
+    width:27px;height:27px;border-radius:50%;display:grid;place-items:center;flex:none;
+    color:#fff;font-size:12.5px;font-weight:900;
   }
   .isle-label:hover{border-color:#c9a24d}
   .isle-label.active{background:#17352e;color:#f7f3ea;border-color:#c9a24d}
   /* toolbar */
   #toolbar{position:absolute;top:14px;right:14px;z-index:6;display:flex;flex-direction:column;gap:8px}
   .tool{
-    width:52px;border:0;border-radius:14px;background:rgba(247,243,234,.94);color:#17352e;
+    width:58px;border:0;border-radius:14px;background:rgba(247,243,234,.94);color:#17352e;
     box-shadow:0 6px 18px rgba(10,45,45,.25);display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:1px;padding:7px 0 6px;font-size:11px;font-weight:700;
+    justify-content:center;gap:1px;padding:8px 0 7px;font-size:12.5px;font-weight:700;
   }
-  .tool svg{width:19px;height:19px}
+  .tool svg{width:21px;height:21px}
   .tool.on{background:#17352e;color:#f7f3ea}
   .tool:active{transform:scale(.96)}
   /* hint + compass */
@@ -170,8 +170,8 @@ const ISLAND_HTML = `<!doctype html>
     #panel h2{font-size:24px}
     #detail{bottom:70px}
     #hint{display:none}
-    .badge h1{font-size:20px}
-    .isle-label{font-size:12px;padding:3px 9px 3px 4px}
+    .badge{max-width:calc(100% - 100px)} .badge h1{font-size:23px}
+    .isle-label{font-size:14px;padding:4px 11px 4px 5px}
     .card{padding:24px 22px 20px}
     .card h2{font-size:25px}
   }
@@ -567,7 +567,7 @@ function draw(now){
   /* labels follow islands */
   ISLES.forEach(function(isle,idx){
     var el=labelEls[idx];
-    var lx=Math.round(Math.max(72,Math.min(W-72,isle._lx)));
+    var lx=Math.round(Math.max(86,Math.min(W-86,isle._lx)));
     var ly=Math.round(isle._ly-view.scale*1.15);
     var tf="translate("+lx+"px,"+ly+"px) translate(-50%,-100%)";
     if(el._tf!==tf){ el._tf=tf; el.style.transform=tf; }
