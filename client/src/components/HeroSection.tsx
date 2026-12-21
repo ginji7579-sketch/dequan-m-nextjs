@@ -21,15 +21,17 @@ export default function HeroSection() {
     <section
       className="relative overflow-hidden"
       style={{
-        background: 'radial-gradient(ellipse 70% 50% at 50% 0%, #26305e 0%, #141a38 55%, #0d1129 100%)',
-        
+        backgroundImage: `url('/images/hero_bg.webp')`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
       }}
     >
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 55% 45% at 50% 0%, rgba(169,133,72,0.18), transparent 70%)',
+            'radial-gradient(ellipse 55% 45% at 50% 0%, rgba(243,234,216,0.65), transparent 70%), linear-gradient(180deg, rgba(216,231,244,0.96) 0%, rgba(228,238,248,0.93) 55%, rgba(238,243,249,0.88) 100%)',
         }}
       ></div>
 
@@ -41,11 +43,11 @@ export default function HeroSection() {
 
           <Ornament />
 
-          <h1 className="text-4xl md:text-6xl font-bold leading-tight tracking-wide" style={{ color: '#F3EAD8' }}>
+          <h1 className="text-4xl md:text-6xl font-bold leading-tight tracking-wide" style={{ color: '#14453F' }}>
             {t('hero.title')}
           </h1>
 
-          <p className="mx-auto max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#C9D4EA' }}>
+          <p className="mx-auto max-w-xl text-lg md:text-xl leading-relaxed" style={{ color: '#3D4F4C' }}>
             {t('hero.desc')}
           </p>
 
@@ -60,7 +62,7 @@ export default function HeroSection() {
             <Link
               href="/portfolio"
               className="inline-flex items-center justify-center px-9 py-3.5 text-base font-semibold transition-colors hover:bg-white/60"
-              style={{ color: '#F3EAD8', border: '1px solid #A98548', backgroundColor: 'rgba(255,255,255,0.08)' }}
+              style={{ color: '#14453F', border: '1px solid #A98548', backgroundColor: 'rgba(255,255,255,0.35)' }}
             >
               {t('nav.portfolio')}
             </Link>
@@ -72,8 +74,8 @@ export default function HeroSection() {
             className="relative rounded-full p-3"
             style={{
               border: '1px solid rgba(169,133,72,0.55)',
-              backgroundColor: 'rgba(255,255,255,0.08)',
-              boxShadow: '0 24px 60px rgba(0,0,0,0.45), inset 0 0 0 6px rgba(255,255,255,0.08)',
+              backgroundColor: 'rgba(255,255,255,0.45)',
+              boxShadow: '0 24px 60px rgba(20,69,63,0.18), inset 0 0 0 6px rgba(255,255,255,0.35)',
             }}
           >
             <Suspense fallback={<div className="w-[260px] h-[260px] md:w-[380px] md:h-[380px]" />}>
