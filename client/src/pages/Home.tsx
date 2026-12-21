@@ -1,5 +1,4 @@
 import Header from '@/components/Header';
-import HeroSection from '@/components/HeroSection';
 import DequanIsland from '@/components/DequanIsland';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
@@ -9,7 +8,6 @@ export default function Home() {
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#ffffff' }}>
       <Header />
       <main className="flex-grow">
-        <HeroSection />
         <DequanIsland />
 
       </main>
