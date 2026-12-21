@@ -20,6 +20,14 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     price: 2000,
   },
   {
+    id: 'website-island',
+    title: '形象網站島',
+    titleEn: 'Branding Website Island',
+    description: '一次性費用，互動島首頁形象網站',
+    descriptionEn: 'One-time fee for a branding website with an interactive island homepage',
+    price: 3000,
+  },
+  {
     id: 'website-shopping',
     title: '購物網站',
     titleEn: 'E-commerce Website',

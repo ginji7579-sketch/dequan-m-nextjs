@@ -3,6 +3,7 @@ import { verifyIdToken, createOrder } from '../../_orders.mjs';
 
 const serviceCatalog = new Map([
   ['website-branding', ['形象網站', 2000]],
+  ['website-island', ['形象網站島', 3000]],
   ['website-shopping', ['購物網站', 10000]],
   ['website-blog', ['部落格網站', 2000]],
   ['website-onepage', ['一頁式網站', 1000]],

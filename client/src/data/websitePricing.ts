@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, Globe, Layout, ShoppingCart, Store, Zap } from 'lucide-react';
+import { BookOpen, Globe, Layout, Map, ShoppingCart, Store, Zap } from 'lucide-react';
 
 export type PricingPlanId =
   | 'branding'
+  | 'island'
   | 'shopping'
   | 'blog'
   | 'onepage'
@@ -46,6 +47,30 @@ export const pricingPlans: Record<PricingPlanId, PricingPlan> = {
     accentFrom: '#F25C05',
     accentTo: '#F5A623',
     glowColor: '#2B8A8A',
+  },
+  island: {
+    id: 'island',
+    titleKey: 'website.island',
+    serviceId: 'website-island',
+    price: 3000,
+    priceNote: '一次性費用',
+    cta: '請求報價',
+    features: [
+      '互動島首頁設計',
+      '點標籤連到各頁面',
+      '精緻頁面排版（共5頁）',
+      '響應式效果（電腦＋手機＋平板）',
+      '可崁入 YouTube 影音',
+      '基本關鍵字 SEO 優化',
+      'Google／Yahoo 搜尋登錄',
+      '結合 Google 地圖',
+      '結合 FB 粉絲頁',
+      '線上聯絡表單',
+      '自動每日備份',
+    ],
+    accentFrom: '#0E7490',
+    accentTo: '#2DD4BF',
+    glowColor: '#0E7490',
   },
   shopping: {
     id: 'shopping',
@@ -187,6 +212,7 @@ export type PlanMeta = {
 
 export const websitePlanOrder: PricingPlanId[] = [
   'branding',
+  'island',
   'shopping',
   'blog',
   'onepage',
@@ -199,6 +225,11 @@ export const planMeta: Record<PricingPlanId, PlanMeta> = {
     id: 'branding',
     labelKey: 'website.branding',
     icon: Globe,
+  },
+  island: {
+    id: 'island',
+    labelKey: 'website.island',
+    icon: Map,
   },
   shopping: {
     id: 'shopping',

@@ -11,6 +11,7 @@ export type ServiceItem = ServiceCatalogItem & {
 
 const websiteServiceIds = [
   'website-branding',
+  'website-island',
   'website-shopping',
   'website-blog',
   'website-onepage',
