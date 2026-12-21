@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
+import DequanIsland from '@/components/DequanIsland';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -45,6 +46,7 @@ export default function Home() {
       <Header />
       <main className="flex-grow">
         <HeroSection />
+        <DequanIsland />
 
         {/* Services */}
         <section className="py-20 md:py-28" style={{ backgroundColor: '#FBFAF7' }}>
