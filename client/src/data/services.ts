@@ -1,4 +1,4 @@
-import { FileText, Globe, IdCard, Palette, Megaphone, MoonStar, Newspaper, ShieldCheck, Video } from 'lucide-react';
+import { FileText, Gift, Globe, IdCard, Palette, Megaphone, MoonStar, Newspaper, ShieldCheck, Video } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { serviceCatalog, type ServiceCatalogItem } from '@shared/services';
 import { pressReleaseMediaServices } from '@shared/pressReleaseMedia';
@@ -80,6 +80,14 @@ export const services: ServiceItem[] = [
   {
     ...serviceCatalog.find((service) => service.id === 'fortune-telling')!,
     icon: MoonStar,
+  },
+  {
+    ...serviceCatalog.find((service) => service.id === 'group-buy-fuyang')!,
+    icon: Gift,
+  },
+  {
+    ...serviceCatalog.find((service) => service.id === 'group-buy-yangju')!,
+    icon: Gift,
   },
   ...pressReleaseMediaServices.map((service) => ({
     ...service,

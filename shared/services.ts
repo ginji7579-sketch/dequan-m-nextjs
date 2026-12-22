@@ -121,6 +121,22 @@ export const serviceCatalog: ServiceCatalogItem[] = [
     price: 500,
   },
   {
+    id: 'group-buy-fuyang',
+    title: '富貴金燦｜福羊滿堂 團圓套組',
+    titleEn: 'Group Buy | Fuyang Mantang Reunion Set',
+    description: '六菜一湯一甜點，8~10人份，預購優惠特價 NT$5,200（原價5,800元），限量供應，售完為止',
+    descriptionEn: 'Reunion set for 8-10 people, NT$5,200',
+    price: 5200,
+  },
+  {
+    id: 'group-buy-yangju',
+    title: '富貴金燦｜羊聚豐年 富貴套組',
+    titleEn: 'Group Buy | Yangju Fengnian Set',
+    description: '四菜一湯一甜點，4~6人份，預購優惠特價 NT$4,200（原價4,680元），限量供應，售完為止',
+    descriptionEn: 'Set for 4-6 people, NT$4,200',
+    price: 4200,
+  },
+  {
     id: 'media-geo-maintenance-basic',
     title: '網站社群經營+GEO｜基礎季度維護費',
     titleEn: 'Website Social Media + GEO | Basic Quarterly Maintenance',
