@@ -15,7 +15,7 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.services': '美編設計',
     'nav.videoproduction': '影音製作',
     'nav.portfolio': '精選作品',
-    'nav.groupbuy': '團購專區',
+    'nav.groupbuy': '年菜專區',
     'nav.fortune': '算命專區',
     'groupbuy.empty': '目前沒有團購商品上架',
     'groupbuy.emptyDescription': '目前暫無團購商品，敬請期待後續上架資訊。',
