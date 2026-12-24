@@ -8,7 +8,7 @@
 import { createSign, createVerify } from 'node:crypto';
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || 'dequan-m';
-const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+export const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
 // Firebase ID tokens are NOT Google OAuth ID tokens: the oauth2 tokeninfo
 // endpoint rejects them, so verify the JWT signature ourselves against
@@ -89,7 +89,7 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
   }
 }
 
-async function getAdminAccessToken() {
+export async function getAdminAccessToken() {
   let clientEmail = process.env.FIREBASE_CLIENT_EMAIL || '';
   let privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
   if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {

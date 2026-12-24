@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { verifyIdToken, createOrder } from '../../_orders.mjs';
 import { notifyNewOrder } from '../../_notify.mjs';
+import { notifyLineNewOrder } from '../../_line.mjs';
 
 const serviceCatalog = new Map([
   ['website-branding', ['形象網站', 2000]],
@@ -272,13 +273,22 @@ export default async function handler(req, res) {
         totalAmount: checkout.totalAmount,
         recipient,
       });
-      await notifyNewOrder({
-        merchantTradeNo: checkout.merchantTradeNo,
-        recipient,
-        items: checkout.payableItems,
-        totalAmount: checkout.totalAmount,
-        email: member.email,
-      });
+      await Promise.allSettled([
+        notifyNewOrder({
+          merchantTradeNo: checkout.merchantTradeNo,
+          recipient,
+          items: checkout.payableItems,
+          totalAmount: checkout.totalAmount,
+          email: member.email,
+        }),
+        notifyLineNewOrder({
+          merchantTradeNo: checkout.merchantTradeNo,
+          recipient,
+          items: checkout.payableItems,
+          totalAmount: checkout.totalAmount,
+          email: member.email,
+        }),
+      ]);
     } catch (orderError) {
       // Never block payment because order persistence failed; log for follow-up.
       orderSaved = false;
