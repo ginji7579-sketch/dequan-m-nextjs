@@ -21,7 +21,7 @@ const ISLAND_HTML = `<!doctype html>
   #app{display:flex;height:100dvh}
   /* ---------- stage ---------- */
   #stage{position:relative;flex:1;min-width:0;overflow:hidden;touch-action:none}
-  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
   #scene:active{cursor:grabbing}
   .badge{
     position:absolute;top:14px;left:14px;z-index:6;display:flex;align-items:center;gap:10px;
@@ -411,6 +411,10 @@ var labelEls=[];
 function draw(now){
   var t = now/1000;
   /* ease view toward target */
+  /* unlimited rotation: az never clamps; wrap both angles by whole turns so
+     dragging the same way spins circle after circle without ever sticking */
+  var turns=Math.round(target.az/(Math.PI*2));
+  if(turns){ target.az-=turns*Math.PI*2; view.az-=turns*Math.PI*2; }
   view.az   += (target.az-view.az)*0.09;
   view.tilt += (target.tilt-view.tilt)*0.09;
   view.scale+= (target.scale-view.scale)*0.10;
@@ -698,7 +702,10 @@ canvas.addEventListener("pointermove", function(e){
     var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
     var a=Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x);
     if(lastPinch>0) target.scale=Math.max(11,Math.min(70,target.scale*d/lastPinch));
-    target.az += (a-lastAngle)*0.7;
+    var da=a-lastAngle;
+    while(da>Math.PI) da-=Math.PI*2;
+    while(da<-Math.PI) da+=Math.PI*2;
+    target.az += da*0.7;
     lastPinch=d; lastAngle=a; dragDist=99;
   }
 });
