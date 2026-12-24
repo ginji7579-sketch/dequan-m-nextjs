@@ -31,6 +31,18 @@ service cloud.firestore {
         && email != 'ginji7579@gmail.com'
         && email != request.auth.token.email;
     }
+    // 客人購物車：登入後同步到 carts/{uid}，客人只能寫自己的，
+    // 管理員能讀全部（商家後台「客人購物車」列表）。
+    match /carts/{uid} {
+      allow read: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid);
+    }
     // Customers can only read/create their own orders, and new orders
     // must start as pending. Payment status changes are server-side
     // (service account) or by the merchant admin account.

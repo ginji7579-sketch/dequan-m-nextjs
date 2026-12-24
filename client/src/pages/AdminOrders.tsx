@@ -41,6 +41,17 @@ const currencyFormatter = new Intl.NumberFormat("zh-TW", {
   maximumFractionDigits: 0,
 });
 
+interface CustomerCart {
+  id: string;
+  uid?: string;
+  email?: string;
+  displayName?: string;
+  items?: OrderItem[];
+  totalQuantity?: number;
+  totalAmount?: number;
+  updatedAt?: { toDate?: () => Date } | string;
+}
+
 const statusOptions = [
   { value: "pending", text: "待付款" },
   { value: "paid", text: "已付款" },
@@ -78,6 +89,9 @@ export default function AdminOrders() {
   const [savingAdmin, setSavingAdmin] = useState(false);
   // null = 還在確認權限；true/false = 是否為管理員
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [carts, setCarts] = useState<CustomerCart[]>([]);
+  const [cartsLoading, setCartsLoading] = useState(false);
+  const [cartsError, setCartsError] = useState("");
 
   // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
@@ -187,6 +201,34 @@ export default function AdminOrders() {
       setSavingAdmin(false);
     }
   };
+
+  // 客人購物車：登入客人的購物車會同步到 Firestore carts，後台在這裡看。
+  useEffect(() => {
+    if (!isAdmin || !user) return;
+    let cancelled = false;
+    (async () => {
+      setCartsLoading(true);
+      setCartsError("");
+      try {
+        const snap = await getDocs(collection(db, "carts"));
+        if (!cancelled) {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as Omit<CustomerCart, "id">) }))
+            .filter((c) => (c.items || []).length > 0);
+          list.sort((a, b) => dateValue(b.updatedAt) - dateValue(a.updatedAt));
+          setCarts(list);
+        }
+      } catch (error) {
+        console.error("Load carts failed:", error);
+        if (!cancelled) setCartsError("購物車讀取失敗：Firestore 規則可能還沒發布新版，發布後重新整理即可。");
+      } finally {
+        if (!cancelled) setCartsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, user]);
 
   useEffect(() => {
     if (!loading && !member) setLocation("/login?next=/admin");
@@ -356,6 +398,47 @@ export default function AdminOrders() {
               新增管理員
             </Button>
           </div>
+        </section>
+
+
+        <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
+          <h2 className="text-lg font-bold text-[#2C3E50] mb-1">客人購物車</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            登入客人放進購物車、還沒結帳的東西會出現在這裡。未登入的客人看不到。
+          </p>
+          {cartsLoading ? (
+            <p className="text-sm text-gray-400">購物車載入中…</p>
+          ) : cartsError ? (
+            <p className="text-sm text-red-500">{cartsError}</p>
+          ) : carts.length === 0 ? (
+            <p className="text-sm text-gray-500">目前沒有客人放購物車</p>
+          ) : (
+            <div className="space-y-4">
+              {carts.map((cart) => (
+                <article key={cart.id} className="border border-[#EFECE4] rounded-lg px-4 py-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-[#2C3E50]">
+                        {cart.displayName ? `${cart.displayName}（${cart.email || "無 email"}）` : cart.email || "無 email"}
+                      </p>
+                      <p className="text-xs text-gray-400 mt-1">最後更新 {formatDate(cart.updatedAt)}</p>
+                    </div>
+                    <p className="text-sm font-bold text-[#2C3E50]">
+                      共 {cart.totalQuantity || 0} 項・{currencyFormatter.format(cart.totalAmount || 0)}
+                    </p>
+                  </div>
+                  <ul className="mt-2 space-y-1">
+                    {(cart.items || []).map((item, index) => (
+                      <li key={`${item.id}-${index}`} className="flex flex-wrap justify-between gap-2 text-sm text-gray-600">
+                        <span>{item.title} × {item.quantity}</span>
+                        <span>{item.unitPrice ? currencyFormatter.format(item.subtotal || item.unitPrice * item.quantity) : "詢價"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <div className="flex flex-wrap gap-2 mb-6">
