@@ -246,10 +246,19 @@ export default async function handler(req, res) {
       phone: typeof req.body?.recipient?.phone === 'string' ? req.body.recipient.phone.trim() : '',
       address: typeof req.body?.recipient?.address === 'string' ? req.body.recipient.address.trim() : '',
     };
+    const nameChars = recipient.name.replace(/\s/g, '');
     if (!recipient.name) throw new Error('請填寫收件人姓名');
+    if (nameChars.length < 2 || /^(.)\1+$/.test(nameChars) || !/[\u4e00-\u9fffA-Za-z]{2,}/.test(nameChars) || /\d/.test(nameChars))
+      throw new Error('姓名請填真實姓名，至少兩個字，不要亂填');
+    const phoneDigits = recipient.phone.replace(/[\s\-()]/g, '').replace(/^\+886/, '0');
+    const phoneBody = phoneDigits.slice(2);
+    const fakePhone = /^(.)\1+$/.test(phoneBody) || phoneBody === '12345678' || phoneBody === '87654321';
     if (!recipient.phone) throw new Error('請填寫聯絡電話');
-    if (recipient.phone.replace(/\D/g, '').length < 8) throw new Error('電話格式不正確，請至少填 8 碼數字');
+    if (!(/^09\d{8}$/.test(phoneDigits) || /^0[2-8]\d{7,8}$/.test(phoneDigits)) || fakePhone)
+      throw new Error('電話請填正確號碼：手機 09 開頭共 10 碼，或市話含區碼');
     if (!recipient.address) throw new Error('請填寫配送地址');
+    if (recipient.address.length < 10 || !/(縣|市)/.test(recipient.address) || !/(區|鄉|鎮|市)/.test(recipient.address) || !/(路|街|大道)/.test(recipient.address) || !/\d+號/.test(recipient.address))
+      throw new Error('地址要完整，請填縣市、區、路名和門牌號碼，例如：臺北市信義區永吉路77號');
     const checkout = createCheckout(req.body, req.headers, member.uid);
     let orderSaved = true;
     try {

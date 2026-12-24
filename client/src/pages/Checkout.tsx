@@ -49,10 +49,19 @@ export default function Checkout() {
       address: formData.address.trim(),
     };
     const errors: typeof fieldErrors = {};
+    const nameChars = recipient.name.replace(/\s/g, "");
     if (!recipient.name) errors.name = "請填寫收件人姓名";
+    else if (nameChars.length < 2 || /^(.)\1+$/.test(nameChars) || !/[\u4e00-\u9fffA-Za-z]{2,}/.test(nameChars) || /\d/.test(nameChars))
+      errors.name = "姓名請填真實姓名，至少兩個字，不要亂填";
+    const phoneDigits = recipient.phone.replace(/[\s\-()]/g, "").replace(/^\+886/, "0");
+    const phoneBody = phoneDigits.slice(2);
+    const fakePhone = /^(.)\1+$/.test(phoneBody) || phoneBody === "12345678" || phoneBody === "87654321";
     if (!recipient.phone) errors.phone = "請填寫聯絡電話";
-    else if (recipient.phone.replace(/\D/g, "").length < 8) errors.phone = "電話格式不正確，請至少填 8 碼數字";
+    else if (!(/^09\d{8}$/.test(phoneDigits) || /^0[2-8]\d{7,8}$/.test(phoneDigits)) || fakePhone)
+      errors.phone = "電話請填正確號碼：手機 09 開頭共 10 碼，或市話含區碼";
     if (!recipient.address) errors.address = "請填寫配送地址";
+    else if (recipient.address.length < 10 || !/(縣|市)/.test(recipient.address) || !/(區|鄉|鎮|市)/.test(recipient.address) || !/(路|街|大道)/.test(recipient.address) || !/\d+號/.test(recipient.address))
+      errors.address = "地址要完整，請填縣市、區、路名和門牌號碼，例如：臺北市信義區永吉路77號";
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       toast.error(Object.values(errors)[0]);
