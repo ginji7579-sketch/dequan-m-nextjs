@@ -25,10 +25,12 @@ export default function Checkout() {
     address: "",
   });
   const [discountCode, setDiscountCode] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; address?: string }>({});
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
   const handleCheckout = async () => {
@@ -41,10 +43,23 @@ export default function Checkout() {
         currentUser = auth.currentUser;
       } catch {}
     }
-    if (!formData.name || !formData.phone || !formData.address) {
-      toast.error("請填寫完整的收件資訊");
+    const recipient = {
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      address: formData.address.trim(),
+    };
+    const errors: typeof fieldErrors = {};
+    if (!recipient.name) errors.name = "請填寫收件人姓名";
+    if (!recipient.phone) errors.phone = "請填寫聯絡電話";
+    else if (recipient.phone.replace(/\D/g, "").length < 8) errors.phone = "電話格式不正確，請至少填 8 碼數字";
+    if (!recipient.address) errors.address = "請填寫配送地址";
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      toast.error(Object.values(errors)[0]);
+      document.querySelector<HTMLInputElement>(`input[name="${Object.keys(errors)[0]}"]`)?.focus();
       return;
     }
+    setFieldErrors({});
     if (!currentUser) {
       // 這個瀏覽器還沒登入（例如換瀏覽器或內建瀏覽器開啟）：
       // 直接在結帳頁跳 Google 登入，登入完自動繼續結帳，不跳頁。
@@ -76,7 +91,7 @@ export default function Checkout() {
           },
           body: JSON.stringify({
             items: items.map(({ id, quantity }) => ({ id, quantity })),
-            recipient: formData,
+            recipient,
           }),
         });
       let response = await postCheckout(false);
@@ -148,36 +163,39 @@ export default function Checkout() {
 
             <div className="space-y-10">
               <div className="space-y-4">
-                <label className="text-sm font-medium text-gray-500">收件人姓名</label>
+                <label className="text-sm font-medium text-gray-500">收件人姓名 <span className="text-red-600">*</span></label>
                 <Input
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
                   className="border-0 border-b border-gray-300 rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-[#2C3E50] text-lg font-medium text-[#2C3E50]"
-                  placeholder="請輸入姓名"
+                  placeholder="請輸入姓名" required aria-invalid={!!fieldErrors.name}
                 />
+                {fieldErrors.name && <p className="text-sm text-red-600">{fieldErrors.name}</p>}
               </div>
 
               <div className="space-y-4">
-                <label className="text-sm font-medium text-gray-500">聯絡電話</label>
+                <label className="text-sm font-medium text-gray-500">聯絡電話 <span className="text-red-600">*</span></label>
                 <Input
                   name="phone"
                   value={formData.phone}
                   onChange={handleInputChange}
                   className="border-0 border-b border-gray-300 rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-[#2C3E50] text-lg font-medium text-[#2C3E50]"
-                  placeholder="請輸入電話"
+                  placeholder="請輸入電話" type="tel" inputMode="tel" autoComplete="tel" required aria-invalid={!!fieldErrors.phone}
                 />
+                {fieldErrors.phone && <p className="text-sm text-red-600">{fieldErrors.phone}</p>}
               </div>
 
               <div className="space-y-4">
-                <label className="text-sm font-medium text-gray-500">配送地址</label>
+                <label className="text-sm font-medium text-gray-500">配送地址 <span className="text-red-600">*</span></label>
                 <Input
                   name="address"
                   value={formData.address}
                   onChange={handleInputChange}
                   className="border-0 border-b border-gray-300 rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-[#2C3E50] text-lg font-medium text-[#2C3E50]"
-                  placeholder="請輸入地址"
+                  placeholder="請輸入地址" autoComplete="street-address" required aria-invalid={!!fieldErrors.address}
                 />
+                {fieldErrors.address && <p className="text-sm text-red-600">{fieldErrors.address}</p>}
               </div>
             </div>
           </div>

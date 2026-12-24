@@ -241,6 +241,15 @@ export default async function handler(req, res) {
       res.status(401).json({ message: '請先登入會員再結帳，訂單會存到您的會員中心' });
       return;
     }
+    const recipient = {
+      name: typeof req.body?.recipient?.name === 'string' ? req.body.recipient.name.trim() : '',
+      phone: typeof req.body?.recipient?.phone === 'string' ? req.body.recipient.phone.trim() : '',
+      address: typeof req.body?.recipient?.address === 'string' ? req.body.recipient.address.trim() : '',
+    };
+    if (!recipient.name) throw new Error('請填寫收件人姓名');
+    if (!recipient.phone) throw new Error('請填寫聯絡電話');
+    if (recipient.phone.replace(/\D/g, '').length < 8) throw new Error('電話格式不正確，請至少填 8 碼數字');
+    if (!recipient.address) throw new Error('請填寫配送地址');
     const checkout = createCheckout(req.body, req.headers, member.uid);
     let orderSaved = true;
     try {
@@ -251,7 +260,7 @@ export default async function handler(req, res) {
         merchantTradeNo: checkout.merchantTradeNo,
         items: checkout.payableItems,
         totalAmount: checkout.totalAmount,
-        recipient: req.body?.recipient,
+        recipient,
       });
     } catch (orderError) {
       // Never block payment because order persistence failed; log for follow-up.
