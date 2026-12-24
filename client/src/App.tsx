@@ -29,11 +29,40 @@ import { LanguageProvider } from "./contexts/LanguageContext";
 /**
  * ScrollToTop Component - Scroll to top of window on route changes
  */
+const PAGE_TITLES: Record<string, string> = {
+  "/website-pricing": "網站架設方案",
+  "/website-pricing/island": "形象網站島 NT$3,000",
+  "/website-pricing/branding": "形象網站",
+  "/website-pricing/onepage": "一頁式網站",
+  "/website-pricing/shopping": "購物網站",
+  "/website-pricing/blog": "部落格網站",
+  "/website-pricing/special": "特殊功能網站",
+  "/website-pricing/fixedshop": "定版式購物網站",
+  "/media-marketing-pricing": "媒體行銷方案",
+  "/media-marketing-pricing/pressrelease": "新聞稿撰寫",
+  "/media-marketing-pricing/pressrelease-media": "新聞稿刊登",
+  "/media-marketing-pricing/website-social-geo": "社群經營與 GEO",
+  "/media-marketing-pricing/ad-space": "廣告版面",
+  "/enterprise-security": "企業資安",
+  "/video-production": "影音製作",
+  "/services": "美編設計",
+  "/portfolio": "作品集",
+  "/about": "關於我們",
+  "/contact": "聯絡我們",
+  "/group-buy": "年菜專區",
+  "/fortune-telling": "算命專區",
+  "/member": "會員中心",
+  "/login": "會員登入",
+};
+
 function ScrollToTop() {
   const [location] = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    // 分頁標題跟著目前頁面走，分享出去的連結也看得出是哪一頁
+    const name = PAGE_TITLES[location];
+    document.title = name ? `${name}｜德全有限公司` : "德全有限公司";
   }, [location]);
 
   return null;
