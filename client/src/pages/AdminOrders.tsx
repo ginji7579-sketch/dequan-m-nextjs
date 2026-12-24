@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { collectionGroup, doc, getDocs, updateDoc } from "firebase/firestore";
+import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 import { Loader2, ShieldAlert } from "lucide-react";
 import Header from "@/components/Header";
 import CartDrawer from "@/components/CartDrawer";
@@ -9,7 +9,8 @@ import { db } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
-const ADMIN_EMAIL = "ginji7579@gmail.com";
+// 主要管理員：永遠有權限、不可移除，確保商家後台不會沒人能進。
+const OWNER_ADMIN_EMAIL = "ginji7579@gmail.com";
 
 interface OrderItem {
   id: string;
@@ -70,12 +71,122 @@ export default function AdminOrders() {
   const [filter, setFilter] = useState("all");
   const [updatingId, setUpdatingId] = useState("");
   const [lastBackup, setLastBackup] = useState(() => localStorage.getItem("dequan-last-backup") || "");
+  const [adminEmails, setAdminEmails] = useState<string[]>([]);
+  const [adminsLoading, setAdminsLoading] = useState(false);
+  const [adminsError, setAdminsError] = useState("");
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [savingAdmin, setSavingAdmin] = useState(false);
+  // null = 還在確認權限；true/false = 是否為管理員
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
   const member = user ?? sessionUser;
   const memberEmail = (user?.email || sessionUser?.email || "").toLowerCase();
-  const isAdmin = memberEmail === ADMIN_EMAIL;
+
+  // 權限判斷：主要管理員直接通過；其他人查 Firestore admins 名單
+  // （文件 id = email 小寫），名單裡有才算管理員。
+  useEffect(() => {
+    if (loading) return;
+    if (!memberEmail) {
+      setIsAdmin(false);
+      return;
+    }
+    if (memberEmail === OWNER_ADMIN_EMAIL) {
+      setIsAdmin(true);
+      return;
+    }
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+    let cancelled = false;
+    setIsAdmin(null);
+    getDoc(doc(db, "admins", memberEmail))
+      .then((snap) => {
+        if (!cancelled) setIsAdmin(snap.exists());
+      })
+      .catch(() => {
+        if (!cancelled) setIsAdmin(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, memberEmail, user]);
+
+  const loadAdmins = async () => {
+    setAdminsLoading(true);
+    setAdminsError("");
+    try {
+      const snap = await getDocs(collection(db, "admins"));
+      const list = snap.docs
+        .map((d) => String(d.data()?.email || d.id).toLowerCase())
+        .filter((email) => email && email !== OWNER_ADMIN_EMAIL)
+        .sort();
+      setAdminEmails(Array.from(new Set(list)));
+    } catch (error) {
+      console.error("Load admins failed:", error);
+      setAdminsError("管理員名單讀取失敗：Firestore 規則可能還沒發布新版，發布後重新整理即可。");
+    } finally {
+      setAdminsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAdmin && user) loadAdmins();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, user]);
+
+  const addAdmin = async () => {
+    const email = newAdminEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast.error("請輸入正確的 email");
+      return;
+    }
+    if (email === OWNER_ADMIN_EMAIL || adminEmails.includes(email)) {
+      toast.error("這個帳號已經是管理員了");
+      return;
+    }
+    setSavingAdmin(true);
+    try {
+      await setDoc(doc(db, "admins", email), {
+        email,
+        addedBy: memberEmail,
+        addedAt: new Date(),
+      });
+      setAdminEmails((prev) => [...prev, email].sort());
+      setNewAdminEmail("");
+      toast.success("已新增管理員，對方用這個 Gmail 登入就能進商家後台");
+    } catch (error) {
+      console.error("Add admin failed:", error);
+      toast.error("新增失敗：Firestore 規則可能還沒發布新版");
+    } finally {
+      setSavingAdmin(false);
+    }
+  };
+
+  const removeAdmin = async (email: string) => {
+    if (email === OWNER_ADMIN_EMAIL) {
+      toast.error("主要管理員不能移除");
+      return;
+    }
+    if (email === memberEmail) {
+      toast.error("不能移除自己，請由其他管理員移除");
+      return;
+    }
+    if (!window.confirm(`確定要移除管理員 ${email} 嗎？移除後對方就進不了商家後台。`)) return;
+    setSavingAdmin(true);
+    try {
+      await deleteDoc(doc(db, "admins", email));
+      setAdminEmails((prev) => prev.filter((e) => e !== email));
+      toast.success("已移除管理員");
+    } catch (error) {
+      console.error("Remove admin failed:", error);
+      toast.error("移除失敗，請確認權限規則");
+    } finally {
+      setSavingAdmin(false);
+    }
+  };
 
   useEffect(() => {
     if (!loading && !member) setLocation("/login?next=/admin");
@@ -87,7 +198,7 @@ export default function AdminOrders() {
       // 已用舊 session 商家帳號登入，但 Firestore 訂單需 Firebase Google
       // 登入才讀得到；先顯示商家後台並說明，不要跳去會員中心。
       setOrdersLoading(false);
-      setOrdersError("你已用商家帳號登入。訂單要用 Google 重新登入才看得到，請登出後用 ginji7579@gmail.com 的 Google 帳號登入再開商家後台。");
+      setOrdersError("你已用商家帳號登入。訂單要用 Google 重新登入才看得到，請登出後用管理員的 Google 帳號登入再開商家後台。");
       return;
     }
     let cancelled = false;
@@ -156,7 +267,7 @@ export default function AdminOrders() {
     }
   };
 
-  if (loading || !member) {
+  if (loading || !member || isAdmin === null) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F5F1E8]">
         <Loader2 className="h-6 w-6 animate-spin text-[#2B8A8A]" />
@@ -198,6 +309,54 @@ export default function AdminOrders() {
           <Button onClick={() => downloadBackup(orders)} className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">下載訂單備份</Button>
           <span className="text-sm text-gray-500">每日自動備份：每天第一次開商家後台會自動下載當天備份{lastBackup ? `（上次 ${lastBackup}）` : ""}</span>
         </div>
+
+        <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
+          <h2 className="text-lg font-bold text-[#2C3E50] mb-1">管理員帳號</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            以下帳號有權限進入商家後台、看全部訂單。新增後，對方用該 Gmail 的 Google 帳號登入即可。
+          </p>
+          <ul className="space-y-2 mb-4">
+            <li className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3">
+              <span className="text-sm font-medium text-[#2C3E50]">{OWNER_ADMIN_EMAIL}</span>
+              <span className="text-xs text-[#2B8A8A] font-medium">主要管理員（不可移除）</span>
+            </li>
+            {adminEmails.map((email) => (
+              <li key={email} className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3">
+                <span className="text-sm font-medium text-[#2C3E50]">{email}</span>
+                <span className="flex items-center gap-3">
+                  <span className="text-xs text-[#2B8A8A] font-medium">管理員{email === memberEmail ? "（你）" : ""}</span>
+                  <button
+                    onClick={() => removeAdmin(email)}
+                    disabled={savingAdmin || email === memberEmail}
+                    className="text-xs text-red-500 hover:text-red-600 disabled:text-gray-300 font-medium"
+                  >
+                    移除
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {adminsLoading ? (
+            <p className="text-sm text-gray-400 mb-4">管理員名單載入中…</p>
+          ) : adminsError ? (
+            <p className="text-sm text-red-500 mb-4">{adminsError}</p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="email"
+              value={newAdminEmail}
+              onChange={(e) => setNewAdminEmail(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") addAdmin();
+              }}
+              placeholder="輸入要新增的管理員 Gmail"
+              className="flex-1 min-w-[220px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
+            />
+            <Button onClick={addAdmin} disabled={savingAdmin} className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">
+              新增管理員
+            </Button>
+          </div>
+        </section>
 
         <div className="flex flex-wrap gap-2 mb-6">
           {[{ value: "all", text: "全部" }, ...statusOptions].map((option) => (

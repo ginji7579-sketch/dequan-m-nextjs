@@ -1,10 +1,35 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // 主要管理員永遠有權限、不可移除，確保商家後台不會沒人能進。
+    function isOwnerAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'ginji7579@gmail.com';
+    }
+    // 其他管理員由商家後台「管理員帳號」區塊新增，
+    // 存在 admins collection，文件 id = email（小寫）。
+    function isListedAdmin() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
     function isAdmin() {
       return request.auth != null
         && (request.auth.token.admin == true
-            || request.auth.token.email == 'ginji7579@gmail.com');
+            || isOwnerAdmin()
+            || isListedAdmin());
+    }
+    // 管理員名單：只有管理員能看、能新增、能移除；
+    // 不能移除主要管理員，也不能移除自己。
+    match /admins/{email} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.email == email
+        && request.resource.data.addedBy == request.auth.token.email;
+      allow update: if false;
+      allow delete: if isAdmin()
+        && email != 'ginji7579@gmail.com'
+        && email != request.auth.token.email;
     }
     // Customers can only read/create their own orders, and new orders
     // must start as pending. Payment status changes are server-side
