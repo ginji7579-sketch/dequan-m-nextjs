@@ -691,7 +691,7 @@ canvas.addEventListener("pointermove", function(e){
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===1){
     dragDist+=Math.abs(dx)+Math.abs(dy);
-    target.az += dx*0.006;
+    target.az -= dx*0.006;
     target.tilt = Math.max(0.30, Math.min(0.78, target.tilt + dy*0.0022));
   }else if(pointers.size===2){
     var pts=[...pointers.values()];
