@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { verifyIdToken, createOrder } from '../../_orders.mjs';
+import { notifyNewOrder } from '../../_notify.mjs';
 
 const serviceCatalog = new Map([
   ['website-branding', ['形象網站', 2000]],
@@ -270,6 +271,13 @@ export default async function handler(req, res) {
         items: checkout.payableItems,
         totalAmount: checkout.totalAmount,
         recipient,
+      });
+      await notifyNewOrder({
+        merchantTradeNo: checkout.merchantTradeNo,
+        recipient,
+        items: checkout.payableItems,
+        totalAmount: checkout.totalAmount,
+        email: member.email,
       });
     } catch (orderError) {
       // Never block payment because order persistence failed; log for follow-up.
