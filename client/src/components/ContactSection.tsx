@@ -139,8 +139,8 @@ export default function ContactSection() {
                   onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(44, 62, 80, 0.7)'}
                 >
                   <div className="flex-shrink-0">
-                    <div className="flex items-center justify-center w-12 h-12 rounded-lg" style={{ backgroundColor: 'rgba(43, 138, 138, 0.1)' }}>
-                      <Icon className="w-6 h-6" style={{ color: '#2B8A8A' }} />
+                    <div className="flex items-center justify-center w-12 h-12 rounded-xl" style={{ backgroundColor: '#0E2A26' }}>
+                      <Icon className="w-6 h-6" style={{ color: '#35B5AC' }} />
                     </div>
                   </div>
                   <div>

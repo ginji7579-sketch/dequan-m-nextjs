@@ -17,24 +17,28 @@ export default function Footer() {
           <div>
             <h3 className="text-xl font-semibold mb-4" style={{ color: '#F5A623' }}>{t('footer.contact')}</h3>
             <div className="space-y-3">
-              <a href="tel:0930137329" className="flex items-start gap-3 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
-                <Phone className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#F5A623' }} />
+              <a href="tel:0930137329" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><Phone className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
                 <span>0930137329</span>
               </a>
-              <a href="mailto:ginji7579@gmail.com" className="flex items-start gap-3 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
-                <Mail className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#F5A623' }} />
+              <a href="mailto:ginji7579@gmail.com" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><Mail className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
                 <span>ginji7579@gmail.com</span>
               </a>
-              <a href="https://line.me/ti/p/zz8b4pkw8C" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
-                <LineIcon className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#F5A623' }} />
+              <a href="https://line.me/ti/p/zz8b4pkw8C" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><LineIcon className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
                 <span>ginji7579</span>
               </a>
-              <a href="weixin://dl/chat?ginji7579" className="flex items-start gap-3 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
-                <WeChatIcon className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#F5A623' }} />
+              <a href="https://line.me/R/ti/p/@068udryk" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><LineIcon className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
+                <span>官方 @068udryk</span>
+              </a>
+              <a href="weixin://dl/chat?ginji7579" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><WeChatIcon className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
                 <span>ginji7579</span>
               </a>
-              <a href="https://maps.google.com/?q=台北市信義區松德路65號11樓之2" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
-                <MapPin className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#F5A623' }} />
+              <a href="https://maps.google.com/?q=台北市信義區松德路65號11樓之2" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><MapPin className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
                 <span>台北市信義區松德路65號11樓之2</span>
               </a>
             </div>
