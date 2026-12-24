@@ -5,23 +5,47 @@
 // Status updates from the ECPay callback use a Firebase service account
 // from environment variables when configured; without it the update is
 // skipped (logged) so payments are never blocked.
-import { createSign } from 'node:crypto';
+import { createSign, createVerify } from 'node:crypto';
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || 'dequan-m';
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
+// Firebase ID tokens are NOT Google OAuth ID tokens: the oauth2 tokeninfo
+// endpoint rejects them, so verify the JWT signature ourselves against
+// Google's securetoken x509 certificates (the documented Firebase way).
+let certCache = { certs: null, expiresAt: 0 };
+async function getSecureTokenCerts() {
+  if (certCache.certs && Date.now() < certCache.expiresAt) return certCache.certs;
+  const res = await fetch(
+    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+  );
+  if (!res.ok) return null;
+  const certs = await res.json();
+  const maxAge = /max-age=(\d+)/.exec(res.headers.get('cache-control') || '');
+  certCache = { certs, expiresAt: Date.now() + (maxAge ? Number(maxAge[1]) * 1000 : 3600_000) };
+  return certs;
+}
+
 export async function verifyIdToken(idToken) {
-  if (!idToken) return null;
+  if (!idToken || typeof idToken !== 'string') return null;
   try {
-    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
-    if (!res.ok) return null;
-    const info = await res.json();
-    if (info.aud !== PROJECT_ID) return null;
-    if (!String(info.iss || '').includes('securetoken.google.com')) return null;
-    if (Number(info.exp) * 1000 < Date.now()) return null;
-    const uid = info.user_id || info.sub;
-    if (!uid) return null;
-    return { uid, email: info.email || null };
+    const parts = idToken.split('.');
+    if (parts.length !== 3) return null;
+    const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    if (header.alg !== 'RS256' || !header.kid) return null;
+    if (payload.aud !== PROJECT_ID) return null;
+    if (payload.iss !== `https://securetoken.google.com/${PROJECT_ID}`) return null;
+    if (!payload.sub) return null;
+    if (Number(payload.exp) * 1000 < Date.now()) return null;
+    if (Number(payload.iat) * 1000 > Date.now() + 300_000) return null;
+    const certs = await getSecureTokenCerts();
+    const cert = certs?.[header.kid];
+    if (!cert) return null;
+    const verifier = createVerify('RSA-SHA256');
+    verifier.update(`${parts[0]}.${parts[1]}`);
+    if (!verifier.verify(cert, Buffer.from(parts[2], 'base64url'))) return null;
+    return { uid: payload.sub, email: payload.email || null };
   } catch {
     return null;
   }

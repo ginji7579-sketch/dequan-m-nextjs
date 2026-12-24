@@ -64,19 +64,26 @@ export default function Checkout() {
     }
 
     setIsCheckingOut(true);
+    toast.dismiss();
 
     try {
-      const response = await fetch("/api/payments/ecpay/checkout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${await currentUser.getIdToken()}`,
-        },
-        body: JSON.stringify({
-          items: items.map(({ id, quantity }) => ({ id, quantity })),
-          recipient: formData,
-        }),
-      });
+      const postCheckout = async (forceRefresh: boolean) =>
+        fetch("/api/payments/ecpay/checkout", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+                      Authorization: `Bearer ${await currentUser.getIdToken(forceRefresh)}`,
+          },
+          body: JSON.stringify({
+            items: items.map(({ id, quantity }) => ({ id, quantity })),
+            recipient: formData,
+          }),
+        });
+      let response = await postCheckout(false);
+      if (response.status === 401) {
+        // Token may be stale; force-refresh once and retry before giving up.
+        response = await postCheckout(true);
+      }
       const contentType = response.headers.get("content-type") ?? "";
       if (!contentType.includes("application/json")) {
         throw new Error("付款服務目前無法使用，請聯絡客服");
