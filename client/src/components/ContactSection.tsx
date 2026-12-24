@@ -89,6 +89,12 @@ export default function ContactSection() {
       href: 'https://line.me/ti/p/zz8b4pkw8C',
     },
     {
+      icon: LineIcon,
+      label: '官方 LINE',
+      value: '@068udryk',
+      href: 'https://line.me/R/ti/p/@068udryk',
+    },
+    {
       icon: WeChatIcon,
       label: 'wechat',
       value: 'ginji7579',
