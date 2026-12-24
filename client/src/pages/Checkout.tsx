@@ -16,7 +16,7 @@ const currencyFormatter = new Intl.NumberFormat("zh-TW", {
 
 export default function Checkout() {
   const { items, fixedSubtotal } = useCart();
-  const { user, loading } = useAuth();
+  const { user, loading, loginWithGoogle } = useAuth();
   const [, setLocation] = useLocation();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [formData, setFormData] = useState({
@@ -41,15 +41,26 @@ export default function Checkout() {
         currentUser = auth.currentUser;
       } catch {}
     }
-    if (!currentUser) {
-      try { sessionStorage.setItem("loginNext", "/checkout"); } catch {}
-      toast.error("請先登入會員再結帳，訂單會存到您的會員中心");
-      setLocation("/login");
-      return;
-    }
     if (!formData.name || !formData.phone || !formData.address) {
       toast.error("請填寫完整的收件資訊");
       return;
+    }
+    if (!currentUser) {
+      // 這個瀏覽器還沒登入（例如換瀏覽器或內建瀏覽器開啟）：
+      // 直接在結帳頁跳 Google 登入，登入完自動繼續結帳，不跳頁。
+      try {
+        toast.info("請先用 Google 登入，登入後自動繼續結帳");
+        await loginWithGoogle();
+        await auth.authStateReady();
+        currentUser = auth.currentUser;
+      } catch {
+        currentUser = auth.currentUser;
+      }
+      if (!currentUser) {
+        try { sessionStorage.setItem("loginNext", "/checkout"); } catch {}
+        toast.error("登入沒有完成，請再按一次結帳");
+        return;
+      }
     }
 
     setIsCheckingOut(true);
@@ -223,9 +234,14 @@ export default function Checkout() {
               確認結帳並前往付款
             </Button>
             
+            {!loading && user && (
+              <p className="text-xs text-center mt-4 text-gray-500">
+                已登入：{user.email}
+              </p>
+            )}
             {!loading && !user && (
               <p className="text-xs text-center mt-4 text-gray-500">
-                結帳前請先登入會員，訂單會存到會員中心方便查詢
+                尚未登入：按結帳會跳 Google 登入，登入後自動繼續
               </p>
             )}
             {fixedSubtotal <= 0 && (
