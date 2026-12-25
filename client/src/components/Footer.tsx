@@ -62,3 +62,5 @@ export default function Footer() {
     </footer>
   );
 }
+
+// footer contact icons
