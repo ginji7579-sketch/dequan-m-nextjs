@@ -221,7 +221,7 @@ export default function AdminOrders() {
     try {
       await updateDoc(doc(db, "admins", email), { permission });
       setAdminPermissions((prev) => ({ ...prev, [email]: permission }));
-      toast.success(permission === "edit" ? "已改為可編輯" : "已改為只能看");
+      toast.success(permission === "edit" ? "已改為可編輯" : "已改為可檢視");
     } catch (error) {
       console.error("Change admin permission failed:", error);
       toast.error("權限更改失敗：Firestore 規則可能還沒發布新版");
@@ -433,7 +433,7 @@ export default function AdminOrders() {
         <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
           <h2 className="text-lg font-bold text-[#2C3E50] mb-1">管理員帳號</h2>
           <p className="text-sm text-gray-500 mb-4">
-            只有主要管理員可以編輯與更改權限；其他管理員預設只能看。主要管理員可把個別管理員改為可編輯。
+            只有主要管理員可以編輯與更改權限；其他管理員預設可檢視。主要管理員可把個別管理員改為可編輯。
           </p>
           <ul className="space-y-2 mb-4">
             <li className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3">
@@ -444,7 +444,7 @@ export default function AdminOrders() {
               <li key={email} className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3">
                 <span className="text-sm font-medium text-[#2C3E50]">{email}</span>
                 <span className="flex items-center gap-3">
-                  <span className="text-xs text-[#2B8A8A] font-medium">{adminPermissions[email] === "edit" ? "可編輯" : "只能看"}{email === memberEmail ? "（你）" : ""}</span>
+                  <span className="text-xs text-[#2B8A8A] font-medium">{adminPermissions[email] === "edit" ? "可編輯" : "可檢視"}{email === memberEmail ? "（你）" : ""}</span>
                   {isOwner ? (
                     <>
                       <select
@@ -453,7 +453,7 @@ export default function AdminOrders() {
                         onChange={(e) => changeAdminPermission(email, e.target.value as "view" | "edit")}
                         className="border border-[#E8E6E1] rounded-full px-2 py-1 text-xs text-[#2C3E50] bg-white"
                       >
-                        <option value="view">只能看</option>
+                        <option value="view">可檢視</option>
                         <option value="edit">可編輯</option>
                       </select>
                       <button
@@ -491,7 +491,7 @@ export default function AdminOrders() {
             </Button>
           </div>
           ) : (
-            <p className="text-sm text-gray-500">你的權限：{canEdit ? "可編輯" : "只能看"}。權限只能由主要管理員更改。</p>
+            <p className="text-sm text-gray-500">你的權限：{canEdit ? "可編輯" : "可檢視"}。權限只能由主要管理員更改。</p>
           )}
         </section>
 
