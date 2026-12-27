@@ -71,14 +71,6 @@ export default function PortfolioSection() {
           ))}
         </div>
 
-        <div className="mt-20 text-center">
-          <a
-            href="#contact"
-            className="btn-secondary px-8 py-4 text-lg shadow-lg hover:shadow-orange-200"
-          >
-            {t('portfolio.startProject')}
-          </a>
-        </div>
       </div>
     </section>
   );

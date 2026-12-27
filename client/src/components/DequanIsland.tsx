@@ -60,19 +60,13 @@ const ISLAND_HTML = `<!doctype html>
   .tool svg{width:21px;height:21px}
   .tool.on{background:#17352e;color:#f7f3ea}
   .tool:active{transform:scale(.96)}
-  /* hint + compass */
+  /* hint */
   #hint{
     position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;
     background:rgba(16,42,38,.82);color:#eef4ee;border-radius:999px;padding:8px 18px;
     font-size:12.5px;white-space:nowrap;pointer-events:none;max-width:94%;
     overflow:hidden;text-overflow:ellipsis;
   }
-  #compass{
-    position:absolute;right:14px;bottom:16px;z-index:5;width:52px;height:52px;border-radius:50%;
-    background:rgba(247,243,234,.94);box-shadow:0 6px 18px rgba(10,45,45,.25);
-    display:grid;place-items:center;pointer-events:none;
-  }
-  #compass svg{width:34px;height:34px}
   /* detail card */
   #detail{
     position:absolute;left:14px;bottom:16px;z-index:7;width:min(330px,calc(100% - 28px));
@@ -215,9 +209,6 @@ const ISLAND_HTML = `<!doctype html>
     </div>
 
     <div id="hint">拖曳轉動島嶼 ・ 滾輪或雙指縮放 ・ 點一座小島看服務</div>
-    <div id="compass" aria-hidden="true">
-      <svg viewBox="0 0 40 40"><g id="needle"><polygon points="20,4 24,20 20,17 16,20" fill="#c0392b"/><polygon points="20,36 24,20 20,23 16,20" fill="#9db3a8"/></g><circle cx="20" cy="20" r="2.4" fill="#17352e"/></svg>
-    </div>
   </main>
 
   <aside id="panel" aria-label="服務清單">
@@ -570,7 +561,6 @@ function draw(now){
     el.style.zIndex = 10+Math.round(isle._depth*10);
     el.style.opacity = (isle._sx<-60||isle._sx>W+60||isle._sy<-40||isle._sy>H+40)?"0":"1";
   });
-  document.getElementById("needle").setAttribute("transform","rotate("+(-view.az*180/Math.PI)+" 20 20)");
   requestAnimationFrame(draw);
 }
 
