@@ -130,12 +130,10 @@ function createCheckout(body, headers, uid) {
     OrderResultURL:
       process.env.ECPAY_ORDER_RESULT_URL || `${origin}/api/payments/ecpay/result`,
     ClientBackURL: process.env.ECPAY_CLIENT_BACK_URL || origin,
-    // ATM / 超商代碼 / 超商條碼取號：server 存取號資訊，客人導回取號頁
+    // ATM / 超商代碼 / 超商條碼取號：server 存取號資訊（後台看得到），
+    // 不設 ClientRedirectURL，客人停留在綠界取號頁，不導回德全。
     PaymentInfoURL:
       process.env.ECPAY_PAYMENT_INFO_URL || `${origin}/api/payments/ecpay/payment-info`,
-    ClientRedirectURL:
-      process.env.ECPAY_CLIENT_REDIRECT_URL ||
-      `${origin}/api/payments/ecpay/payment-info?client=1`,
     ChoosePayment: process.env.ECPAY_CHOOSE_PAYMENT || 'ALL',
     EncryptType: '1',
     CustomField1: uid || '',
