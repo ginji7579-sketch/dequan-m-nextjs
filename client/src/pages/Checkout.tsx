@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { services } from "@/data/services";
 
 const currencyFormatter = new Intl.NumberFormat("zh-TW", {
   style: "currency",
@@ -15,7 +16,7 @@ const currencyFormatter = new Intl.NumberFormat("zh-TW", {
 });
 
 export default function Checkout() {
-  const { items, fixedSubtotal } = useCart();
+  const { items, fixedSubtotal, addItem } = useCart();
   const { user, loading, loginWithGoogle } = useAuth();
   const [, setLocation] = useLocation();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
@@ -26,6 +27,27 @@ export default function Checkout() {
   });
   const [discountCode, setDiscountCode] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; address?: string }>({});
+
+  // LINE 圖文選單深連結：/checkout?add=website-island
+  // 點進來直接到結帳頁，形象網站島已放入購物車；已在車內不重複加。
+  // 處理完清掉參數，重新整理或客人移除後不會再自動加回來。
+  const deepLinkHandled = useRef(false);
+  useEffect(() => {
+    if (deepLinkHandled.current) return;
+    deepLinkHandled.current = true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("add") !== "website-island") return;
+    if (!items.some((item) => item.id === "website-island")) {
+      const island = services.find((item) => item.id === "website-island");
+      if (island) addItem(island);
+    }
+    params.delete("add");
+    params.delete("openExternalBrowser");
+    const query = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
+    // 只在進頁時處理一次，items/addItem 不列入依賴避免重複加入。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
