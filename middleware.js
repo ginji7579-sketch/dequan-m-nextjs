@@ -27,6 +27,23 @@ const PAGES = {
   "/fortune-telling": ["算命專區", "算命綜合分析，八字、星宿、星盤，NT$500／次。"],
   "/member": ["會員中心", "德全有限公司會員中心。"],
   "/login": ["會員登入", "德全有限公司會員登入。"],
+  "/checkout": ["結帳", "德全有限公司線上結帳。"],
+  "/admin": ["商家後台", "德全有限公司商家後台。"],
+  "/privacy": ["隱私權政策", "德全有限公司隱私權政策。"],
+  "/register": ["會員登入", "德全有限公司會員登入。"],
+  "/orders": ["會員中心", "德全有限公司會員中心。"],
+  "/media-marketing-pricing/brandplan": ["品牌企劃", "媒體行銷品牌企劃方案。"],
+  "/media-marketing-pricing/launch": ["新品發布", "媒體行銷新品發布方案。"],
+  "/media-marketing-pricing/celebrity": ["名人專訪", "媒體行銷名人專訪方案。"],
+  "/media-marketing-pricing/reputation": ["口碑行銷", "媒體行銷口碑行銷方案。"],
+  "/media-marketing-pricing/socialads": ["社群廣告", "媒體行銷社群廣告方案。"],
+  "/media-marketing-pricing/mediabuy": ["媒體採購", "媒體行銷媒體採購方案。"],
+  "/media-marketing-pricing/crowdfunding": ["群眾募資", "媒體行銷群眾募資方案。"],
+  "/media-marketing-pricing/pressrelease-group": ["新聞稿團購", "媒體行銷新聞稿團購方案。"],
+  "/media-marketing-pricing/interview": ["人物專訪", "媒體行銷人物專訪方案。"],
+  "/media-marketing-pricing/publicrelations": ["公關行銷", "媒體行銷公關行銷方案。"],
+  "/media-marketing-pricing/integratedmarketing": ["整合行銷", "媒體行銷整合行銷方案。"],
+  "/media-marketing-pricing/grantplan": ["補助計畫", "媒體行銷補助計畫方案。"],
 };
 
 export const config = {
@@ -40,8 +57,12 @@ export default async function middleware(request) {
   if (request.headers.get("x-share-meta")) return;
 
   const page = PAGES[path];
-  const name = page ? page[0] : null;
-  const desc = page ? page[1] : "德全有限公司提供新聞稿撰寫、新聞稿刊登、精準媒體行銷與網站架設服務。";
+  let name = page ? page[0] : null;
+  let desc = page ? page[1] : "德全有限公司提供新聞稿撰寫、新聞稿刊登、精準媒體行銷與網站架設服務。";
+  if (path === "/checkout" && url.searchParams.get("add") === "website-island") {
+    name = "形象網站島 NT$3,000 結帳";
+    desc = "形象網站島 NT$3,000，點連結直接結帳。";
+  }
   const title = name ? `${name}｜德全有限公司` : "德全有限公司";
   const canonical = SITE + path;
 
