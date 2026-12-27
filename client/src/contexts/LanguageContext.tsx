@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
+import { EN_DICTIONARY } from './enDictionary';
 
 type Language = 'zh' | 'en';
 
@@ -396,6 +397,63 @@ const translations: Record<Language, Record<string, string>> = {
   }
 };
 
+
+// 全站即時翻譯：頁面內容多為寫死中文，切換英文時翻譯 DOM 文字，
+// 切回中文還原原文。涵蓋後續換頁與動態內容（MutationObserver）。
+const dictKeys = Object.keys(EN_DICTIONARY).sort((a, b) => b.length - a.length);
+const originalText = new WeakMap<Text, string>();
+const originalAttrs = new WeakMap<Element, Record<string, string>>();
+const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+let applying = false;
+
+function translateString(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed || !/[\u4e00-\u9fff]/.test(trimmed)) return input;
+  if (EN_DICTIONARY[trimmed]) return input.replace(trimmed, EN_DICTIONARY[trimmed]);
+  let out = input;
+  for (const key of dictKeys) {
+    if (key.length >= 2 && out.includes(key)) out = out.split(key).join(EN_DICTIONARY[key]);
+  }
+  return out;
+}
+
+function translateNode(root: Node) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  while (walker.nextNode()) texts.push(walker.currentNode as Text);
+  for (const node of texts) {
+    const parent = node.parentElement;
+    if (!parent || ['SCRIPT', 'STYLE', 'TEXTAREA'].includes(parent.tagName)) continue;
+    if (!originalText.has(node)) originalText.set(node, node.nodeValue || '');
+    const translated = translateString(originalText.get(node) || '');
+    if (node.nodeValue !== translated) node.nodeValue = translated;
+  }
+  const els: Element[] = root instanceof Element ? [root, ...root.querySelectorAll('*')] : [...document.querySelectorAll('*')];
+  for (const el of els) {
+    for (const attr of ATTRS) {
+      const val = el.getAttribute(attr);
+      if (!val || !/[\u4e00-\u9fff]/.test(val)) continue;
+      const rec = originalAttrs.get(el) || {};
+      if (!(attr in rec)) { rec[attr] = val; originalAttrs.set(el, rec); }
+      const translated = translateString(rec[attr]);
+      if (val !== translated) el.setAttribute(attr, translated);
+    }
+  }
+}
+
+function restoreAll() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    const orig = originalText.get(node);
+    if (orig !== undefined && node.nodeValue !== orig) node.nodeValue = orig;
+  }
+  document.querySelectorAll('*').forEach((el) => {
+    const rec = originalAttrs.get(el);
+    if (rec) for (const attr of Object.keys(rec)) el.setAttribute(attr, rec[attr]);
+  });
+}
+
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -406,6 +464,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en' : 'zh-TW';
     try { localStorage.setItem('dequan-lang', lang); } catch {}
+  }, [lang]);
+
+
+  useEffect(() => {
+    if (lang === 'zh') { applying = true; restoreAll(); applying = false; return; }
+    const run = () => { applying = true; translateNode(document.body); applying = false; };
+    run();
+    const timer = window.setTimeout(run, 300);
+    const observer = new MutationObserver(() => { if (!applying) run(); });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    return () => { window.clearTimeout(timer); observer.disconnect(); };
   }, [lang]);
 
   const toggleLanguage = useCallback(() => {
