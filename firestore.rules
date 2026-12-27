@@ -109,6 +109,20 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+    // 取號資訊（ATM/超商代碼/條碼）：伺服器驗證綠界檢查碼後 create-only 寫入，
+    // 欄位白名單；只有管理員能讀（商家後台顯示），不能改不能刪。
+    match /paymentInfos/{merchantTradeNo} {
+      allow read: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(
+          ['merchantTradeNo', 'uid', 'paymentType', 'tradeNo', 'tradeAmt',
+           'bankCode', 'vAccount', 'paymentNo', 'barcode1', 'barcode2',
+           'barcode3', 'expireDate', 'createdAt'])
+        && request.resource.data.merchantTradeNo == merchantTradeNo
+        && request.resource.data.tradeAmt is number
+        && request.resource.data.tradeAmt >= 0
+        && request.resource.data.tradeAmt <= 10000000;
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

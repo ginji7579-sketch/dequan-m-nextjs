@@ -151,3 +151,49 @@ export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo,
   if (!res.ok) console.error('Order status update failed', res.status);
   return res.ok;
 }
+
+// 取號資訊（ATM/CVS/BARCODE）存進訂單，商家後台可見。
+// 有服務帳戶金鑰時直接寫訂單 paymentInfo 欄位；沒有時寫到
+// paymentInfos/{merchantTradeNo}（create-only，規則白名單），後台讀來對照。
+export async function savePaymentInfo({ uid, merchantTradeNo, info }) {
+  if (!merchantTradeNo || !info) return false;
+  const token = await getAdminAccessToken();
+  if (token && uid) {
+    const fields = {
+      paymentInfo: toFsValue(info),
+      updatedAt: toFsValue(new Date()),
+    };
+    const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
+    const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}?${mask}`;
+    const res = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ fields }),
+    });
+    if (res.ok) return true;
+    console.error('Save payment info to order failed', res.status);
+  }
+  const fields = {
+    merchantTradeNo: toFsValue(merchantTradeNo),
+    uid: toFsValue(uid || ''),
+    paymentType: toFsValue(info.paymentType || ''),
+    tradeNo: toFsValue(info.tradeNo || ''),
+    tradeAmt: toFsValue(Number(info.tradeAmt) || 0),
+    bankCode: toFsValue(info.bankCode || ''),
+    vAccount: toFsValue(info.vAccount || ''),
+    paymentNo: toFsValue(info.paymentNo || ''),
+    barcode1: toFsValue(info.barcode1 || ''),
+    barcode2: toFsValue(info.barcode2 || ''),
+    barcode3: toFsValue(info.barcode3 || ''),
+    expireDate: toFsValue(info.expireDate || ''),
+    createdAt: toFsValue(new Date()),
+  };
+  const url = `${FS_BASE}/paymentInfos?documentId=${encodeURIComponent(merchantTradeNo)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ fields }),
+  });
+  if (!res.ok) console.error('Save paymentInfo doc failed', res.status);
+  return res.ok;
+}

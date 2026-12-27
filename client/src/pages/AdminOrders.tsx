@@ -20,6 +20,18 @@ interface OrderItem {
   subtotal: number;
 }
 
+interface PaymentInfo {
+  paymentType?: string;
+  bankCode?: string;
+  vAccount?: string;
+  paymentNo?: string;
+  barcode1?: string;
+  barcode2?: string;
+  barcode3?: string;
+  expireDate?: string;
+  tradeAmt?: number;
+}
+
 interface Order {
   id: string;
   uid?: string;
@@ -36,6 +48,7 @@ interface Order {
   ip?: string;
   createdAt?: { toDate?: () => Date } | string;
   paymentDate?: string;
+  paymentInfo?: PaymentInfo;
 }
 
 const currencyFormatter = new Intl.NumberFormat("zh-TW", {
@@ -258,8 +271,18 @@ export default function AdminOrders() {
       setOrdersError("");
       try {
         const snap = await getDocs(collectionGroup(db, "orders"));
+        // 取號資訊（ATM/超商）可能存在 paymentInfos，讀不到不擋訂單列表
+        const paymentInfoMap = new Map<string, PaymentInfo>();
+        try {
+          const infoSnap = await getDocs(collection(db, "paymentInfos"));
+          infoSnap.docs.forEach((d) => paymentInfoMap.set(d.id, d.data() as PaymentInfo));
+        } catch (e) { console.error("Load payment infos failed:", e); }
         if (!cancelled) {
-          const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Order, "id">) }));
+          const list = snap.docs.map((d) => {
+            const order = { id: d.id, ...(d.data() as Omit<Order, "id">) };
+            if (!order.paymentInfo && paymentInfoMap.has(order.id)) order.paymentInfo = paymentInfoMap.get(order.id);
+            return order;
+          });
           list.sort((a, b) => dateValue(b.createdAt) - dateValue(a.createdAt));
           setOrders(list);
           const today = new Date().toISOString().slice(0, 10);
@@ -499,6 +522,18 @@ export default function AdminOrders() {
                     ) : null}
                     {order.remark ? (
                       <p className="text-sm text-gray-600 mt-1">備註：{order.remark}</p>
+                    ) : null}
+                    {order.paymentInfo ? (
+                      <p className="text-sm text-gray-600 mt-1">
+                        取號：{order.paymentInfo.paymentType || "—"}
+                        {order.paymentInfo.bankCode ? `・銀行 ${order.paymentInfo.bankCode}` : ""}
+                        {order.paymentInfo.vAccount ? `・虛擬帳號 ${order.paymentInfo.vAccount}` : ""}
+                        {order.paymentInfo.paymentNo ? `・超商代碼 ${order.paymentInfo.paymentNo}` : ""}
+                        {[order.paymentInfo.barcode1, order.paymentInfo.barcode2, order.paymentInfo.barcode3].filter(Boolean).length
+                          ? `・條碼 ${[order.paymentInfo.barcode1, order.paymentInfo.barcode2, order.paymentInfo.barcode3].filter(Boolean).join(" / ")}`
+                          : ""}
+                        {order.paymentInfo.expireDate ? `・期限 ${order.paymentInfo.expireDate}` : ""}
+                      </p>
                     ) : null}
                   </div>
                   <label className="text-sm text-gray-500">

@@ -1,5 +1,6 @@
 import { updateOrderStatus } from '../../_orders.mjs';
 import { createHash } from 'node:crypto';
+import { isPaymentInfoSuccess } from '../../_ecpay.mjs';
 
 function verifyCheckMacValue(fields) {
   const hashKey = process.env.ECPAY_HASH_KEY || '';
@@ -39,6 +40,8 @@ export default async function handler(req, res) {
     return;
   }
 
+  // 取號通知不是付款失敗，不要標 failed（正常走 PaymentInfoURL，這裡防呆）。
+  if (isPaymentInfoSuccess(req.body)) { res.status(200).send('1|OK'); return; }
   try {
     await updateOrderStatus({
       uid: req.body?.CustomField1,
