@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin, Instagram, Facebook } from 'lucide-react';
 import { LineIcon } from './LineIcon';
 import { WeChatIcon } from './WeChatIcon';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -32,6 +32,14 @@ export default function Footer() {
               <a href="https://line.me/R/ti/p/@068udryk" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
                 <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><LineIcon className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
                 <span>官方 @068udryk</span>
+              </a>
+              <a href="https://www.instagram.com/ginji7579" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><Instagram className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
+                <span>Instagram @ginji7579</span>
+              </a>
+              <a href="https://www.facebook.com/share/1bo3re21uk/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
+                <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><Facebook className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>
+                <span>Facebook 德全有限公司</span>
               </a>
               <a href="weixin://dl/chat?ginji7579" className="flex items-center gap-4 transition-colors" style={{ color: '#D1D5DB' }} onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}>
                 <span className="flex items-center justify-center w-11 h-11 rounded-xl flex-shrink-0" style={{ backgroundColor: '#0E2A26' }}><WeChatIcon className="w-6 h-6" style={{ color: '#35B5AC' }} /></span>

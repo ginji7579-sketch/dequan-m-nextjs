@@ -1,4 +1,4 @@
-import { Mail, Phone, Send, MapPin } from 'lucide-react';
+import { Mail, Phone, Send, MapPin, Instagram, Facebook } from 'lucide-react';
 import { LineIcon } from './LineIcon';
 import { WeChatIcon } from './WeChatIcon';
 import { useState } from 'react';
@@ -93,6 +93,18 @@ export default function ContactSection() {
       label: '官方 LINE',
       value: '@068udryk',
       href: 'https://line.me/R/ti/p/@068udryk',
+    },
+    {
+      icon: Instagram,
+      label: 'Instagram',
+      value: '@ginji7579',
+      href: 'https://www.instagram.com/ginji7579',
+    },
+    {
+      icon: Facebook,
+      label: 'Facebook',
+      value: '德全有限公司',
+      href: 'https://www.facebook.com/share/1bo3re21uk/?mibextid=wwXIfr',
     },
     {
       icon: WeChatIcon,
