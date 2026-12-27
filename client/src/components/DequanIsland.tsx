@@ -189,10 +189,6 @@ const ISLAND_HTML = `<!doctype html>
     </div>
 
     <div id="toolbar">
-      <button class="tool" id="btn-home" aria-label="回到全景">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-        全景
-      </button>
       <button class="tool" id="btn-zoomin" aria-label="放大">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         放大
@@ -665,12 +661,7 @@ if(btnList)btnList.addEventListener("click", function(){
     setTimeout(fit,30);
   }else setPanel(!panel.classList.contains("open"));
 });
-document.getElementById("btn-home").addEventListener("click", function(){
-  var want=HOME.az, cur=target.az;
-  while(want-cur>Math.PI) want-=Math.PI*2;
-  while(want-cur<-Math.PI) want+=Math.PI*2;
-  target.az=want; target.tilt=HOME.tilt; target.scale=HOME.scale||target.scale;
-});
+
 document.getElementById("btn-zoomin").addEventListener("click", function(){ target.scale=Math.min(70,target.scale*1.25); });
 document.getElementById("btn-zoomout").addEventListener("click", function(){ target.scale=Math.max(11,target.scale/1.25); });
 var btnSpin=document.getElementById("btn-spin");
