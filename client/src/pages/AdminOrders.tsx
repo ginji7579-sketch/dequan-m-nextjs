@@ -457,9 +457,28 @@ export default function AdminOrders() {
                       </p>
                       <p className="text-xs text-gray-400 mt-1">最後更新 {formatDate(cart.updatedAt)}</p>
                     </div>
-                    <p className="text-sm font-bold text-[#2C3E50]">
-                      共 {cart.totalQuantity || 0} 項・{currencyFormatter.format(cart.totalAmount || 0)}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <p className="text-sm font-bold text-[#2C3E50]">
+                        共 {cart.totalQuantity || 0} 項・{currencyFormatter.format(cart.totalAmount || 0)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm("確定刪除這筆購物車紀錄？")) return;
+                          try {
+                            await deleteDoc(doc(db, "carts", cart.id));
+                            setCarts((prev) => prev.filter((c) => c.id !== cart.id));
+                            toast.success("購物車紀錄已刪除");
+                          } catch (error) {
+                            console.error("Delete cart failed:", error);
+                            toast.error("刪除失敗，請再試一次");
+                          }
+                        }}
+                        className="text-sm text-red-500 border border-red-200 rounded-lg px-3 py-1 hover:bg-red-50"
+                      >
+                        刪除
+                      </button>
+                    </div>
                   </div>
                   <ul className="mt-2 space-y-1">
                     {(cart.items || []).map((item, index) => (
