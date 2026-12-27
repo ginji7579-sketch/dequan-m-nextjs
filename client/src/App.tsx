@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -112,7 +113,7 @@ function Router() {
 
 
 function FloatingLine() {
-  return (
+  return createPortal(
     <a
       href="https://line.me/ti/p/zz8b4pkw8C"
       target="_blank"
@@ -122,7 +123,11 @@ function FloatingLine() {
         position: "fixed",
         right: 18,
         bottom: 18,
-        zIndex: 9999,
+        zIndex: 2147483647,
+        pointerEvents: "auto",
+        touchAction: "manipulation",
+        cursor: "pointer",
+        WebkitTapHighlightColor: "transparent",
         width: 60,
         height: 60,
         borderRadius: "50%",
@@ -135,11 +140,12 @@ function FloatingLine() {
         textDecoration: "none",
       }}
     >
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style={{ pointerEvents: "none" }}>
         <path d="M6 7h28a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H18l-7 7v-7H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="#ffffff" transform="translate(0,1) scale(0.95)"/>
         <text x="20" y="20" textAnchor="middle" fontSize="9" fontWeight="800" fill="#06C755" fontFamily="Arial, sans-serif">LINE</text>
       </svg>
-    </a>
+    </a>,
+    document.body
   );
 }
 
