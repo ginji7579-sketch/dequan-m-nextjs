@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -113,80 +113,21 @@ function Router() {
 
 
 function FloatingLine() {
-  const downRef = useRef<{ x: number; y: number; t: number } | null>(null);
-  const openedRef = useRef(0);
-  const touchDownRef = useRef<{ x: number; y: number; t: number } | null>(null);
-  const lineUrl = "https://line.me/ti/p/zz8b4pkw8C";
-
-  const openLine = () => {
-    const now = Date.now();
-    if (now - openedRef.current < 900) return;
-    openedRef.current = now;
-    window.open(lineUrl, "_blank", "noopener,noreferrer");
-  };
-
   return createPortal(
     <a
-      href={lineUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+      href="https://line.me/ti/p/zz8b4pkw8C"
       aria-label="加 LINE"
-      draggable={false}
-      onDragStart={(e) => e.preventDefault()}
-      onPointerDownCapture={(e) => {
-        e.stopPropagation();
-        downRef.current = { x: e.clientX, y: e.clientY, t: Date.now() };
-      }}
-      onPointerUpCapture={(e) => {
-        e.stopPropagation();
-        if (e.pointerType === "mouse") return;
-        const down = downRef.current;
-        downRef.current = null;
-        if (!down) return;
-        const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-        if (moved > 32 || Date.now() - down.t > 800) return;
-        e.preventDefault();
-        openLine();
-      }}
-      onPointerCancelCapture={(e) => {
-        e.stopPropagation();
-        downRef.current = null;
-      }}
-      onTouchStartCapture={(e) => {
-        e.stopPropagation();
-        const t = e.touches[0];
-        if (t) touchDownRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
-      }}
-      onTouchMoveCapture={(e) => e.stopPropagation()}
-      onTouchEndCapture={(e) => {
-        e.stopPropagation();
-        const down = touchDownRef.current;
-        touchDownRef.current = null;
-        const t = e.changedTouches[0];
-        if (!down || !t) return;
-        const moved = Math.hypot(t.clientX - down.x, t.clientY - down.y);
-        if (moved > 32 || Date.now() - down.t > 800) return;
-        e.preventDefault();
-        openLine();
-      }}
-      onClick={(e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        openLine();
-      }}
       style={{
         position: "fixed",
-        right: 2,
-        bottom: "calc(env(safe-area-inset-bottom, 0px) + 2px)",
+        left: 4,
+        bottom: "calc(env(safe-area-inset-bottom, 0px) + 4px)",
         zIndex: 2147483647,
         pointerEvents: "auto",
-        touchAction: "none",
+        touchAction: "manipulation",
         cursor: "pointer",
         WebkitTapHighlightColor: "transparent",
-        userSelect: "none",
-        WebkitUserSelect: "none",
-        width: 96,
-        height: 96,
+        width: 88,
+        height: 88,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -218,7 +159,6 @@ function FloatingLine() {
     document.body
   );
 }
-
 function App() {
   return (
     <ErrorBoundary>
