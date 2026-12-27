@@ -110,6 +110,39 @@ function Router() {
   );
 }
 
+
+function FloatingLine() {
+  return (
+    <a
+      href="https://line.me/ti/p/zz8b4pkw8C"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="加 LINE"
+      style={{
+        position: "fixed",
+        right: 18,
+        bottom: 18,
+        zIndex: 9999,
+        width: 60,
+        height: 60,
+        borderRadius: "50%",
+        background: "#06C755",
+        border: "2px solid #ffffff",
+        boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        textDecoration: "none",
+      }}
+    >
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 7h28a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H18l-7 7v-7H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="#ffffff" transform="translate(0,1) scale(0.95)"/>
+        <text x="20" y="20" textAnchor="middle" fontSize="9" fontWeight="800" fill="#06C755" fontFamily="Arial, sans-serif">LINE</text>
+      </svg>
+    </a>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -121,6 +154,7 @@ function App() {
                 <Toaster />
                 <ScrollToTop />
                 <Router />
+                <FloatingLine />
               </TooltipProvider>
             </CartProvider>
           </AuthProvider>
