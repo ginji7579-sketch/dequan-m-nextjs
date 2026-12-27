@@ -232,11 +232,8 @@ export default function AdminOrders() {
         if (!cancelled) {
           const list = snap.docs
             .map((d) => ({ id: d.id, ...(d.data() as Omit<CustomerCart, "id">) }))
-            // 自己的購物車不用顯示：過濾主要管理員與目前登入者本人
-            .filter((c) => (c.items || []).length > 0
-              && (c.email || "").toLowerCase() !== OWNER_ADMIN_EMAIL
-              && (c.email || "").toLowerCase() !== memberEmail
-              && c.id !== user.uid);
+            // 自己的購物車也顯示，方便測試。
+            .filter((c) => (c.items || []).length > 0);
           list.sort((a, b) => dateValue(b.updatedAt) - dateValue(a.updatedAt));
           setCarts(list);
         }

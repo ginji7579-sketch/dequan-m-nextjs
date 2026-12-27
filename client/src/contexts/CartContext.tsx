@@ -24,7 +24,6 @@ type CartContextValue = {
 
 const STORAGE_KEY = 'dequan-cart';
 const GUEST_ID_KEY = 'dequan-guest-id';
-const OWNER_ADMIN_EMAIL = 'ginji7579@gmail.com';
 
 // 沒登入的客人用瀏覽器產生的訪客代號同步購物車，商家後台看得到並顯示 IP。
 export function getGuestId(): string {
@@ -78,7 +77,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // 把購物車同步到伺服器，商家後台「客人購物車」才看得到誰放了什麼。
   // 登入客人用會員身分；沒登入用訪客代號，IP 由伺服器取得。
-  // 主要管理員自己的購物車不同步、也不顯示。
+  // 主要管理員自己的購物車也同步，方便測試後台顯示。
   useEffect(() => {
     const timer = window.setTimeout(async () => {
       try {
@@ -97,7 +96,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (user) {
           // 登入後清掉先前的訪客購物車，避免後台重複顯示同一個人。
           if (guestId) await post({ guestId, items: [] });
-          if ((user.email || '').toLowerCase() === OWNER_ADMIN_EMAIL) return;
           const token = await user.getIdToken().catch(() => '');
           if (token) await post({ guestId, displayName: user.displayName || '', items: syncItems }, token);
         } else if (guestId) {
