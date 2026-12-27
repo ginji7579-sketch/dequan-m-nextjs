@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -113,37 +113,107 @@ function Router() {
 
 
 function FloatingLine() {
+  const downRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const openedRef = useRef(0);
+  const touchDownRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const lineUrl = "https://line.me/ti/p/zz8b4pkw8C";
+
+  const openLine = () => {
+    const now = Date.now();
+    if (now - openedRef.current < 900) return;
+    openedRef.current = now;
+    window.open(lineUrl, "_blank", "noopener,noreferrer");
+  };
+
   return createPortal(
     <a
-      href="https://line.me/ti/p/zz8b4pkw8C"
+      href={lineUrl}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="加 LINE"
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
+      onPointerDownCapture={(e) => {
+        e.stopPropagation();
+        downRef.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+      }}
+      onPointerUpCapture={(e) => {
+        e.stopPropagation();
+        if (e.pointerType === "mouse") return;
+        const down = downRef.current;
+        downRef.current = null;
+        if (!down) return;
+        const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+        if (moved > 32 || Date.now() - down.t > 800) return;
+        e.preventDefault();
+        openLine();
+      }}
+      onPointerCancelCapture={(e) => {
+        e.stopPropagation();
+        downRef.current = null;
+      }}
+      onTouchStartCapture={(e) => {
+        e.stopPropagation();
+        const t = e.touches[0];
+        if (t) touchDownRef.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+      }}
+      onTouchMoveCapture={(e) => e.stopPropagation()}
+      onTouchEndCapture={(e) => {
+        e.stopPropagation();
+        const down = touchDownRef.current;
+        touchDownRef.current = null;
+        const t = e.changedTouches[0];
+        if (!down || !t) return;
+        const moved = Math.hypot(t.clientX - down.x, t.clientY - down.y);
+        if (moved > 32 || Date.now() - down.t > 800) return;
+        e.preventDefault();
+        openLine();
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        openLine();
+      }}
       style={{
         position: "fixed",
-        right: 18,
-        bottom: 18,
+        right: 2,
+        bottom: "calc(env(safe-area-inset-bottom, 0px) + 2px)",
         zIndex: 2147483647,
         pointerEvents: "auto",
-        touchAction: "manipulation",
+        touchAction: "none",
         cursor: "pointer",
         WebkitTapHighlightColor: "transparent",
-        width: 60,
-        height: 60,
-        borderRadius: "50%",
-        background: "#06C755",
-        border: "2px solid #ffffff",
-        boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
+        userSelect: "none",
+        WebkitUserSelect: "none",
+        width: 96,
+        height: 96,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         textDecoration: "none",
+        background: "transparent",
       }}
     >
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style={{ pointerEvents: "none" }}>
-        <path d="M6 7h28a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H18l-7 7v-7H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="#ffffff" transform="translate(0,1) scale(0.95)"/>
-        <text x="20" y="20" textAnchor="middle" fontSize="9" fontWeight="800" fill="#06C755" fontFamily="Arial, sans-serif">LINE</text>
-      </svg>
+      <span
+        aria-hidden="true"
+        style={{
+          pointerEvents: "none",
+          width: 64,
+          height: 64,
+          borderRadius: "50%",
+          background: "#06C755",
+          border: "2px solid #ffffff",
+          boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true" style={{ pointerEvents: "none" }}>
+          <path d="M6 7h28a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H18l-7 7v-7H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z" fill="#ffffff" transform="translate(0,1) scale(0.95)"/>
+          <text x="20" y="20" textAnchor="middle" fontSize="9" fontWeight="800" fill="#06C755" fontFamily="Arial, sans-serif">LINE</text>
+        </svg>
+      </span>
     </a>,
     document.body
   );
