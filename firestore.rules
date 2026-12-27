@@ -19,17 +19,30 @@ service cloud.firestore {
             || isOwnerAdmin()
             || isListedAdmin());
     }
+    // 編輯權限：主要管理員永遠可編輯；其他管理員只有
+    // admins 文件 permission == 'edit' 才可編輯，沒寫預設只能看。
+    function isEditorAdmin() {
+      return isOwnerAdmin()
+        || (request.auth != null
+            && request.auth.token.email is string
+            && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+            && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('permission', 'view') == 'edit');
+    }
     // 管理員名單：只有管理員能看、能新增、能移除；
     // 不能移除主要管理員，也不能移除自己。
     match /admins/{email} {
       allow read: if isAdmin();
-      allow create: if isAdmin()
-        && request.resource.data.email == email
-        && request.resource.data.addedBy == request.auth.token.email;
-      allow update: if false;
-      allow delete: if isAdmin()
+      allow create: if isOwnerAdmin()
         && email != 'ginji7579@gmail.com'
-        && email != request.auth.token.email;
+        && request.resource.data.email == email
+        && request.resource.data.addedBy == request.auth.token.email
+        && request.resource.data.permission in ['view', 'edit'];
+      allow update: if isOwnerAdmin()
+        && email != 'ginji7579@gmail.com'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['permission'])
+        && request.resource.data.permission in ['view', 'edit'];
+      allow delete: if isOwnerAdmin()
+        && email != 'ginji7579@gmail.com';
     }
     // 客人購物車：登入客人同步到 carts/{uid}，只能寫自己的；
     // 沒登入的訪客由伺服器同步到 carts/guest-...（IP 由伺服器取得），
@@ -61,7 +74,7 @@ service cloud.firestore {
           && request.auth.uid == uid
           && request.resource.data.uid == uid
           && request.resource.data.email == request.auth.token.email.lower());
-      allow delete: if isAdmin()
+      allow delete: if isEditorAdmin()
         || (request.auth != null && request.auth.uid == uid);
     }
     // Customers can only read/create their own orders, and new orders
@@ -96,12 +109,12 @@ service cloud.firestore {
             && request.resource.data.items.size() <= 50
           )
         );
-      allow update: if isAdmin();
-      allow delete: if false;
+      allow update, delete: if isEditorAdmin();
     }
     // Merchant admin listing all orders via collection group query.
     match /{path=**}/orders/{orderId} {
-      allow read, update: if isAdmin();
+      allow read: if isAdmin();
+      allow update, delete: if isEditorAdmin();
     }
     // LINE 訂單通知收件者：webhook 用服務帳戶寫入（不受 rules 限制），
     // 前端只有管理員能讀，客人不能自己加，避免收到別人的訂單資料。
@@ -121,7 +134,8 @@ service cloud.firestore {
         && request.resource.data.tradeAmt is number
         && request.resource.data.tradeAmt >= 0
         && request.resource.data.tradeAmt <= 10000000;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isEditorAdmin();
     }
     match /{document=**} {
       allow read, write: if false;

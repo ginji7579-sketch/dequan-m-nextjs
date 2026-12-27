@@ -101,6 +101,8 @@ export default function AdminOrders() {
   const [updatingId, setUpdatingId] = useState("");
   const [lastBackup, setLastBackup] = useState(() => localStorage.getItem("dequan-last-backup") || "");
   const [adminEmails, setAdminEmails] = useState<string[]>([]);
+  const [adminPermissions, setAdminPermissions] = useState<Record<string, "view" | "edit">>({});
+  const [myPermission, setMyPermission] = useState<"view" | "edit">("view");
   const [adminsLoading, setAdminsLoading] = useState(false);
   const [adminsError, setAdminsError] = useState("");
   const [newAdminEmail, setNewAdminEmail] = useState("");
@@ -126,6 +128,7 @@ export default function AdminOrders() {
     }
     if (memberEmail === OWNER_ADMIN_EMAIL) {
       setIsAdmin(true);
+      setMyPermission("edit");
       return;
     }
     if (!user) {
@@ -136,7 +139,10 @@ export default function AdminOrders() {
     setIsAdmin(null);
     getDoc(doc(db, "admins", memberEmail))
       .then((snap) => {
-        if (!cancelled) setIsAdmin(snap.exists());
+        if (!cancelled) {
+          setIsAdmin(snap.exists());
+          setMyPermission(snap.exists() && snap.data()?.permission === "edit" ? "edit" : "view");
+        }
       })
       .catch(() => {
         if (!cancelled) setIsAdmin(false);
@@ -151,10 +157,16 @@ export default function AdminOrders() {
     setAdminsError("");
     try {
       const snap = await getDocs(collection(db, "admins"));
+      const permissions: Record<string, "view" | "edit"> = {};
       const list = snap.docs
-        .map((d) => String(d.data()?.email || d.id).toLowerCase())
+        .map((d) => {
+          const email = String(d.data()?.email || d.id).toLowerCase();
+          permissions[email] = d.data()?.permission === "edit" ? "edit" : "view";
+          return email;
+        })
         .filter((email) => email && email !== OWNER_ADMIN_EMAIL)
         .sort();
+      setAdminPermissions(permissions);
       setAdminEmails(Array.from(new Set(list)));
     } catch (error) {
       console.error("Load admins failed:", error);
@@ -169,7 +181,11 @@ export default function AdminOrders() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin, user]);
 
+  const isOwner = memberEmail === OWNER_ADMIN_EMAIL;
+  const canEdit = isOwner || myPermission === "edit";
+
   const addAdmin = async () => {
+    if (!isOwner) { toast.error("只有主要管理員可以更改權限"); return; }
     const email = newAdminEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast.error("請輸入正確的 email");
@@ -183,9 +199,11 @@ export default function AdminOrders() {
     try {
       await setDoc(doc(db, "admins", email), {
         email,
+        permission: "view",
         addedBy: memberEmail,
         addedAt: new Date(),
       });
+      setAdminPermissions((prev) => ({ ...prev, [email]: "view" }));
       setAdminEmails((prev) => [...prev, email].sort());
       setNewAdminEmail("");
       toast.success("已新增管理員，對方用這個 Gmail 登入就能進商家後台");
@@ -197,7 +215,21 @@ export default function AdminOrders() {
     }
   };
 
+  const changeAdminPermission = async (email: string, permission: "view" | "edit") => {
+    if (!isOwner) { toast.error("只有主要管理員可以更改權限"); return; }
+    setSavingAdmin(true);
+    try {
+      await updateDoc(doc(db, "admins", email), { permission });
+      setAdminPermissions((prev) => ({ ...prev, [email]: permission }));
+      toast.success(permission === "edit" ? "已改為可編輯" : "已改為只能看");
+    } catch (error) {
+      console.error("Change admin permission failed:", error);
+      toast.error("權限更改失敗：Firestore 規則可能還沒發布新版");
+    } finally { setSavingAdmin(false); }
+  };
+
   const removeAdmin = async (email: string) => {
+    if (!isOwner) { toast.error("只有主要管理員可以更改權限"); return; }
     if (email === OWNER_ADMIN_EMAIL) {
       toast.error("主要管理員不能移除");
       return;
@@ -317,7 +349,24 @@ export default function AdminOrders() {
     [orders, filter]
   );
 
+  const deleteOrder = async (order: Order) => {
+    if (!canEdit) { toast.error("你只有檢視權限，不能刪除訂單"); return; }
+    if (!order.uid) { toast.error("這筆訂單缺少會員資料，無法刪除"); return; }
+    if (!window.confirm(`確定刪除訂單 ${order.merchantTradeNo || order.id}？刪除後無法復原。`)) return;
+    setUpdatingId(order.id);
+    try {
+      await deleteDoc(doc(db, "users", order.uid, "orders", order.id));
+      try { await deleteDoc(doc(db, "paymentInfos", order.id)); } catch {}
+      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      toast.success("訂單已刪除");
+    } catch (error) {
+      console.error("Delete order failed:", error);
+      toast.error("刪除失敗：Firestore 規則可能還沒發布新版");
+    } finally { setUpdatingId(""); }
+  };
+
   const changeStatus = async (order: Order, status: string) => {
+    if (!canEdit) { toast.error("你只有檢視權限，不能更改訂單"); return; }
     if (!order.uid) {
       toast.error("這筆訂單缺少會員資料，無法更新");
       return;
@@ -384,25 +433,38 @@ export default function AdminOrders() {
         <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
           <h2 className="text-lg font-bold text-[#2C3E50] mb-1">管理員帳號</h2>
           <p className="text-sm text-gray-500 mb-4">
-            以下帳號有權限進入商家後台、看全部訂單。新增後，對方用該 Gmail 的 Google 帳號登入即可。
+            只有主要管理員可以編輯與更改權限；其他管理員預設只能看。主要管理員可把個別管理員改為可編輯。
           </p>
           <ul className="space-y-2 mb-4">
             <li className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3">
               <span className="text-sm font-medium text-[#2C3E50]">{OWNER_ADMIN_EMAIL}</span>
-              <span className="text-xs text-[#2B8A8A] font-medium">主要管理員（不可移除）</span>
+              <span className="text-xs text-[#2B8A8A] font-medium">主要管理員・可編輯（不可移除）</span>
             </li>
             {adminEmails.map((email) => (
               <li key={email} className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3">
                 <span className="text-sm font-medium text-[#2C3E50]">{email}</span>
                 <span className="flex items-center gap-3">
-                  <span className="text-xs text-[#2B8A8A] font-medium">管理員{email === memberEmail ? "（你）" : ""}</span>
-                  <button
-                    onClick={() => removeAdmin(email)}
-                    disabled={savingAdmin || email === memberEmail}
-                    className="text-xs text-red-500 hover:text-red-600 disabled:text-gray-300 font-medium"
-                  >
-                    移除
-                  </button>
+                  <span className="text-xs text-[#2B8A8A] font-medium">{adminPermissions[email] === "edit" ? "可編輯" : "只能看"}{email === memberEmail ? "（你）" : ""}</span>
+                  {isOwner ? (
+                    <>
+                      <select
+                        value={adminPermissions[email] || "view"}
+                        disabled={savingAdmin}
+                        onChange={(e) => changeAdminPermission(email, e.target.value as "view" | "edit")}
+                        className="border border-[#E8E6E1] rounded-full px-2 py-1 text-xs text-[#2C3E50] bg-white"
+                      >
+                        <option value="view">只能看</option>
+                        <option value="edit">可編輯</option>
+                      </select>
+                      <button
+                        onClick={() => removeAdmin(email)}
+                        disabled={savingAdmin}
+                        className="text-xs text-red-500 hover:text-red-600 disabled:text-gray-300 font-medium"
+                      >
+                        移除
+                      </button>
+                    </>
+                  ) : null}
                 </span>
               </li>
             ))}
@@ -412,6 +474,7 @@ export default function AdminOrders() {
           ) : adminsError ? (
             <p className="text-sm text-red-500 mb-4">{adminsError}</p>
           ) : null}
+          {isOwner ? (
           <div className="flex flex-wrap gap-2">
             <input
               type="email"
@@ -427,6 +490,9 @@ export default function AdminOrders() {
               新增管理員
             </Button>
           </div>
+          ) : (
+            <p className="text-sm text-gray-500">你的權限：{canEdit ? "可編輯" : "只能看"}。權限只能由主要管理員更改。</p>
+          )}
         </section>
 
 
@@ -461,6 +527,7 @@ export default function AdminOrders() {
                       <p className="text-sm font-bold text-[#2C3E50]">
                         共 {cart.totalQuantity || 0} 項・{currencyFormatter.format(cart.totalAmount || 0)}
                       </p>
+                      {canEdit ? (
                       <button
                         type="button"
                         onClick={async () => {
@@ -478,6 +545,7 @@ export default function AdminOrders() {
                       >
                         刪除
                       </button>
+                      ) : null}
                     </div>
                   </div>
                   <ul className="mt-2 space-y-1">
@@ -556,7 +624,7 @@ export default function AdminOrders() {
                     處理狀態
                     <select
                       value={order.status || "pending"}
-                      disabled={updatingId === order.id}
+                      disabled={!canEdit || updatingId === order.id}
                       onChange={(e) => changeStatus(order, e.target.value)}
                       className="ml-2 border border-[#E8E6E1] rounded-full px-3 py-2 text-sm font-medium text-[#2C3E50] bg-white"
                     >
@@ -566,6 +634,16 @@ export default function AdminOrders() {
                         </option>
                       ))}
                     </select>
+                    {canEdit ? (
+                      <button
+                        type="button"
+                        onClick={() => deleteOrder(order)}
+                        disabled={updatingId === order.id}
+                        className="ml-2 text-sm text-red-500 border border-red-200 rounded-lg px-3 py-1 hover:bg-red-50 disabled:text-gray-300"
+                      >
+                        刪除訂單
+                      </button>
+                    ) : null}
                   </label>
                 </div>
                 <ul className="space-y-2">
