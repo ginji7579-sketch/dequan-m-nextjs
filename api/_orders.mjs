@@ -51,7 +51,7 @@ export async function verifyIdToken(idToken) {
   }
 }
 
-function toFsValue(value) {
+export function toFsValue(value) {
   if (value === null || value === undefined) return { nullValue: null };
   if (typeof value === 'number') return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
   if (typeof value === 'boolean') return { booleanValue: value };
@@ -63,7 +63,7 @@ function toFsValue(value) {
   return { stringValue: String(value) };
 }
 
-export async function createOrder({ uid, email, idToken, merchantTradeNo, items, totalAmount, recipient }) {
+export async function createOrder({ uid, email, idToken, merchantTradeNo, items, totalAmount, recipient, guest, ip }) {
   const fields = {
     merchantTradeNo: toFsValue(merchantTradeNo),
     uid: toFsValue(uid),
@@ -74,13 +74,16 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
     recipientName: toFsValue(recipient?.name || ''),
     recipientPhone: toFsValue(recipient?.phone || ''),
     recipientAddress: toFsValue(recipient?.address || ''),
+    remark: toFsValue(recipient?.remark || ''),
+    guest: toFsValue(Boolean(guest)),
+    ip: toFsValue(ip || ''),
     createdAt: toFsValue(new Date()),
     updatedAt: toFsValue(new Date()),
   };
   const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}`;
   const res = await fetch(url, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+    headers: { 'Content-Type': 'application/json', ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
     body: JSON.stringify({ fields }),
   });
   if (!res.ok) {

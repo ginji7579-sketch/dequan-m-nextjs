@@ -63,7 +63,7 @@ async function listLineRecipients() {
   return [...ids];
 }
 
-export async function notifyLineNewOrder({ merchantTradeNo, recipient, items, totalAmount, email }) {
+export async function notifyLineNewOrder({ merchantTradeNo, recipient, items, totalAmount, email, guest, ip }) {
   const accessToken = process.env.LINE_CHANNEL_ACCESS_TOKEN;
   if (!accessToken) return; // not configured yet: skip, never block checkout
   try {
@@ -78,7 +78,9 @@ export async function notifyLineNewOrder({ merchantTradeNo, recipient, items, to
       `姓名：${recipient?.name || ''}`,
       `電話：${recipient?.phone || ''}`,
       `地址：${recipient?.address || ''}`,
-      `客人帳號：${email || ''}`,
+      `備註：${recipient?.remark || ''}`,
+      `客人帳號：${email || (guest ? '訪客（未登入）' : '')}`,
+      ...(ip ? [`IP：${ip}`] : []),
       '項目：',
       ...(items || []).map((i) => `  ${i.title} x ${i.quantity} = NT$${i.subtotal}`),
       `總金額：NT$${totalAmount}`,

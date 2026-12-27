@@ -4,14 +4,16 @@
 // Never blocks or fails checkout: errors are logged only.
 const NOTIFY_EMAIL = process.env.ORDER_NOTIFY_EMAIL || 'ginji7579@gmail.com';
 
-export async function notifyNewOrder({ merchantTradeNo, recipient, items, totalAmount, email }) {
+export async function notifyNewOrder({ merchantTradeNo, recipient, items, totalAmount, email, guest, ip }) {
   const lines = [
     `訂單編號：${merchantTradeNo}`,
     `狀態：待付款（客人前往綠界付款中）`,
     `姓名：${recipient?.name || ''}`,
     `電話：${recipient?.phone || ''}`,
     `地址：${recipient?.address || ''}`,
-    `客人帳號：${email || ''}`,
+    `備註：${recipient?.remark || ''}`,
+    `客人帳號：${email || (guest ? '訪客（未登入）' : '')}`,
+    ...(ip ? [`IP：${ip}`] : []),
     '項目：',
     ...(items || []).map((i) => `  ${i.title} x ${i.quantity} = NT$${i.subtotal}`),
     `總金額：NT$${totalAmount}`,

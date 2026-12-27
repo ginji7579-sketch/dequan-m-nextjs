@@ -1,9 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { services, type ServiceItem } from '@/data/services';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useAuth } from './AuthContext';
-import { db } from '../lib/firebase';
 
 type CartItem = ServiceItem & {
   quantity: number;
@@ -25,6 +23,22 @@ type CartContextValue = {
 };
 
 const STORAGE_KEY = 'dequan-cart';
+const GUEST_ID_KEY = 'dequan-guest-id';
+const OWNER_ADMIN_EMAIL = 'ginji7579@gmail.com';
+
+// 沒登入的客人用瀏覽器產生的訪客代號同步購物車，商家後台看得到並顯示 IP。
+export function getGuestId(): string {
+  try {
+    let id = window.localStorage.getItem(GUEST_ID_KEY) || '';
+    if (!/^guest-[A-Za-z0-9-]{16,64}$/.test(id)) {
+      id = `guest-${window.crypto?.randomUUID ? window.crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)}`;
+      window.localStorage.setItem(GUEST_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+}
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 function getInitialItems(): CartItem[] {
@@ -62,27 +76,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedItems));
   }, [items]);
 
-  // 登入後把購物車同步到 Firestore，商家後台才看得到誰放了什麼。
-  // 未登入維持本機；登入後每次變更（稍等一下合併連續操作）就同步。
+  // 把購物車同步到伺服器，商家後台「客人購物車」才看得到誰放了什麼。
+  // 登入客人用會員身分；沒登入用訪客代號，IP 由伺服器取得。
+  // 主要管理員自己的購物車不同步、也不顯示。
   useEffect(() => {
-    if (!user) return;
-    const timer = window.setTimeout(() => {
-      const cartItems = items.map((item) => ({
-        id: item.id,
-        title: item.title,
-        quantity: item.quantity,
-        unitPrice: item.price || 0,
-        subtotal: (item.price || 0) * item.quantity,
-      }));
-      setDoc(doc(db, 'carts', user.uid), {
-        uid: user.uid,
-        email: (user.email || '').toLowerCase(),
-        displayName: user.displayName || '',
-        items: cartItems,
-        totalQuantity: cartItems.reduce((t, i) => t + i.quantity, 0),
-        totalAmount: cartItems.reduce((t, i) => t + i.subtotal, 0),
-        updatedAt: serverTimestamp(),
-      }).catch((err) => console.warn('購物車同步失敗（規則可能還沒發布新版）:', err));
+    const timer = window.setTimeout(async () => {
+      try {
+        const guestId = getGuestId();
+        const syncItems = items.map(({ id, quantity }) => ({ id, quantity }));
+        const post = (body: unknown, token?: string) =>
+          fetch('/api/cart-sync', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify(body),
+            keepalive: true,
+          }).catch(() => undefined);
+        if (user) {
+          // 登入後清掉先前的訪客購物車，避免後台重複顯示同一個人。
+          if (guestId) await post({ guestId, items: [] });
+          if ((user.email || '').toLowerCase() === OWNER_ADMIN_EMAIL) return;
+          const token = await user.getIdToken().catch(() => '');
+          if (token) await post({ guestId, displayName: user.displayName || '', items: syncItems }, token);
+        } else if (guestId) {
+          await post({ guestId, items: syncItems });
+        }
+      } catch (err) {
+        console.warn('購物車同步失敗:', err);
+      }
     }, 600);
     return () => window.clearTimeout(timer);
   }, [items, user]);

@@ -31,15 +31,36 @@ service cloud.firestore {
         && email != 'ginji7579@gmail.com'
         && email != request.auth.token.email;
     }
-    // 客人購物車：登入後同步到 carts/{uid}，客人只能寫自己的，
-    // 管理員能讀全部（商家後台「客人購物車」列表）。
+    // 客人購物車：登入客人同步到 carts/{uid}，只能寫自己的；
+    // 沒登入的訪客由伺服器同步到 carts/guest-...（IP 由伺服器取得），
+    // 欄位形狀受限。管理員能讀全部（商家後台「客人購物車」列表）。
+    function isGuestCart(uid) {
+      return uid.matches('guest-[A-Za-z0-9-]{16,64}')
+        && request.resource.data.keys().hasOnly(
+          ['uid', 'email', 'displayName', 'guest', 'ip', 'items',
+           'totalQuantity', 'totalAmount', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == ''
+        && request.resource.data.guest == true
+        && request.resource.data.ip is string
+        && request.resource.data.ip.size() <= 64
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.totalQuantity is number
+        && request.resource.data.totalQuantity >= 0
+        && request.resource.data.totalQuantity <= 4950
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount >= 0
+        && request.resource.data.totalAmount <= 10000000;
+    }
     match /carts/{uid} {
       allow read: if isAdmin()
         || (request.auth != null && request.auth.uid == uid);
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.uid == uid
-        && request.resource.data.email == request.auth.token.email.lower();
+      allow create, update: if isGuestCart(uid)
+        || (request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.uid == uid
+          && request.resource.data.email == request.auth.token.email.lower());
       allow delete: if isAdmin()
         || (request.auth != null && request.auth.uid == uid);
     }
@@ -49,12 +70,32 @@ service cloud.firestore {
     match /users/{uid}/orders/{orderId} {
       allow read: if isAdmin()
         || (request.auth != null && request.auth.uid == uid);
-      allow create: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.status == 'pending'
+      // 登入客人建自己的訂單；沒登入的訪客訂單由伺服器建在
+      // users/guest-.../orders，欄位形狀受限，狀態只能是待付款。
+      allow create: if request.resource.data.status == 'pending'
         && request.resource.data.merchantTradeNo == orderId
         && request.resource.data.totalAmount is number
-        && request.resource.data.totalAmount > 0;
+        && request.resource.data.totalAmount > 0
+        && request.resource.data.totalAmount <= 10000000
+        && (
+          (request.auth != null && request.auth.uid == uid)
+          || (
+            uid.matches('guest-[A-Za-z0-9-]{16,64}')
+            && request.resource.data.keys().hasOnly(
+              ['merchantTradeNo', 'uid', 'items', 'totalAmount', 'status',
+               'email', 'recipientName', 'recipientPhone', 'recipientAddress',
+               'remark', 'guest', 'ip', 'createdAt', 'updatedAt'])
+            && request.resource.data.uid == uid
+            && request.resource.data.guest == true
+            && request.resource.data.email == ''
+            && request.resource.data.remark is string
+            && request.resource.data.remark.size() <= 500
+            && request.resource.data.ip is string
+            && request.resource.data.ip.size() <= 64
+            && request.resource.data.items is list
+            && request.resource.data.items.size() <= 50
+          )
+        );
       allow update: if isAdmin();
       allow delete: if false;
     }

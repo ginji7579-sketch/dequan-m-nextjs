@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { useCart } from "@/contexts/CartContext";
+import { useCart, getGuestId } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
@@ -17,13 +17,14 @@ const currencyFormatter = new Intl.NumberFormat("zh-TW", {
 
 export default function Checkout() {
   const { items, fixedSubtotal, addItem } = useCart();
-  const { user, loading, loginWithGoogle } = useAuth();
+  const { user, loading } = useAuth();
   const [, setLocation] = useLocation();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     address: "",
+    remark: "",
   });
   const [discountCode, setDiscountCode] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; address?: string }>({});
@@ -69,20 +70,18 @@ export default function Checkout() {
       name: formData.name.trim(),
       phone: formData.phone.trim(),
       address: formData.address.trim(),
+      remark: formData.remark.trim(),
     };
     const errors: typeof fieldErrors = {};
     const nameChars = recipient.name.replace(/\s/g, "");
-    if (!recipient.name) errors.name = "請填寫收件人姓名";
-    else if (nameChars.length < 2 || /^(.)\1+$/.test(nameChars) || !/[\u4e00-\u9fffA-Za-z]{2,}/.test(nameChars) || /\d/.test(nameChars))
+    if (recipient.name && (nameChars.length < 2 || /^(.)\1+$/.test(nameChars) || !/[\u4e00-\u9fffA-Za-z]{2,}/.test(nameChars) || /\d/.test(nameChars)))
       errors.name = "姓名請填真實姓名，至少兩個字，不要亂填";
     const phoneDigits = recipient.phone.replace(/[\s\-()]/g, "").replace(/^\+886/, "0");
     const phoneBody = phoneDigits.slice(2);
     const fakePhone = /^(.)\1+$/.test(phoneBody) || phoneBody === "12345678" || phoneBody === "87654321";
-    if (!recipient.phone) errors.phone = "請填寫聯絡電話";
-    else if (!(/^09\d{8}$/.test(phoneDigits) || /^0[2-8]\d{7,8}$/.test(phoneDigits)) || fakePhone)
+    if (recipient.phone && (!(/^09\d{8}$/.test(phoneDigits) || /^0[2-8]\d{7,8}$/.test(phoneDigits)) || fakePhone))
       errors.phone = "電話請填正確號碼：手機 09 開頭共 10 碼，或市話含區碼";
-    if (!recipient.address) errors.address = "請填寫配送地址";
-    else if (recipient.address.length < 10 || !/(縣|市)/.test(recipient.address) || !/(區|鄉|鎮|市)/.test(recipient.address) || !/(路|街|大道)/.test(recipient.address) || !/\d+號/.test(recipient.address))
+    if (recipient.address && (recipient.address.length < 10 || !/(縣|市)/.test(recipient.address) || !/(區|鄉|鎮|市)/.test(recipient.address) || !/(路|街|大道)/.test(recipient.address) || !/\d+號/.test(recipient.address)))
       errors.address = "地址要完整，請填縣市、區、路名和門牌號碼，例如：臺北市信義區永吉路77號";
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -91,45 +90,24 @@ export default function Checkout() {
       return;
     }
     setFieldErrors({});
-    if (!currentUser) {
-      // 這個瀏覽器還沒登入（例如換瀏覽器或內建瀏覽器開啟）：
-      // 直接在結帳頁跳 Google 登入，登入完自動繼續結帳，不跳頁。
-      try {
-        toast.info("請先用 Google 登入，登入後自動繼續結帳");
-        await loginWithGoogle();
-        await auth.authStateReady();
-        currentUser = auth.currentUser;
-      } catch {
-        currentUser = auth.currentUser;
-      }
-      if (!currentUser) {
-        try { sessionStorage.setItem("loginNext", "/checkout"); } catch {}
-        toast.error("登入沒有完成，請再按一次結帳");
-        return;
-      }
-    }
 
     setIsCheckingOut(true);
     toast.dismiss();
 
     try {
-      const postCheckout = async (forceRefresh: boolean) =>
-        fetch("/api/payments/ecpay/checkout", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-                      Authorization: `Bearer ${await currentUser.getIdToken(forceRefresh)}`,
-          },
-          body: JSON.stringify({
-            items: items.map(({ id, quantity }) => ({ id, quantity })),
-            recipient,
-          }),
-        });
-      let response = await postCheckout(false);
-      if (response.status === 401) {
-        // Token may be stale; force-refresh once and retry before giving up.
-        response = await postCheckout(true);
-      }
+      const token = currentUser ? await currentUser.getIdToken().catch(() => "") : "";
+      const response = await fetch("/api/payments/ecpay/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          items: items.map(({ id, quantity }) => ({ id, quantity })),
+          recipient,
+          guestId: getGuestId(),
+        }),
+      });
       const contentType = response.headers.get("content-type") ?? "";
       if (!contentType.includes("application/json")) {
         throw new Error("付款服務目前無法使用，請聯絡客服");
@@ -228,6 +206,17 @@ export default function Checkout() {
                 />
                 {fieldErrors.address && <p className="text-sm text-red-600">{fieldErrors.address}</p>}
               </div>
+
+              <div className="space-y-4">
+                <label className="text-sm font-medium text-gray-500">備註</label>
+                <Input
+                  name="remark"
+                  value={formData.remark}
+                  onChange={handleInputChange}
+                  className="border-0 border-b border-gray-300 rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-[#2C3E50] text-lg font-medium text-[#2C3E50]"
+                  placeholder="請輸入備註"
+                />
+              </div>
             </div>
           </div>
 
@@ -293,11 +282,6 @@ export default function Checkout() {
             {!loading && user && (
               <p className="text-xs text-center mt-4 text-gray-500">
                 已登入：{user.email}
-              </p>
-            )}
-            {!loading && !user && (
-              <p className="text-xs text-center mt-4 text-gray-500">
-                尚未登入：按結帳會跳 Google 登入，登入後自動繼續
               </p>
             )}
             {fixedSubtotal <= 0 && (

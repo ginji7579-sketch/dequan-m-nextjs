@@ -31,6 +31,9 @@ interface Order {
   recipientName?: string;
   recipientPhone?: string;
   recipientAddress?: string;
+  remark?: string;
+  guest?: boolean;
+  ip?: string;
   createdAt?: { toDate?: () => Date } | string;
   paymentDate?: string;
 }
@@ -46,6 +49,8 @@ interface CustomerCart {
   uid?: string;
   email?: string;
   displayName?: string;
+  guest?: boolean;
+  ip?: string;
   items?: OrderItem[];
   totalQuantity?: number;
   totalAmount?: number;
@@ -408,7 +413,7 @@ export default function AdminOrders() {
         <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
           <h2 className="text-lg font-bold text-[#2C3E50] mb-1">客人購物車</h2>
           <p className="text-sm text-gray-500 mb-4">
-            登入客人放進購物車、還沒結帳的東西會出現在這裡。未登入的客人看不到。
+            客人放進購物車、還沒結帳的東西會出現在這裡，沒登入的訪客會顯示 IP。
           </p>
           {cartsLoading ? (
             <p className="text-sm text-gray-400">購物車載入中…</p>
@@ -423,7 +428,12 @@ export default function AdminOrders() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-medium text-[#2C3E50]">
-                        {cart.displayName ? `${cart.displayName}（${cart.email || "無 email"}）` : cart.email || "無 email"}
+                        {cart.guest
+                          ? `訪客${cart.ip ? `（IP ${cart.ip}）` : ""}`
+                          : cart.displayName
+                            ? `${cart.displayName}（${cart.email || "無 email"}）`
+                            : cart.email || "無 email"}
+                        {!cart.guest && cart.ip ? <span className="text-xs text-gray-400">・IP {cart.ip}</span> : null}
                       </p>
                       <p className="text-xs text-gray-400 mt-1">最後更新 {formatDate(cart.updatedAt)}</p>
                     </div>
@@ -480,11 +490,15 @@ export default function AdminOrders() {
                     <p className="font-bold text-[#2C3E50]">訂單編號 {order.merchantTradeNo || order.id}</p>
                     <p className="text-xs text-gray-400 mt-1">{formatDate(order.createdAt)}</p>
                     <p className="text-sm text-gray-600 mt-2">
-                      客人：{order.recipientName || "—"}（{order.email || "無 email"}）
+                      客人：{order.recipientName || "—"}（{order.email || (order.guest ? "訪客" : "無 email")}）
+                      {order.ip ? `・IP ${order.ip}` : ""}
                       {order.recipientPhone ? `・${order.recipientPhone}` : ""}
                     </p>
                     {order.recipientAddress ? (
                       <p className="text-xs text-gray-400 mt-1">{order.recipientAddress}</p>
+                    ) : null}
+                    {order.remark ? (
+                      <p className="text-sm text-gray-600 mt-1">備註：{order.remark}</p>
                     ) : null}
                   </div>
                   <label className="text-sm text-gray-500">
