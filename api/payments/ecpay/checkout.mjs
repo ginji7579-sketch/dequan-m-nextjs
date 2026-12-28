@@ -1,9 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { verifyIdToken, createOrder } from '../../_orders.mjs';
+import { verifyIdToken, createOrder, saveCommissionLedger } from '../../_orders.mjs';
 import { notifyNewOrder } from '../../_notify.mjs';
 import { notifyLineNewOrder } from '../../_line.mjs';
 import { serviceCatalog } from '../../_catalog.mjs';
 import { getClientIp, rateLimit, GUEST_ID_RE } from '../../_request.mjs';
+import { REF_CODE_RE, COMMISSION_RATE_PERCENT, computeCommission, isActivePartnerCode } from '../../_partner.mjs';
 
 
 function getEcpayConfig() {
@@ -188,6 +189,20 @@ export default async function handler(req, res) {
     if (recipient.address && (recipient.address.length < 10 || !/(縣|市)/.test(recipient.address) || !/(區|鄉|鎮|市)/.test(recipient.address) || !/(路|街|大道)/.test(recipient.address) || !/\d+號/.test(recipient.address)))
       throw new Error('地址要完整，請填縣市、區、路名和門牌號碼，例如：臺北市信義區永吉路77號');
     const checkout = createCheckout(req.body, req.headers, uid);
+    // 團購主分潤：ref 格式先驗，代碼須為後台開通中才計分潤；
+    // 分潤金額後端依參加商品小計算，客人送什麼都不影響。
+    const ref = typeof req.body?.ref === 'string' && REF_CODE_RE.test(req.body.ref) ? req.body.ref : '';
+    let commission = { ratePercent: 0, eligibleAmount: 0, amount: 0, status: '' };
+    if (ref) {
+      const { eligibleAmount, commissionAmount } = computeCommission(checkout.payableItems);
+      const active = await isActivePartnerCode(ref);
+      commission = {
+        ratePercent: COMMISSION_RATE_PERCENT,
+        eligibleAmount,
+        amount: active ? commissionAmount : 0,
+        status: active ? 'unsettled' : 'unverified',
+      };
+    }
     let orderSaved = true;
     try {
       await createOrder({
@@ -200,11 +215,24 @@ export default async function handler(req, res) {
         recipient,
         guest: !member,
         ip,
+        ref,
+        commission,
       });
     } catch (orderError) {
       // Never block payment because order persistence failed; log for follow-up.
       orderSaved = false;
       console.error('Order save failed:', orderError);
+    }
+    if (ref) {
+      try {
+        await saveCommissionLedger({
+          merchantTradeNo: checkout.merchantTradeNo,
+          ref,
+          items: checkout.payableItems,
+          totalAmount: checkout.totalAmount,
+          commission,
+        });
+      } catch (e) { console.error('Commission ledger failed:', e); }
     }
     await Promise.allSettled([
       notifyNewOrder({
@@ -215,6 +243,8 @@ export default async function handler(req, res) {
         email: member?.email || '',
         guest: !member,
         ip,
+        ref,
+        commission,
       }),
       notifyLineNewOrder({
         merchantTradeNo: checkout.merchantTradeNo,

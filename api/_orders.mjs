@@ -63,7 +63,7 @@ export function toFsValue(value) {
   return { stringValue: String(value) };
 }
 
-export async function createOrder({ uid, email, idToken, merchantTradeNo, items, totalAmount, recipient, guest, ip }) {
+export async function createOrder({ uid, email, idToken, merchantTradeNo, items, totalAmount, recipient, guest, ip, ref, commission }) {
   const fields = {
     merchantTradeNo: toFsValue(merchantTradeNo),
     uid: toFsValue(uid),
@@ -77,15 +77,34 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
     remark: toFsValue(recipient?.remark || ''),
     guest: toFsValue(Boolean(guest)),
     ip: toFsValue(ip || ''),
+    // 團購主分潤：ref 代碼與後端算好的分潤（金額後端算，客人改不了）。
+    ref: toFsValue(ref || ''),
+    commissionRate: toFsValue(commission?.ratePercent || 0),
+    commissionEligibleAmount: toFsValue(commission?.eligibleAmount || 0),
+    commissionAmount: toFsValue(commission?.amount || 0),
+    commissionStatus: toFsValue(commission?.status || ''),
     createdAt: toFsValue(new Date()),
     updatedAt: toFsValue(new Date()),
   };
   const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}`;
-  const res = await fetch(url, {
+  const send = (bodyFields) => fetch(url, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
-    body: JSON.stringify({ fields }),
+    body: JSON.stringify({ fields: bodyFields }),
   });
+  let res = await send(fields);
+  if (!res.ok && ref) {
+    // Firestore 規則若還沒發布分潤欄位白名單，訪客訂單會被擋；
+    // 先退回舊欄位形狀、把 ref 寫進備註，訂單與追蹤都不遺失。
+    const legacy = { ...fields };
+    delete legacy.ref;
+    delete legacy.commissionRate;
+    delete legacy.commissionEligibleAmount;
+    delete legacy.commissionAmount;
+    delete legacy.commissionStatus;
+    legacy.remark = toFsValue(`${recipient?.remark || ''} [團購主:${ref}]`.trim().slice(0, 500));
+    res = await send(legacy);
+  }
   if (!res.ok) {
     const text = await res.text().catch(() => '');
     throw new Error(`Firestore order create failed ${res.status}: ${text.slice(0, 200)}`);
@@ -149,6 +168,48 @@ export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo,
     body: JSON.stringify({ fields }),
   });
   if (!res.ok) console.error('Order status update failed', res.status);
+  // 同步團購主分潤帳本的付款狀態（文件不存在就跳過，不擋付款流程）。
+  try {
+    const ledgerFields = {
+      status: toFsValue(status),
+      paymentDate: toFsValue(paymentDate || ''),
+      updatedAt: toFsValue(new Date()),
+    };
+    const ledgerMask = Object.keys(ledgerFields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
+    await fetch(`${FS_BASE}/partnerOrders/${encodeURIComponent(merchantTradeNo)}?${ledgerMask}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ fields: ledgerFields }),
+    });
+  } catch (e) { console.error('Commission ledger sync failed', e); }
+  return res.ok;
+}
+
+// 團購主分潤帳本：結帳時寫一筆遮罩版訂單（無客人姓名電話地址），
+// 團購主後台只能讀自己 ref 的帳本。create-only，欄位白名單在 Firestore 規則。
+export async function saveCommissionLedger({ merchantTradeNo, ref, items, totalAmount, commission }) {
+  if (!merchantTradeNo || !ref) return false;
+  const token = await getAdminAccessToken();
+  const fields = {
+    merchantTradeNo: toFsValue(merchantTradeNo),
+    ref: toFsValue(ref),
+    items: toFsValue((items || []).map((i) => ({ id: i.id, title: i.title, quantity: i.quantity, subtotal: i.subtotal }))),
+    totalAmount: toFsValue(totalAmount || 0),
+    commissionEligibleAmount: toFsValue(commission?.eligibleAmount || 0),
+    commissionAmount: toFsValue(commission?.amount || 0),
+    commissionRate: toFsValue(commission?.ratePercent || 0),
+    commissionStatus: toFsValue(commission?.status || ''),
+    status: toFsValue('pending'),
+    createdAt: toFsValue(new Date()),
+    updatedAt: toFsValue(new Date()),
+  };
+  const url = `${FS_BASE}/partnerOrders?documentId=${encodeURIComponent(merchantTradeNo)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ fields }),
+  });
+  if (!res.ok) console.error('Save commission ledger failed', res.status);
   return res.ok;
 }
 

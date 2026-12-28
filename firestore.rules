@@ -97,7 +97,14 @@ service cloud.firestore {
             && request.resource.data.keys().hasOnly(
               ['merchantTradeNo', 'uid', 'items', 'totalAmount', 'status',
                'email', 'recipientName', 'recipientPhone', 'recipientAddress',
-               'remark', 'guest', 'ip', 'createdAt', 'updatedAt'])
+               'remark', 'guest', 'ip', 'createdAt', 'updatedAt',
+               'ref', 'commissionRate', 'commissionEligibleAmount',
+               'commissionAmount', 'commissionStatus'])
+            && request.resource.data.get('ref', '') is string
+            && request.resource.data.get('ref', '').size() <= 32
+            && request.resource.data.get('commissionAmount', 0) is number
+            && request.resource.data.get('commissionAmount', 0) >= 0
+            && request.resource.data.get('commissionAmount', 0) <= 1000000
             && request.resource.data.uid == uid
             && request.resource.data.guest == true
             && request.resource.data.email == ''
@@ -135,6 +142,79 @@ service cloud.firestore {
         && request.resource.data.tradeAmt >= 0
         && request.resource.data.tradeAmt <= 10000000;
       allow update: if false;
+      allow delete: if isEditorAdmin();
+    }
+    // 團購主分潤：partners 存代碼/名稱/LINE/綁定 email/匯款帳戶/狀態。
+    // 管理員全權；團購主本人（Google 登入 email 與綁定相同）只能讀自己那筆、
+    // 只能改自己的匯款帳戶欄位，其他人完全讀不到。
+    function isBoundPartner(code) {
+      return request.auth != null
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/partners/$(code))
+        && get(/databases/$(database)/documents/partners/$(code)).data.get('email', '') == request.auth.token.email.lower();
+    }
+    match /partners/{code} {
+      allow read: if isAdmin()
+        || (request.auth != null
+            && request.auth.token.email is string
+            && resource.data.get('email', '') == request.auth.token.email.lower());
+      allow create: if isEditorAdmin()
+        && code.matches('[A-Za-z0-9_-]{2,32}')
+        && request.resource.data.code == code
+        && request.resource.data.status in ['active', 'paused'];
+      allow update: if (isEditorAdmin()
+          && code.matches('[A-Za-z0-9_-]{2,32}')
+          && request.resource.data.code == code
+          && request.resource.data.status in ['active', 'paused'])
+        || (isBoundPartner(code)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['bankName', 'bankAccount', 'accountName', 'updatedAt']));
+      allow delete: if isEditorAdmin();
+    }
+    // 分潤帳本（遮罩訂單，無客人個資）：伺服器 create-only 寫入；
+    // 團購主只能讀自己 ref 的，管理員全讀；狀態同步只有管理員能改。
+    match /partnerOrders/{merchantTradeNo} {
+      allow read: if isAdmin() || isBoundPartner(resource.data.ref);
+      allow create: if request.resource.data.keys().hasOnly(
+          ['merchantTradeNo', 'ref', 'items', 'totalAmount',
+           'commissionEligibleAmount', 'commissionAmount', 'commissionRate',
+           'commissionStatus', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.merchantTradeNo == merchantTradeNo
+        && request.resource.data.ref is string
+        && request.resource.data.ref.size() <= 32
+        && request.resource.data.status == 'pending'
+        && request.resource.data.commissionAmount is number
+        && request.resource.data.commissionAmount >= 0
+        && request.resource.data.commissionAmount <= 1000000
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 50;
+      allow update: if isEditorAdmin();
+      allow delete: if isEditorAdmin();
+    }
+    // 連結點擊紀錄：伺服器 create-only；團購主只能讀自己 ref 的。
+    match /partnerClicks/{clickId} {
+      allow read: if isAdmin() || isBoundPartner(resource.data.ref);
+      allow create: if request.resource.data.keys().hasOnly(['ref', 'ip', 'createdAt'])
+        && request.resource.data.ref is string
+        && request.resource.data.ref.size() <= 32
+        && request.resource.data.ip is string
+        && request.resource.data.ip.size() <= 64;
+      allow update, delete: if isEditorAdmin();
+    }
+    // 結算紀錄：管理員標記結算時建立；團購主只能讀自己 ref 的。
+    match /partnerSettlements/{settlementId} {
+      allow read: if isAdmin() || isBoundPartner(resource.data.ref);
+      allow create, update, delete: if isEditorAdmin();
+    }
+    // partnerCodes 只含啟用狀態，公開可讀，讓結帳後端確認代碼是否開通；
+    // 不含姓名、LINE、匯款帳戶等任何個資。
+    match /partnerCodes/{code} {
+      allow read: if true;
+      allow create, update: if isEditorAdmin()
+        && code.matches('[A-Za-z0-9_-]{2,32}')
+        && request.resource.data.keys().hasOnly(['code', 'active', 'updatedAt'])
+        && request.resource.data.code == code
+        && request.resource.data.active is bool;
       allow delete: if isEditorAdmin();
     }
     match /{document=**} {
