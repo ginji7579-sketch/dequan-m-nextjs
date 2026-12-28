@@ -231,9 +231,9 @@ function ComparisonCell({ items }: { items: string[] }) {
       {items.map((item, index) => (
         <li
           key={`${index}-${item}`}
-          className="relative pl-4 text-sm leading-7 text-gray-700"
+          className="relative pl-4 text-sm leading-7 text-[#F3EAD8]"
         >
-          <span className="absolute left-0 top-2.5 h-1.5 w-1.5 rounded-full bg-[#1B6E86]" />
+          <span className="absolute left-0 top-2.5 h-1.5 w-1.5 rounded-full bg-[#C9A86A]" />
           {item}
         </li>
       ))}
@@ -277,10 +277,10 @@ function ComparisonTable({
 
   return (
     <section
-      className="overflow-hidden rounded-2xl border border-[#D8E1E5] bg-white shadow-sm"
+      className="overflow-hidden rounded-2xl border border-[#C9A86A]/30 bg-[#0D2420] shadow-sm"
       style={{ borderTop: `4px solid ${accentFrom}` }}
     >
-      <div className="bg-[#1B6E86] px-5 py-4 text-white sm:px-6">
+      <div className="bg-[#12312E] px-5 py-4 text-[#F3EAD8] sm:px-6">
         <h2 className="text-lg font-bold sm:text-xl">{table.title}</h2>
       </div>
 
@@ -288,40 +288,40 @@ function ComparisonTable({
         {table.rows.map((row) => (
           <article
             key={row.label}
-            className="overflow-hidden rounded-xl border border-[#D8E1E5] bg-white"
+            className="overflow-hidden rounded-xl border border-[#C9A86A]/25 bg-[#0D2420]"
           >
-            <h3 className="bg-[#C5CDD3] px-4 py-3 text-sm font-bold leading-6 text-[#2C3E50]">
+            <h3 className="bg-[#14332E] px-4 py-3 text-sm font-bold leading-6 text-[#C9A86A]">
               {row.label}
             </h3>
             <div className="grid gap-3 p-3 sm:p-4">
-              <section className="rounded-lg bg-[#F3F4F6] p-3">
-                <h4 className="mb-2 text-sm font-bold text-[#2C3E50]">{table.headers[1]}</h4>
+              <section className="rounded-lg bg-[#102B27] p-3">
+                <h4 className="mb-2 text-sm font-bold text-[#F3EAD8]">{table.headers[1]}</h4>
                 <ComparisonCell items={row.basic} />
               </section>
-              <section className="rounded-lg bg-[#F3F4F6] p-3">
-                <h4 className="mb-2 text-sm font-bold text-[#2C3E50]">{table.headers[2]}</h4>
+              <section className="rounded-lg bg-[#102B27] p-3">
+                <h4 className="mb-2 text-sm font-bold text-[#F3EAD8]">{table.headers[2]}</h4>
                 <ComparisonCell items={row.advanced} />
               </section>
             </div>
           </article>
         ))}
 
-        <section className="rounded-xl bg-[#D1D5DB] p-4">
-          <h3 className="text-center text-sm font-bold leading-6 text-[#2C3E50]">
+        <section className="rounded-xl bg-[#14332E] p-4">
+          <h3 className="text-center text-sm font-bold leading-6 text-[#C9A86A]">
             {table.totalLabel}
             {table.totalNote && (
-              <span className="mt-1 block text-xs font-normal text-gray-600">
+              <span className="mt-1 block text-xs font-normal text-[#B9C4BD]">
                 {table.totalNote}
               </span>
             )}
           </h3>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {([0, 1] as const).map((index) => (
-              <div key={table.headers[index + 1]} className="rounded-lg bg-white/70 p-3 text-center">
-                <p className="text-xs font-semibold leading-5 text-gray-600">
+              <div key={table.headers[index + 1]} className="rounded-lg bg-[#0D2420] p-3 text-center">
+                <p className="text-xs font-semibold leading-5 text-[#D8E2DA]">
                   {table.headers[index + 1]}
                 </p>
-                <p className="mt-1 text-base font-extrabold text-[#2C3E50]">{table.totals[index]}</p>
+                <p className="mt-1 text-base font-extrabold text-[#F3EAD8]">{table.totals[index]}</p>
                 {totalCartButton(index)}
               </div>
             ))}
@@ -337,9 +337,9 @@ function ComparisonTable({
                 <th
                   key={header}
                   scope="col"
-                  className={`px-4 py-3 text-base font-bold text-[#2C3E50] ${
+                  className={`px-4 py-3 text-base font-bold text-[#F3EAD8] ${
                     index === 0 ? 'w-[22%]' : 'w-[39%]'
-                  } ${index === 0 ? 'bg-[#C5CDD3]' : 'bg-[#D4DDE2]'}`}
+                  } ${index === 0 ? 'bg-[#14332E] text-[#C9A86A]' : 'bg-[#0A1F1C]'}`}
                 >
                   <span className="block text-center">{header}</span>
                 </th>
@@ -348,41 +348,41 @@ function ComparisonTable({
           </thead>
           <tbody>
             {table.rows.map((row) => (
-              <tr key={row.label} className="border-b border-[#D8E1E5] last:border-0">
+              <tr key={row.label} className="border-b border-[#C9A86A]/20 last:border-0">
                 <th
                   scope="row"
-                  className="bg-[#C5CDD3] px-4 py-4 align-middle text-center text-sm font-bold leading-6 text-[#2C3E50]"
+                  className="bg-[#14332E] px-4 py-4 align-middle text-center text-sm font-bold leading-6 text-[#C9A86A]"
                 >
                   {row.label}
                 </th>
-                <td className="bg-[#E5E7EB] px-4 py-4 align-top">
+                <td className="bg-[#0F2A26] px-4 py-4 align-top">
                   <ComparisonCell items={row.basic} />
                 </td>
-                <td className="bg-[#E5E7EB] px-4 py-4 align-top">
+                <td className="bg-[#0F2A26] px-4 py-4 align-top">
                   <ComparisonCell items={row.advanced} />
                 </td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-[#D1D5DB]">
+            <tr className="bg-[#14332E]">
               <th
                 scope="row"
-                className="px-4 py-5 text-center text-base font-bold leading-6 text-[#2C3E50]"
+                className="px-4 py-5 text-center text-base font-bold leading-6 text-[#C9A86A]"
               >
                 {table.totalLabel}
                 {table.totalNote && (
-                  <span className="mt-1 block text-xs font-normal text-gray-600">
+                  <span className="mt-1 block text-xs font-normal text-[#B9C4BD]">
                     {table.totalNote}
                   </span>
                 )}
               </th>
               <td className="px-4 py-5 text-center">
-                <p className="text-xl font-extrabold text-[#2C3E50] sm:text-2xl">{table.totals[0]}</p>
+                <p className="text-xl font-extrabold text-[#F3EAD8] sm:text-2xl">{table.totals[0]}</p>
                 {totalCartButton(0)}
               </td>
               <td className="px-4 py-5 text-center">
-                <p className="text-xl font-extrabold text-[#2C3E50] sm:text-2xl">{table.totals[1]}</p>
+                <p className="text-xl font-extrabold text-[#F3EAD8] sm:text-2xl">{table.totals[1]}</p>
                 {totalCartButton(1)}
               </td>
             </tr>
