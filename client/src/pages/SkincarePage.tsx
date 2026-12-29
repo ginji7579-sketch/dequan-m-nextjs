@@ -29,8 +29,7 @@ export default function SkincarePage() {
       <div className="min-h-screen bg-[#071a17] text-[#f3ead8]">
         <Header />
         <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
-          <Link href="/skincare" className="text-[#e6c98a]">← 回保養團購</Link>
-          <div className="mt-6 grid gap-8 md:grid-cols-2">
+          <div className="grid gap-8 md:grid-cols-2">
             <div className="flex items-center justify-center rounded-2xl bg-white p-4">
               <img src={`data:image/jpeg;base64,${product.img}`} alt={product.name} className="max-h-[480px] w-full object-contain" />
             </div>
