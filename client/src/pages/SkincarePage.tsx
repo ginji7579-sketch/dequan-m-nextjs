@@ -21,7 +21,7 @@ export default function SkincarePage() {
   };
 
   if (params.id && !product) {
-    return (<div className="min-h-screen bg-[#071a17] text-[#f3ead8]"><Header /><main className="mx-auto max-w-3xl px-4 py-16"><p>找不到這個產品。</p><Link href="/skincare" className="text-[#e6c98a] underline">← 回保養團購</Link></main><Footer /><CartDrawer /></div>);
+    return (<div className="min-h-screen bg-[#071a17] text-[#f3ead8]"><Header /><main className="mx-auto max-w-3xl px-4 py-16"><p>找不到這個產品。</p><Link href="/skincare" className="text-[#e6c98a] underline">← 回團購專區</Link></main><Footer /><CartDrawer /></div>);
   }
 
   if (product) {
@@ -37,7 +37,8 @@ export default function SkincarePage() {
               <h1 className="text-2xl font-bold leading-snug md:text-3xl">{product.name}</h1>
               <p className="mt-3 text-[#c9a96a]">規格：{product.spec}</p>
               <div className="mt-4 whitespace-pre-line leading-relaxed text-[#e9dfca]">{product.use}</div>
-              <p className="mt-6"><s className="block text-sm text-[#9db3ac]">建議售價 {fmt(product.price)}</s><strong className="text-3xl text-[#e6c98a]">{fmt(product.sale)}</strong></p>
+              <p className="mt-6"><strong className="text-3xl text-[#e6c98a]">{fmt(product.sale)}</strong></p>
+              <p className="mt-2 text-[#d8c9a8]">十人訂購才能出貨</p>
               <button type="button" onClick={() => add(product.id)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#b08d57] px-6 py-3 font-bold text-[#071a17] md:w-auto">
                 <ShoppingCart size={18} />加入購物車
               </button>
@@ -53,8 +54,8 @@ export default function SkincarePage() {
     <div className="min-h-screen bg-[#071a17] text-[#f3ead8]">
       <Header />
       <main className="mx-auto max-w-7xl px-3 py-8 md:px-6 md:py-12">
-        <h1 className="text-3xl font-bold md:text-4xl">保養團購</h1>
-        <p className="mt-2 text-[#d8c9a8]">建議售價75折</p>
+        <h1 className="text-3xl font-bold md:text-4xl">團購專區</h1>
+        <p className="mt-2 text-[#d8c9a8]">十人訂購才能出貨</p>
         <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
           {skincareProducts.map((p) => (
             <Link key={p.id} href={`/skincare/${p.id}`} className="block rounded-2xl border border-[#b08d57]/40 bg-[#0e2a26] p-3 md:p-4">
@@ -62,7 +63,7 @@ export default function SkincarePage() {
                 <img src={`data:image/jpeg;base64,${p.img}`} alt={p.name} loading="lazy" className="max-h-full max-w-full object-contain" />
               </div>
               <h2 className="mt-3 text-[15px] font-semibold leading-snug md:text-lg">{p.name}</h2>
-              <p className="mt-2"><s className="block text-xs text-[#9db3ac] md:text-sm">建議售價 {fmt(p.price)}</s><strong className="text-xl text-[#e6c98a] md:text-2xl">{fmt(p.sale)}</strong></p>
+              <p className="mt-2"><strong className="text-xl text-[#e6c98a] md:text-2xl">{fmt(p.sale)}</strong></p>
             </Link>
           ))}
         </section>
