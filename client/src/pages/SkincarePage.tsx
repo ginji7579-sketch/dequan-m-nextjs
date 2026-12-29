@@ -37,7 +37,7 @@ export default function SkincarePage() {
               <h1 className="text-2xl font-bold leading-snug md:text-3xl">{product.name}</h1>
               <p className="mt-3 text-[#c9a96a]">規格：{product.spec}</p>
               <div className="mt-4 whitespace-pre-line leading-relaxed text-[#e9dfca]">{product.use}</div>
-              <p className="mt-6"><span className="mr-3 text-[#d8c9a8]">建議售價 <s>{fmt(product.price)}</s></span><strong className="text-3xl text-[#e6c98a]">{fmt(product.sale)}</strong></p>
+              <p className="mt-6 whitespace-nowrap"><span className="mr-2 text-sm text-[#d8c9a8] md:mr-3 md:text-base">建議售價 <s>{fmt(product.price)}</s></span><strong className="text-2xl text-[#e6c98a] md:text-3xl">{fmt(product.sale)}</strong></p>
               <button type="button" onClick={() => add(product.id)} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#b08d57] px-6 py-3 font-bold text-[#071a17] md:w-auto">
                 <ShoppingCart size={18} />加入購物車
               </button>
@@ -61,7 +61,7 @@ export default function SkincarePage() {
                 <img src={`data:image/jpeg;base64,${p.img}`} alt={p.name} loading="lazy" className="max-h-full max-w-full object-contain" />
               </div>
               <h2 className="mt-3 text-[15px] font-semibold leading-snug md:text-lg">{p.name}</h2>
-              <p className="mt-2"><span className="mr-2 text-sm text-[#d8c9a8]">建議售價 <s>{fmt(p.price)}</s></span><strong className="text-xl text-[#e6c98a] md:text-2xl">{fmt(p.sale)}</strong></p>
+              <p className="mt-2 whitespace-nowrap"><span className="mr-1 text-xs text-[#d8c9a8] md:mr-2 md:text-sm">建議售價 <s>{fmt(p.price)}</s></span><strong className="text-base text-[#e6c98a] md:text-2xl">{fmt(p.sale)}</strong></p>
             </Link>
           ))}
         </section>
