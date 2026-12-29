@@ -85,11 +85,26 @@ function ScrollToTop() {
  */
 // 每日訪客計數：同一台裝置一天只記一次，商家後台看得到每天幾人來。
 // 後台頁面與登入中的管理員不算訪客。
+// 商家本人裝置：造訪 ?owner=1 後標記 dequan-owner，之後不再登記訪客。
 function VisitorTracker() {
   const [location] = useLocation();
   const { user, sessionUser, loading } = useAuth();
 
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("owner") === "1") {
+        localStorage.setItem("dequan-owner", "1");
+        params.delete("owner");
+        const query = params.toString();
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + (query ? `?${query}` : "") + window.location.hash,
+        );
+      }
+      if (localStorage.getItem("dequan-owner") === "1") return;
+    } catch {}
     if (loading) return;
     if (location === "/admin" || location === "/partner/admin") return;
     let cancelled = false;
