@@ -25,6 +25,7 @@ import ServicesPage, { VideoProductionPage } from "./pages/ServicesPage";
 import PortfolioPage from "./pages/PortfolioPage";
 import ContactPage from "./pages/ContactPage";
 import GroupBuyPage from "./pages/GroupBuyPage";
+import SkincarePage from "./pages/SkincarePage";
 import FortuneTellingPage from "./pages/FortuneTellingPage";
 import EnterpriseSecurityPage from "./pages/EnterpriseSecurityPage";
 import PartnerPage from "./pages/PartnerPage";
@@ -56,6 +57,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/about": "關於我們",
   "/contact": "聯絡我們",
   "/group-buy": "年菜專區",
+  "/skincare": "保養專區",
   "/fortune-telling": "算命專區",
   "/partner": "團購主招募",
   "/partner/admin": "團購主分潤後台",
@@ -222,6 +224,8 @@ function Router() {
       <Route path="/portfolio" component={PortfolioPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/group-buy" component={GroupBuyPage} />
+      <Route path="/skincare/:id" component={SkincarePage} />
+      <Route path="/skincare" component={SkincarePage} />
       <Route path="/fortune-telling" component={FortuneTellingPage} />
       <Route path="/partner/admin" component={PartnerBackendPage} />
       <Route path="/partner" component={PartnerPage} />

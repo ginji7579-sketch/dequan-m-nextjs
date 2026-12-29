@@ -89,6 +89,10 @@ export const services: ServiceItem[] = [
     ...serviceCatalog.find((service) => service.id === 'group-buy-yangju')!,
     icon: Gift,
   },
+  ...serviceCatalog.filter((service) => service.id.startsWith('skincare-')).map((service) => ({
+    ...service,
+    icon: Gift,
+  })),
   ...pressReleaseMediaServices.map((service) => ({
     ...service,
     icon: FileText,

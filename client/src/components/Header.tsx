@@ -78,6 +78,7 @@ export default function Header() {
     { label: t('nav.videoproduction'), href: '/video-production' },
     { label: t('nav.services'), href: '/services', hasSub: true, isGraphic: true },
     { label: t('nav.groupbuy'), href: '/group-buy' },
+    { label: t('nav.skincare'), href: '/skincare' },
     { label: t('nav.fortune'), href: '/fortune-telling' },
     { label: t('nav.partner'), href: '/partner/admin' },
   ];
