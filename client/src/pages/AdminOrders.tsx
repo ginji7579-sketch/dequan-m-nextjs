@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { collection, collectionGroup, deleteDoc, doc, getCountFromServer, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 import { Loader2, ShieldAlert } from "lucide-react";
 import Header from "@/components/Header";
 import CartDrawer from "@/components/CartDrawer";
@@ -139,6 +139,10 @@ export default function AdminOrders() {
   const [newPartnerEmail, setNewPartnerEmail] = useState("");
   const [savingPartner, setSavingPartner] = useState(false);
   const [refFilter, setRefFilter] = useState("all");
+  const [visitorDays, setVisitorDays] = useState<{ date: string; count: number }[]>([]);
+  const [visitorsLoading, setVisitorsLoading] = useState(false);
+  const [visitorsError, setVisitorsError] = useState("");
+  const [visitorRange, setVisitorRange] = useState<7 | 30>(7);
 
   // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
@@ -481,6 +485,42 @@ export default function AdminOrders() {
   }, [isAdmin, user]);
 
 
+  // 每日訪客：讀最近 30 天（台灣日期）每天的訪客數，只有管理員看得到。
+  useEffect(() => {
+    if (!isAdmin || !user) return;
+    let cancelled = false;
+    (async () => {
+      setVisitorsLoading(true);
+      setVisitorsError("");
+      try {
+        const fmt = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Taipei",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        });
+        const dates = Array.from({ length: 30 }, (_, i) =>
+          fmt.format(new Date(Date.now() - (29 - i) * 24 * 60 * 60 * 1000))
+        );
+        const counts = await Promise.all(
+          dates.map(async (date) => {
+            const snap = await getCountFromServer(collection(db, "dailyVisitors", date, "visitors"));
+            return { date, count: snap.data().count };
+          })
+        );
+        if (!cancelled) setVisitorDays(counts);
+      } catch (error) {
+        console.error("Load visitor counts failed:", error);
+        if (!cancelled) setVisitorsError("訪客數讀取失敗，Firestore 規則可能還沒發布新版，發布後就會顯示。");
+      } finally {
+        if (!cancelled) setVisitorsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, user]);
+
   const downloadBackup = (list: Order[]) => {
     const today = new Date().toISOString().slice(0, 10);
     const data = { backupDate: today, exportedAt: new Date().toISOString(), orderCount: list.length, orders: list };
@@ -610,6 +650,81 @@ export default function AdminOrders() {
           <Button onClick={() => downloadBackup(orders)} className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">下載訂單備份</Button>
           <span className="text-sm text-gray-500">每日自動備份：每天第一次開商家後台會自動下載當天備份{lastBackup ? `（上次 ${lastBackup}）` : ""}</span>
         </div>
+
+        <section className="bg-[#0F2A26] rounded-xl border border-[#14332E] p-6 mb-6 text-[#F3EAD8]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="text-lg font-bold">每日訪客</h2>
+            <div className="flex gap-2">
+              {([7, 30] as const).map((range) => (
+                <button
+                  key={range}
+                  onClick={() => setVisitorRange(range)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                    visitorRange === range
+                      ? "bg-[#C9A86A] text-[#0F2A26]"
+                      : "border border-[#C9A86A] text-[#C9A86A]"
+                  }`}
+                >
+                  最近 {range} 天
+                </button>
+              ))}
+            </div>
+          </div>
+          {visitorsLoading ? (
+            <p className="text-sm text-[#F3EAD8]/70">訪客數載入中…</p>
+          ) : visitorsError ? (
+            <p className="text-sm text-red-300">{visitorsError}</p>
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-3 mb-6 text-center">
+                <div>
+                  <p className="text-4xl font-bold text-[#C9A86A]">
+                    {visitorDays.length ? visitorDays[visitorDays.length - 1].count : 0}
+                  </p>
+                  <p className="text-xs text-[#F3EAD8]/70 mt-1">今天訪客</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">
+                    {visitorDays.length
+                      ? Math.round(visitorDays.slice(-7).reduce((sum, d) => sum + d.count, 0) / 7)
+                      : 0}
+                  </p>
+                  <p className="text-xs text-[#F3EAD8]/70 mt-1">最近 7 天平均</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">
+                    {visitorDays.reduce((sum, d) => sum + d.count, 0)}
+                  </p>
+                  <p className="text-xs text-[#F3EAD8]/70 mt-1">最近 30 天總人次</p>
+                </div>
+              </div>
+              <div className="flex items-end gap-1 h-32">
+                {visitorDays.slice(-visitorRange).map((day, index, arr) => {
+                  const max = Math.max(1, ...arr.map((d) => d.count));
+                  const isToday = index === arr.length - 1;
+                  return (
+                    <div key={day.date} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">
+                      <span className="text-[10px] text-[#F3EAD8]/80 mb-1">{day.count}</span>
+                      <div
+                        className={`w-full rounded-t ${isToday ? "bg-[#C9A86A]" : "bg-[#35B5AC]/70"}`}
+                        style={{ height: `${Math.max(3, (day.count / max) * 78)}%` }}
+                        title={`${day.date}：${day.count} 人`}
+                      />
+                      <span className="text-[10px] text-[#F3EAD8]/60 mt-1 whitespace-nowrap">
+                        {visitorRange === 7 || index % 5 === 0 || isToday
+                          ? `${Number(day.date.slice(5, 7))}/${Number(day.date.slice(8, 10))}`
+                          : ""}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-[#F3EAD8]/60 mt-4">
+                同一人同一天只算 1 人，管理員登入看網站不算。從這個功能上線那天開始記，之前的補不回來。
+              </p>
+            </>
+          )}
+        </section>
 
         <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
           <h2 className="text-lg font-bold text-[#2C3E50] mb-1">管理員帳號</h2>

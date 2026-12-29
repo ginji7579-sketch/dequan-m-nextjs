@@ -6,8 +6,10 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { AuthProvider } from "./contexts/AuthContext";
-import { CartProvider } from "./contexts/CartContext";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { CartProvider, getGuestId } from "./contexts/CartContext";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "./lib/firebase";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import MemberCenter from "./pages/MemberCenter";
@@ -81,6 +83,54 @@ function ScrollToTop() {
  * - Light theme with brand colors (Teal and Orange)
  * - Clean, professional aesthetic
  */
+// 每日訪客計數：同一台裝置一天只記一次，商家後台看得到每天幾人來。
+// 後台頁面與登入中的管理員不算訪客。
+function VisitorTracker() {
+  const [location] = useLocation();
+  const { user, sessionUser, loading } = useAuth();
+
+  useEffect(() => {
+    if (loading) return;
+    if (location === "/admin" || location === "/partner/admin") return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const today = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Taipei",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date());
+        if (localStorage.getItem("dequan-visitor-date") === today) return;
+        const email = (user?.email || sessionUser?.email || "").toLowerCase();
+        if (email === "ginji7579@gmail.com") return;
+        if (email) {
+          try {
+            const adminSnap = await getDoc(doc(db, "admins", email));
+            if (adminSnap.exists()) return;
+          } catch {}
+        }
+        if (cancelled) return;
+        const guestId = getGuestId();
+        if (!guestId) return;
+        const res = await fetch("/api/visitor-count", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ guestId }),
+          keepalive: true,
+        });
+        const data = await res.json().catch(() => null);
+        if (data?.ok) localStorage.setItem("dequan-visitor-date", today);
+      } catch {}
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [location, user, sessionUser, loading]);
+
+  return null;
+}
+
 function Router() {
   return (
     <Switch>
@@ -177,6 +227,7 @@ function App() {
               <TooltipProvider>
                 <Toaster />
                 <ScrollToTop />
+                <VisitorTracker />
                 <Router />
                 <FloatingLine />
               </TooltipProvider>

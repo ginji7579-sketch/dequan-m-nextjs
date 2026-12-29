@@ -221,6 +221,15 @@ service cloud.firestore {
         && request.resource.data.active is bool;
       allow delete: if isEditorAdmin();
     }
+    // 每日訪客計數：伺服器以訪客代號為文件編號 create-only 寫入，
+    // 只存時間；只有管理員能讀（商家後台每日訪客圖），不能改不能刪。
+    match /dailyVisitors/{date}/visitors/{visitorId} {
+      allow read: if isAdmin();
+      allow create: if date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && visitorId.matches('guest-[A-Za-z0-9-]{16,64}')
+        && request.resource.data.keys().hasOnly(['createdAt']);
+      allow update, delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
