@@ -101,6 +101,18 @@ function isAutomatedBrowser() {
   } catch {}
   return false;
 }
+// 訪客來源：依 utm_source 與 referrer 判斷，只存分類不存完整網址。
+function visitorSource() {
+  try {
+    const utm = (new URLSearchParams(window.location.search).get("utm_source") || "").toLowerCase();
+    const ref = (document.referrer || "").toLowerCase();
+    const hay = `${utm} ${ref}`;
+    if (/threads|instagram/.test(hay)) return "threads";
+    if (/dcard/.test(hay)) return "dcard";
+    if (/google/.test(hay)) return "google";
+  } catch {}
+  return "direct";
+}
 function VisitorTracker() {
   const [location] = useLocation();
   const { user, sessionUser, loading } = useAuth();
@@ -168,7 +180,7 @@ function VisitorTracker() {
         const res = await fetch("/api/ref-click", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ guestId }),
+          body: JSON.stringify({ guestId, source: visitorSource() }),
           keepalive: true,
         });
         const data = await res.json().catch(() => null);

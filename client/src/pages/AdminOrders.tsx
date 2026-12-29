@@ -143,6 +143,7 @@ export default function AdminOrders() {
   const [visitorsLoading, setVisitorsLoading] = useState(false);
   const [visitorsError, setVisitorsError] = useState("");
   const [visitorRange, setVisitorRange] = useState<7 | 30>(7);
+  const [visitorSources, setVisitorSources] = useState<{ threads: number; dcard: number; google: number; direct: number }>({ threads: 0, dcard: 0, google: 0, direct: 0 });
 
   // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
@@ -508,7 +509,18 @@ export default function AdminOrders() {
             return { date, count: snap.data().count };
           })
         );
-        if (!cancelled) setVisitorDays(counts);
+        // 今天來源：讀今天訪客文件的 source 分類，舊紀錄沒有來源歸直接／其他。
+        const todaySnap = await getDocs(collection(db, "dailyVisitors", dates[dates.length - 1], "visitors"));
+        const sources = { threads: 0, dcard: 0, google: 0, direct: 0 };
+        todaySnap.forEach((d) => {
+          const src = d.data()?.source;
+          if (src === "threads" || src === "dcard" || src === "google") sources[src] += 1;
+          else sources.direct += 1;
+        });
+        if (!cancelled) {
+          setVisitorDays(counts);
+          setVisitorSources(sources);
+        }
       } catch (error) {
         console.error("Load visitor counts failed:", error);
         if (!cancelled) setVisitorsError("訪客數讀取失敗，Firestore 規則可能還沒發布新版，發布後就會顯示。");
@@ -719,8 +731,30 @@ export default function AdminOrders() {
                   );
                 })}
               </div>
+              <div className="mt-6">
+                <p className="text-sm font-bold mb-3">今天來源</p>
+                <div className="space-y-3">
+                  {([
+                    ["Threads 脆", visitorSources.threads],
+                    ["Dcard 低卡", visitorSources.dcard],
+                    ["Google 搜尋", visitorSources.google],
+                    ["直接輸入／其他", visitorSources.direct],
+                  ] as const).map(([label, count]) => {
+                    const max = Math.max(1, visitorSources.threads, visitorSources.dcard, visitorSources.google, visitorSources.direct);
+                    return (
+                      <div key={label} className="flex items-center gap-3">
+                        <span className="w-32 sm:w-40 shrink-0 text-sm">{label}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="h-5 rounded-full bg-[#C9A86A]" style={{ width: `${Math.max(count ? 8 : 0, (count / max) * 100)}%` }} />
+                        </div>
+                        <span className="w-8 shrink-0 text-sm">{count}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
               <p className="text-xs text-[#F3EAD8]/60 mt-4">
-                同一人同一天只算 1 人，管理員登入看網站不算。從這個功能上線那天開始記，之前的補不回來。
+                同一人同一天只算 1 人，管理員登入看網站不算。來源從這個功能上線後開始記，之前的歸直接輸入／其他。
               </p>
             </>
           )}
