@@ -8,14 +8,22 @@ service cloud.firestore {
     }
     // 其他管理員由商家後台「管理員帳號」區塊新增，
     // 存在 admins collection，文件 id = email（小寫）。
+    // 團購主綁定 email 索引（partnerEmails/{email}）：團購主一律不是管理員，
+    // 就算誤加進 admins 名單，也不能讀訂單/購物車等商家資料。
+    function isPartnerEmail() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/partnerEmails/$(request.auth.token.email.lower()));
+    }
     function isListedAdmin() {
       return request.auth != null
         && request.auth.token.email is string
+        && !isPartnerEmail()
         && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
     }
     function isAdmin() {
       return request.auth != null
-        && (request.auth.token.admin == true
+        && ((request.auth.token.admin == true && !isPartnerEmail())
             || isOwnerAdmin()
             || isListedAdmin());
     }
@@ -25,6 +33,7 @@ service cloud.firestore {
       return isOwnerAdmin()
         || (request.auth != null
             && request.auth.token.email is string
+            && !isPartnerEmail()
             && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
             && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('permission', 'view') == 'edit');
     }
@@ -34,6 +43,7 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create: if isOwnerAdmin()
         && email != 'ginji7579@gmail.com'
+        && !exists(/databases/$(database)/documents/partnerEmails/$(email))
         && request.resource.data.email == email
         && request.resource.data.addedBy == request.auth.token.email
         && request.resource.data.permission in ['view', 'edit'];
@@ -152,6 +162,20 @@ service cloud.firestore {
         && request.auth.token.email is string
         && exists(/databases/$(database)/documents/partners/$(code))
         && get(/databases/$(database)/documents/partners/$(code)).data.get('email', '') == request.auth.token.email.lower();
+    }
+    // 團購主 email 索引：開通團購主時由管理員寫入，規則用它擋下
+    // 團購主的管理員權限；本人只能讀自己那筆確認身分。
+    match /partnerEmails/{email} {
+      allow read: if isAdmin()
+        || (request.auth != null
+            && request.auth.token.email is string
+            && email == request.auth.token.email.lower());
+      allow create, update: if isEditorAdmin()
+        && request.resource.data.keys().hasOnly(['email', 'code', 'updatedAt'])
+        && request.resource.data.email == email
+        && request.resource.data.code is string
+        && request.resource.data.code.size() <= 32;
+      allow delete: if isEditorAdmin();
     }
     match /partners/{code} {
       allow read: if isAdmin()
