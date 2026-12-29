@@ -453,7 +453,20 @@ export default function AdminOrders() {
       setOrdersLoading(true);
       setOrdersError("");
       try {
-        const snap = await getDocs(collectionGroup(db, "orders"));
+        let orderDocs: any[] = [];
+        try {
+          const snap = await getDocs(collectionGroup(db, "orders"));
+          orderDocs = snap.docs;
+        } catch (groupError) {
+          // collectionGroup 被規則擋時，改逐一讀 users/{uid}/orders（不需索引）
+          console.error("collectionGroup orders failed, fallback per-user:", groupError);
+          const usersSnap = await getDocs(collection(db, "users"));
+          const perUser = await Promise.allSettled(
+            usersSnap.docs.map((u) => getDocs(collection(db, "users", u.id, "orders")))
+          );
+          orderDocs = perUser.flatMap((r) => (r.status === "fulfilled" ? r.value.docs : []));
+          if (orderDocs.length === 0 && perUser.every((r) => r.status === "rejected")) throw groupError;
+        }
         // 取號資訊（ATM/超商）可能存在 paymentInfos，讀不到不擋訂單列表
         const paymentInfoMap = new Map<string, PaymentInfo>();
         try {
@@ -461,7 +474,7 @@ export default function AdminOrders() {
           infoSnap.docs.forEach((d) => paymentInfoMap.set(d.id, d.data() as PaymentInfo));
         } catch (e) { console.error("Load payment infos failed:", e); }
         if (!cancelled) {
-          const list = snap.docs.map((d) => {
+          const list = orderDocs.map((d) => {
             const order = { id: d.id, ...(d.data() as Omit<Order, "id">) };
             if (!order.paymentInfo && paymentInfoMap.has(order.id)) order.paymentInfo = paymentInfoMap.get(order.id);
             return order;
@@ -475,7 +488,7 @@ export default function AdminOrders() {
         }
       } catch (error) {
         console.error("Load all orders failed:", error);
-        if (!cancelled) setOrdersError("訂單讀取失敗，請確認 Firestore 規則已部署，或稍後再試。");
+        if (!cancelled) setOrdersError(`訂單讀取失敗（${(error as any)?.code || "unknown"}），請確認 Firestore 規則已部署，或稍後再試。`);
       } finally {
         if (!cancelled) setOrdersLoading(false);
       }
@@ -505,14 +518,18 @@ export default function AdminOrders() {
         );
         // 逐日讀訪客文件計數（與 Firestore 規則 allow get/list 完全對齊，
         // 不用 aggregation count，避免規則判讀差異造成讀取失敗）。
-        const snaps = await Promise.all(
+        const settled = await Promise.allSettled(
           dates.map((date) => getDocs(collection(db, "dailyVisitors", date, "visitors")))
         );
-        const counts = snaps.map((snap, i) => ({ date: dates[i], count: snap.size }));
+        if (settled.every((r) => r.status === "rejected")) {
+          throw (settled[0] as PromiseRejectedResult).reason;
+        }
+        const snaps = settled.map((r) => (r.status === "fulfilled" ? r.value : null));
+        const counts = snaps.map((snap, i) => ({ date: dates[i], count: snap ? snap.size : 0 }));
         // 今天來源：讀今天訪客文件的 source 分類，舊紀錄沒有來源歸直接／其他。
         const todaySnap = snaps[snaps.length - 1];
         const sources = { threads: 0, dcard: 0, google: 0, direct: 0 };
-        todaySnap.forEach((d) => {
+        todaySnap?.forEach((d) => {
           const src = d.data()?.source;
           if (src === "threads" || src === "dcard" || src === "google") sources[src] += 1;
           else sources.direct += 1;
@@ -523,7 +540,7 @@ export default function AdminOrders() {
         }
       } catch (error) {
         console.error("Load visitor counts failed:", error);
-        if (!cancelled) setVisitorsError("訪客數讀取失敗，請重新整理；若還是不行，Firestore 規則需重新發布 repo 最新版。");
+        if (!cancelled) setVisitorsError(`訪客數讀取失敗（${(error as any)?.code || "unknown"}），請重新整理；若還是不行，Firestore 規則需重新發布 repo 最新版。`);
       } finally {
         if (!cancelled) setVisitorsLoading(false);
       }

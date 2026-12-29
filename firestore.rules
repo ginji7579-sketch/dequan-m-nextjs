@@ -79,6 +79,10 @@ service cloud.firestore {
     // Customers can only read/create their own orders, and new orders
     // must start as pending. Payment status changes are server-side
     // (service account) or by the merchant admin account.
+    match /users/{uid} {
+      allow get, list: if isAdmin();
+      allow write: if false;
+    }
     match /users/{uid}/orders/{orderId} {
       allow read: if isAdmin()
         || (request.auth != null && request.auth.uid == uid);
@@ -121,7 +125,7 @@ service cloud.firestore {
     }
     // Merchant admin listing all orders via collection group query.
     match /{path=**}/orders/{orderId} {
-      allow read: if isAdmin();
+      allow get, list: if isAdmin();
       allow update, delete: if isEditorAdmin();
     }
     // LINE 訂單通知收件者：webhook 用服務帳戶寫入（不受 rules 限制），
