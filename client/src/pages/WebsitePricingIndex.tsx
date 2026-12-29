@@ -100,6 +100,21 @@ export default function WebsitePricing() {
                 <br />
                 要線上賣東西、收訂單，選購物網站 NT$10,000。
               </p>
+              <p>
+                <strong className="text-[#F5F1E8]">網站架設費用多少？</strong>
+                <br />
+                德全有限公司一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000，先看需求再選方案。
+              </p>
+              <p>
+                <strong className="text-[#F5F1E8]">餐廳需要形象網站嗎？</strong>
+                <br />
+                餐廳形象網站 NT$2,000，放菜單、店家介紹與聯絡方式，客人搜尋店名就找得到；想要互動首頁選形象網站島 NT$3,000。
+              </p>
+              <p>
+                <strong className="text-[#F5F1E8]">新店開幕適合哪個方案？</strong>
+                <br />
+                先用形象網站 NT$2,000 把店面資訊放上網，再搭配新聞稿撰寫 NT$3,000 與媒體刊登 NT$6,000 起做開幕曝光。
+              </p>
             </div>
           </article>
         </section>

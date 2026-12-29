@@ -6,26 +6,26 @@ const SITE = "https://www.dequan-m.com";
 const PAGES = {
   "/website-pricing": ["形象網站價格多少？一頁式 NT$1,000、形象網站 NT$2,000", "形象網站價格怎麼算？德全有限公司一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000，先看需求再選方案。"],
   "/website-pricing/island": ["形象網站島 NT$3,000", "首頁做成可以拖曳、縮放的互動島，客人點標籤就進到每個頁面。"],
-  "/website-pricing/branding": ["形象網站", "形象網站架設方案與價格。"],
-  "/website-pricing/onepage": ["一頁式網站", "一頁式網站架設方案。"],
-  "/website-pricing/shopping": ["購物網站", "購物網站架設方案與價格。"],
+  "/website-pricing/branding": ["餐廳形象網站多少錢？形象網站 NT$2,000", "德全有限公司形象網站 NT$2,000，餐廳、新店開幕放菜單、介紹與聯絡方式，客人搜尋店名找得到。"],
+  "/website-pricing/onepage": ["一頁式網站價格 NT$1,000", "德全有限公司一頁式網站 NT$1,000，一頁介紹產品、活動或店家資訊。"],
+  "/website-pricing/shopping": ["購物網站架設費用 NT$10,000", "德全有限公司購物網站 NT$10,000，線上賣東西、收訂單。"],
   "/website-pricing/blog": ["部落格網站", "部落格網站架設方案與價格。"],
   "/website-pricing/special": ["特殊功能網站", "特殊功能網站架設方案與價格。"],
   "/website-pricing/fixedshop": ["定版式購物網站", "定版式購物網站架設方案與價格。"],
   "/media-marketing-pricing": ["媒體行銷方案", "新聞稿撰寫 NT$3,000、46 家媒體刊登 NT$6,000 起、社群經營與 GEO 方案。"],
-  "/media-marketing-pricing/pressrelease": ["新聞稿撰寫 NT$3,000", "新聞稿撰寫服務，協助品牌登上新聞媒體、建立信任。"],
+  "/media-marketing-pricing/pressrelease": ["新店開幕新聞稿怎麼發？撰寫 NT$3,000", "德全有限公司新聞稿撰寫 NT$3,000，46 家媒體刊登 NT$6,000 起，刊登以媒體審核與排程為準。"],
   "/media-marketing-pricing/pressrelease-media": ["新聞稿刊登價格多少？撰寫 NT$3,000、46 家媒體 NT$6,000 起", "新聞稿費用分撰寫與刊登。德全有限公司撰寫 NT$3,000，46 家媒體刊登 NT$6,000–53,000，入口網站 NT$15,000 起，刊登以媒體審核與排程為準。"],
-  "/media-marketing-pricing/website-social-geo": ["社群經營與 GEO", "社群經營與 GEO 方案與價格。"],
+  "/media-marketing-pricing/website-social-geo": ["GEO 是什麼？社群經營與 AI 搜尋優化", "德全有限公司社群經營與 GEO 方案，讓 Google 與 AI 搜尋看得懂你的公司、服務與價格。"],
   "/media-marketing-pricing/ad-space": ["廣告版面", "廣告版面方案。"],
-  "/enterprise-security": ["企業資安", "企業資安服務方案。"],
+  "/enterprise-security": ["企業資安服務多少錢？NT$50,000", "德全有限公司企業資安 NT$50,000，協助企業檢查網站與系統安全風險。"],
   "/video-production": ["影音製作", "影音製作服務，依需求報價。"],
   "/services": ["美編設計", "名片設計、Logo 設計、廣告文宣。"],
   "/portfolio": ["作品集", "德全有限公司網站架設與媒體行銷作品。"],
   "/about": ["關於我們", "德全有限公司簡介。"],
   "/contact": ["聯絡我們", "官方 LINE @068udryk、LINE ginji7579、電話 0930137329、mail ginji7579@gmail.com。"],
-  "/group-buy": ["年菜專區", "富貴金燦年菜套組預購。"],
-  "/fortune-telling": ["算命專區", "算命綜合分析，八字、星宿、星盤，NT$500／次。"],
-  "/partner": ["團購主招募", "分享專屬連結賺 10% 分潤，形象網站島、形象網站、新聞稿參加，商家收到匯款後直接結算。"],
+  "/group-buy": ["年菜外帶團圓套組 NT$4,200 起", "德全有限公司富貴金燦年菜，福羊滿堂團圓套組 NT$5,200、羊聚豐年富貴套組 NT$4,200。"],
+  "/fortune-telling": ["線上算命多少錢？算命綜合分析 NT$500", "德全有限公司算命綜合分析 NT$500／次，八字、星宿、星盤，命理分析僅供參考。"],
+  "/partner": ["團購主分潤怎麼申請？分潤 10%", "德全有限公司團購主分潤 10%，分享專屬連結，形象網站島、形象網站、新聞稿參加，商家收到匯款後直接結算。"],
   "/partner/admin": ["團購主分潤後台", "團購主登入看專屬連結、訂單與分潤。"],
   "/member": ["會員中心", "德全有限公司會員中心。"],
   "/login": ["會員登入", "德全有限公司會員登入。"],
@@ -86,7 +86,7 @@ export default async function middleware(request) {
     .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(desc)}$2`)
     .replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${canonical}$2`);
 
-  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司：形象網站 NT$2,000、形象網站島 NT$3,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000 起。官方 LINE @068udryk，電話 0930137329。刊登以媒體審核與排程為準。</p></noscript>`;
+  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$500／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">團購主分潤</a> <a href="/contact">聯絡我們</a></nav></noscript>`;
   html = html.replace("</body>", seoText + "</body>");
 
   // 兩頁 SEO 文章的 FAQ 結構化資料（與頁面下方文章內容一致）
@@ -100,6 +100,24 @@ export default async function middleware(request) {
       ["新聞稿刊登價格多少？", "德全有限公司撰寫 NT$3,000，46 家媒體刊登 NT$6,000–53,000，入口網站 NT$15,000 起。"],
       ["新聞稿刊登保證上嗎？", "刊登以媒體審核與排程為準。"],
       ["沒有稿子怎麼辦？", "可加購撰寫 NT$3,000，撰寫與刊登可分開買。"],
+    ],
+    "/media-marketing-pricing/pressrelease": [
+      ["新聞稿撰寫多少錢？", "NT$3,000，撰寫與刊登可分開買。"],
+      ["新店開幕適合發新聞稿嗎？", "適合，開幕消息登上媒體，客人搜尋店名時更容易找到、也更信任。"],
+    ],
+    "/media-marketing-pricing/website-social-geo": [
+      ["GEO 跟 SEO 差在哪？", "SEO 讓 Google 找得到你，GEO 讓 AI 回答時引用你，AEO 讓問答直接用你的答案。"],
+    ],
+    "/fortune-telling": [
+      ["算命一次多少錢？", "NT$500／次，算命綜合分析結合八字、星宿、星盤。"],
+      ["算命準嗎？", "命理分析僅供參考，人生方向仍取決於自身努力與選擇。"],
+    ],
+    "/enterprise-security": [
+      ["企業資安一次多少錢？", "NT$50,000，依企業規模與檢查範圍確認內容。"],
+    ],
+    "/partner": [
+      ["團購主分潤幾成？", "10%，依參加商品實付金額計算，未付款、取消、退款不算。"],
+      ["團購主連結有效多久？", "客人點連結後 30 天內下單都記在你名下，以最後點的連結為準。"],
     ],
   };
   if (FAQ[path]) {

@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import CartDrawer from '@/components/CartDrawer';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import SeoFaq from '@/components/SeoFaq';
 import { useCart } from '@/contexts/CartContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { services } from '@/data/services';
@@ -115,6 +116,16 @@ export default function EnterpriseSecurityPage() {
             </p>
           </div>
         </section>
+        <SeoFaq
+          title="企業資安服務多少錢？"
+          intro="德全有限公司企業資安 NT$50,000，協助企業檢查網站與系統安全風險，先諮詢確認需求再下單。"
+          faqs={[
+            ['企業資安一次多少錢？', 'NT$50,000，依企業規模與檢查範圍確認內容。'],
+            ['小公司需要資安檢查嗎？', '有網站、會員或訂單資料就建議檢查，避免資料外洩與網站被入侵。'],
+            ['怎麼開始？', '點左下角 LINE 說明公司網站與需求，我們先幫你評估。'],
+          ]}
+          links={[['網站架設', '/website-pricing'], ['聯絡我們', '/contact']]}
+        />
       </main>
 
       <Footer />

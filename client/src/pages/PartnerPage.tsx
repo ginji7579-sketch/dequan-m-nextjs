@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import SeoFaq from "@/components/SeoFaq";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 
@@ -105,6 +106,16 @@ export default function PartnerPage() {
           </a>
           ，看你的連結、訂單與分潤。
         </p>
+        <SeoFaq
+          title="團購主分潤怎麼申請？"
+          intro="德全有限公司團購主分潤 10%，分享專屬連結，客人付款完成、商家確認收到匯款後直接結算。形象網站島、形象網站、新聞稿參加分潤。"
+          faqs={[
+            ['分潤幾成？', '10%，依參加商品實付金額計算，未付款、取消、退款不算。'],
+            ['怎麼申請？', '點左下角 LINE 聯絡我們，提供姓名、LINE 與匯款帳戶，確認後幫你開專屬代碼。'],
+            ['連結有效多久？', '客人點連結後 30 天內下單都記在你名下，以最後點的連結為準。'],
+          ]}
+          links={[['形象網站島 NT$3,000', '/website-pricing/island'], ['新聞稿刊登', '/media-marketing-pricing/pressrelease-media']]}
+        />
       </main>
       <Footer />
     </div>

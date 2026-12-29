@@ -6,6 +6,7 @@ import {
   Newspaper, FileText, Mic2, Heart, TrendingUp, ShoppingCart,
 } from 'lucide-react';
 import Header from '@/components/Header';
+import SeoFaq from '@/components/SeoFaq';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -913,6 +914,30 @@ export function MarketingPricingDetail() {
             </aside>
           </div>
         </section>
+        {planId === 'pressrelease' && (
+          <SeoFaq
+            title="新店開幕新聞稿怎麼發？"
+            intro="德全有限公司新聞稿撰寫 NT$3,000，46 家媒體刊登 NT$6,000–53,000，入口網站 NT$15,000 起，刊登以媒體審核與排程為準。新店開幕先寫稿、再選媒體刊登。"
+            faqs={[
+              ['新聞稿撰寫多少錢？', 'NT$3,000，撰寫與刊登可分開買。'],
+              ['新店開幕適合發新聞稿嗎？', '適合，開幕消息登上媒體，客人搜尋店名時更容易找到、也更信任。'],
+              ['沒有稿子怎麼辦？', '提供店家介紹、開幕時間與特色，我們協助撰寫 NT$3,000。'],
+            ]}
+            links={[['新聞稿刊登價格', '/media-marketing-pricing/pressrelease-media'], ['形象網站 NT$2,000', '/website-pricing']]}
+          />
+        )}
+        {planId === 'website-social-geo' && (
+          <SeoFaq
+            title="GEO 是什麼？AI 搜尋優化怎麼做？"
+            intro="GEO 是讓 AI 搜尋回答時引用你的公司資料與價格；德全有限公司提供社群經營與 GEO 方案，先諮詢確認需求與報價。"
+            faqs={[
+              ['GEO 跟 SEO 差在哪？', 'SEO 讓 Google 找得到你，GEO 讓 AI 回答時引用你，AEO 讓問答直接用你的答案。'],
+              ['GEO 要花錢買廣告嗎？', '基礎做法免費：公司資料、價格與問答寫清楚，讓搜尋與 AI 看得懂。'],
+              ['怎麼開始？', '點左下角 LINE 說明你的產業與網站，我們先幫你評估。'],
+            ]}
+            links={[['媒體行銷方案', '/media-marketing-pricing'], ['聯絡我們', '/contact']]}
+          />
+        )}
       </main>
       <Footer />
       <CartDrawer />

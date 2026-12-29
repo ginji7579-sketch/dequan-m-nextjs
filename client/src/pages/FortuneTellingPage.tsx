@@ -1,5 +1,6 @@
 import { MoonStar, Star, Orbit, ShoppingCart, CalendarClock, MessagesSquare, FileSearch } from 'lucide-react';
 import Header from '@/components/Header';
+import SeoFaq from '@/components/SeoFaq';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -134,6 +135,16 @@ export default function FortuneTellingPage() {
             ※ 命理分析僅供參考，人生方向仍取決於自身努力與選擇；如有重大決策，建議多方評估。
           </p>
         </section>
+        <SeoFaq
+          title="線上算命多少錢？"
+          intro="德全有限公司算命綜合分析 NT$500／次，結合八字、星宿、星盤，下單後點左下角 LINE 提供出生資料即可。命理分析僅供參考。"
+          faqs={[
+            ['算命一次多少錢？', 'NT$500／次，算命綜合分析結合八字、星宿、星盤。'],
+            ['下單後要提供什麼？', '出生日期、時間、地點與想問的問題，點左下角 LINE 傳給我們。'],
+            ['算命準嗎？', '命理分析僅供參考，人生方向仍取決於自身努力與選擇。'],
+          ]}
+          links={[['網站架設', '/website-pricing'], ['新聞稿刊登', '/media-marketing-pricing/pressrelease-media']]}
+        />
       </main>
 
       <Footer />
