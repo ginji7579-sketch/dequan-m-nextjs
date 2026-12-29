@@ -138,6 +138,11 @@ export default function AdminOrders() {
   const [newPartnerLine, setNewPartnerLine] = useState("");
   const [newPartnerEmail, setNewPartnerEmail] = useState("");
   const [savingPartner, setSavingPartner] = useState(false);
+  const [editingPartnerCode, setEditingPartnerCode] = useState("");
+  const [editPartnerName, setEditPartnerName] = useState("");
+  const [editPartnerEmail, setEditPartnerEmail] = useState("");
+  const [editPartnerLine, setEditPartnerLine] = useState("");
+  const [editPartnerStatus, setEditPartnerStatus] = useState<"active" | "paused">("active");
   const [refFilter, setRefFilter] = useState("all");
   const [visitorDays, setVisitorDays] = useState<{ date: string; count: number }[]>([]);
   const [visitorsLoading, setVisitorsLoading] = useState(false);
@@ -380,6 +385,43 @@ export default function AdminOrders() {
     } catch (error) {
       console.error("Toggle partner failed:", error);
       toast.error("更改失敗：Firestore 規則可能還沒發布新版");
+    } finally { setSavingPartner(false); }
+  };
+
+  const startEditPartner = (partner: Partner) => {
+    const code = partner.code || partner.id;
+    setEditingPartnerCode(code);
+    setEditPartnerName(partner.name || "");
+    setEditPartnerEmail(partner.email || "");
+    setEditPartnerLine(partner.line || "");
+    setEditPartnerStatus(partner.status === "active" ? "active" : "paused");
+  };
+
+  const saveEditPartner = async () => {
+    if (!canEdit) { toast.error("你只有檢視權限，不能更改團購主"); return; }
+    const code = editingPartnerCode;
+    if (!code) return;
+    const partnerEmail = editPartnerEmail.trim().toLowerCase();
+    if (partnerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(partnerEmail)) {
+      toast.error("團購主 Google 帳號 email 格式不正確");
+      return;
+    }
+    setSavingPartner(true);
+    try {
+      await updateDoc(doc(db, "partners", code), {
+        name: editPartnerName.trim(),
+        email: partnerEmail,
+        line: editPartnerLine.trim(),
+        status: editPartnerStatus,
+        updatedAt: new Date(),
+      });
+      await setDoc(doc(db, "partnerCodes", code), { code, active: editPartnerStatus === "active", updatedAt: new Date() });
+      setEditingPartnerCode("");
+      await loadPartners();
+      toast.success("團購主資料已更新");
+    } catch (error) {
+      console.error("Edit partner failed:", error);
+      toast.error("編輯失敗：Firestore 規則可能還沒發布新版");
     } finally { setSavingPartner(false); }
   };
 
@@ -938,16 +980,39 @@ export default function AdminOrders() {
                       </p>
                     </div>
                     {canEdit ? (
-                      <button
-                        type="button"
-                        disabled={savingPartner}
-                        onClick={() => togglePartner(partner)}
-                        className="text-xs text-[#2B8A8A] border border-[#BFE3E0] rounded-lg px-3 py-1 hover:bg-[#E6F2F2] disabled:text-gray-300"
-                      >
-                        {partner.status === "active" ? "暫停" : "啟用"}
-                      </button>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={savingPartner}
+                          onClick={() => startEditPartner(partner)}
+                          className="text-xs text-[#2B8A8A] border border-[#BFE3E0] rounded-lg px-3 py-1 hover:bg-[#E6F2F2] disabled:text-gray-300"
+                        >
+                          編輯
+                        </button>
+                        <button
+                          type="button"
+                          disabled={savingPartner}
+                          onClick={() => togglePartner(partner)}
+                          className="text-xs text-[#2B8A8A] border border-[#BFE3E0] rounded-lg px-3 py-1 hover:bg-[#E6F2F2] disabled:text-gray-300"
+                        >
+                          {partner.status === "active" ? "暫停" : "啟用"}
+                        </button>
+                      </div>
                     ) : null}
                   </div>
+                  {canEdit && editingPartnerCode === code ? (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      <input value={editPartnerName} onChange={(e) => setEditPartnerName(e.target.value)} placeholder="團購主姓名" className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
+                      <input value={editPartnerEmail} onChange={(e) => setEditPartnerEmail(e.target.value)} placeholder="團購主 Google 帳號 email（登入分潤後台用）" className="flex-1 min-w-[220px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
+                      <input value={editPartnerLine} onChange={(e) => setEditPartnerLine(e.target.value)} placeholder="LINE ID" className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
+                      <select value={editPartnerStatus} onChange={(e) => setEditPartnerStatus(e.target.value as "active" | "paused")} className="border border-[#E8E6E1] rounded-full px-3 py-2 text-sm text-[#2C3E50] bg-white">
+                        <option value="active">啟用中</option>
+                        <option value="paused">已暫停</option>
+                      </select>
+                      <Button onClick={saveEditPartner} disabled={savingPartner} className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">儲存</Button>
+                      <button type="button" onClick={() => setEditingPartnerCode("")} className="text-xs text-gray-500 border border-[#E8E6E1] rounded-full px-4 py-2 hover:bg-gray-50">取消</button>
+                    </div>
+                  ) : null}
                 </article>
               ))}
             </div>
