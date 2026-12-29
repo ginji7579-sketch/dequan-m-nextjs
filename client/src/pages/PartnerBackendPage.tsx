@@ -214,8 +214,7 @@ export default function PartnerBackendPage() {
         ) : !user ? (
           <section className="rounded-2xl p-6 md:p-8" style={{ backgroundColor: "#0F2A26", border: "1px solid rgba(201,168,106,0.35)" }}>
             <p className="mb-6" style={{ color: "#CFC6B2" }}>
-              用申請團購主時登記的 Google 帳號登入，就能看你的專屬連結、訂單與分潤。
-              還沒申請？先加官方 LINE @068udryk。
+              用申請團購主時登記的 Google 帳號登入，即可查看您的專屬連結、訂單與分潤。尚未申請？請點左下角 LINE 聯絡我們申請。
             </p>
             <Button
               onClick={handleLogin}
