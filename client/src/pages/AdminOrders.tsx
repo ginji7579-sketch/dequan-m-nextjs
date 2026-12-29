@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { collection, collectionGroup, deleteDoc, doc, getCountFromServer, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 import { Loader2, ShieldAlert } from "lucide-react";
 import Header from "@/components/Header";
 import CartDrawer from "@/components/CartDrawer";
@@ -503,14 +503,14 @@ export default function AdminOrders() {
         const dates = Array.from({ length: 30 }, (_, i) =>
           fmt.format(new Date(Date.now() - (29 - i) * 24 * 60 * 60 * 1000))
         );
-        const counts = await Promise.all(
-          dates.map(async (date) => {
-            const snap = await getCountFromServer(collection(db, "dailyVisitors", date, "visitors"));
-            return { date, count: snap.data().count };
-          })
+        // 逐日讀訪客文件計數（與 Firestore 規則 allow get/list 完全對齊，
+        // 不用 aggregation count，避免規則判讀差異造成讀取失敗）。
+        const snaps = await Promise.all(
+          dates.map((date) => getDocs(collection(db, "dailyVisitors", date, "visitors")))
         );
+        const counts = snaps.map((snap, i) => ({ date: dates[i], count: snap.size }));
         // 今天來源：讀今天訪客文件的 source 分類，舊紀錄沒有來源歸直接／其他。
-        const todaySnap = await getDocs(collection(db, "dailyVisitors", dates[dates.length - 1], "visitors"));
+        const todaySnap = snaps[snaps.length - 1];
         const sources = { threads: 0, dcard: 0, google: 0, direct: 0 };
         todaySnap.forEach((d) => {
           const src = d.data()?.source;
@@ -523,7 +523,7 @@ export default function AdminOrders() {
         }
       } catch (error) {
         console.error("Load visitor counts failed:", error);
-        if (!cancelled) setVisitorsError("訪客數讀取失敗，Firestore 規則可能還沒發布新版，發布後就會顯示。");
+        if (!cancelled) setVisitorsError("訪客數讀取失敗，請重新整理；若還是不行，Firestore 規則需重新發布 repo 最新版。");
       } finally {
         if (!cancelled) setVisitorsLoading(false);
       }
