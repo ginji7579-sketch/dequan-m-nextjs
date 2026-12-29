@@ -164,17 +164,11 @@ export default function AdminOrders() {
     }
     let cancelled = false;
     setIsAdmin(null);
-    // 團購主綁定 email（partnerEmails）一律不是管理員：
-    // 就算誤加進 admins 名單，也不能進商家後台看客人資料。
-    Promise.all([
-      getDoc(doc(db, "admins", memberEmail)),
-      getDoc(doc(db, "partnerEmails", memberEmail)).catch(() => null),
-    ])
-      .then(([snap, partnerSnap]) => {
+    getDoc(doc(db, "admins", memberEmail))
+      .then((snap) => {
         if (!cancelled) {
-          const isPartner = !!partnerSnap?.exists();
-          setIsAdmin(snap.exists() && !isPartner);
-          setMyPermission(!isPartner && snap.exists() && snap.data()?.permission === "edit" ? "edit" : "view");
+          setIsAdmin(snap.exists());
+          setMyPermission(snap.exists() && snap.data()?.permission === "edit" ? "edit" : "view");
         }
       })
       .catch(() => {
@@ -226,12 +220,6 @@ export default function AdminOrders() {
     }
     if (email === OWNER_ADMIN_EMAIL || adminEmails.includes(email)) {
       toast.error("這個帳號已經是管理員了");
-      return;
-    }
-    // 防填錯表單：團購主只能進分潤後台看自己遮罩資料，
-    // 不能新增為管理員（可檢視會看到全部客人完整資料）。
-    if (partners.some((x) => (x.email || "").toLowerCase() === email)) {
-      toast.error("這是團購主帳號，不能新增為管理員；團購主請到下方「團購主分潤」區塊管理");
       return;
     }
     setSavingAdmin(true);
@@ -326,18 +314,6 @@ export default function AdminOrders() {
       const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Partner, "id">) }));
       list.sort((a, b) => (a.code || a.id).localeCompare(b.code || b.id));
       setPartners(list);
-      // 補齊團購主 email 索引（partnerEmails），讓規則能擋下
-      // 「團購主誤加為管理員」；舊團購主也自動補上。
-      if (isOwner) {
-        for (const p of list) {
-          const email = (p.email || "").trim().toLowerCase();
-          if (email) {
-            setDoc(doc(db, "partnerEmails", email), {
-              email, code: p.code || p.id, updatedAt: new Date(),
-            }).catch(() => { /* 規則未發布新版時先略過 */ });
-          }
-        }
-      }
       setPartnersError("");
     } catch (error) {
       console.error("Load partners failed:", error);
@@ -366,12 +342,6 @@ export default function AdminOrders() {
       toast.error("團購主 Google 帳號 email 格式不正確");
       return;
     }
-    // 團購主不能同時是管理員：已在管理員名單的 email 先移除再開通，
-    // 避免團購主看到全部客人完整資料。開通團購主本身不會新增管理員。
-    if (partnerEmail && adminEmails.includes(partnerEmail)) {
-      toast.error("這個 email 已在管理員名單，請先到上方「管理員帳號」移除，再開通團購主");
-      return;
-    }
     setSavingPartner(true);
     try {
       await setDoc(doc(db, "partners", code), {
@@ -383,11 +353,6 @@ export default function AdminOrders() {
         createdAt: new Date(),
       });
       await setDoc(doc(db, "partnerCodes", code), { code, active: true, updatedAt: new Date() });
-      if (partnerEmail) {
-        await setDoc(doc(db, "partnerEmails", partnerEmail), {
-          email: partnerEmail, code, updatedAt: new Date(),
-        }).catch(() => { /* 規則未發布新版時先略過，下次開後台自動補 */ });
-      }
       setNewPartnerCode(""); setNewPartnerName(""); setNewPartnerLine(""); setNewPartnerEmail("");
       await loadPartners();
       toast.success(`代碼 ${code} 已開通，連結：https://www.dequan-m.com/?ref=${code}`);
@@ -783,7 +748,7 @@ export default function AdminOrders() {
           <p className="text-sm text-gray-500 mb-4">
             團購主加官方 LINE 申請、你確認後在這裡開代碼，專屬連結就是 dequan-m.com/?ref=代碼。
             客人點連結後 30 天內下單自動記在團購主名下；客人付款完成、你確認收到匯款後，在下方訂單按「標記已收到款項」，分潤直接結算、匯完按「標記已結算」。
-            未付款、取消、退款不算分潤。開通團購主只給分潤後台（/partner/admin）看自己遮罩資料，不會變成管理員、看不到客人資料。
+            未付款、取消、退款不算分潤。開通團購主給分潤後台（/partner/admin）看自己遮罩資料；管理員權限另外在上方「管理員帳號」管理。
           </p>
           {partnersError ? <p className="text-sm text-red-500 mb-4">{partnersError}</p> : null}
           {commissionRows.length === 0 ? (
