@@ -23,7 +23,7 @@ const PAGES = {
   "/portfolio": ["作品集", "德全有限公司網站架設與媒體行銷作品。"],
   "/about": ["關於我們", "德全有限公司簡介。"],
   "/contact": ["聯絡我們", "官方 LINE @068udryk、LINE ginji7579、電話 0930137329、mail ginji7579@gmail.com。"],
-  "/skincare": ["團購專區9折", "德全有限公司團購專區9折，建議售價9折。"],
+  "/skincare": ["保養專區9折", "德全有限公司保養專區9折，建議售價9折。"],
   "/group-buy": ["年菜外帶團圓套組 NT$4,200 起", "德全有限公司富貴金燦年菜，福羊滿堂團圓套組 NT$5,200、羊聚豐年富貴套組 NT$4,200。"],
   "/fortune-telling": ["線上算命多少錢？算命綜合分析 NT$500", "德全有限公司算命綜合分析 NT$500／次，八字、星宿、星盤，命理分析僅供參考。"],
   "/partner": ["團購主分潤怎麼申請？分潤 10%", "德全有限公司團購主分潤 10%，分享專屬連結，形象網站島、形象網站、新聞稿參加，商家收到匯款後直接結算。"],
@@ -62,7 +62,7 @@ export default async function middleware(request) {
   const page = PAGES[path];
   let name = page ? page[0] : null;
   let desc = page ? page[1] : "德全有限公司提供新聞稿撰寫、新聞稿刊登、精準媒體行銷與網站架設服務。";
-  if (path.startsWith("/skincare/")) { name = "團購專區9折"; desc = "德全有限公司團購專區9折，建議售價9折。"; }
+  if (path.startsWith("/skincare/")) { name = "保養專區9折"; desc = "德全有限公司保養專區9折，建議售價9折。"; }
   if (path === "/checkout" && url.searchParams.get("add") === "website-island") {
     name = "形象網站島 NT$3,000 結帳";
     desc = "形象網站島 NT$3,000，點連結直接結帳。";

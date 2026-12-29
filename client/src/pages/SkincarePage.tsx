@@ -21,7 +21,7 @@ export default function SkincarePage() {
   };
 
   if (params.id && !product) {
-    return (<div className="min-h-screen bg-[#071a17] text-[#f3ead8]"><Header /><main className="mx-auto max-w-3xl px-4 py-16"><p>找不到這個產品。</p><Link href="/skincare" className="text-[#e6c98a] underline">← 回團購專區</Link></main><Footer /><CartDrawer /></div>);
+    return (<div className="min-h-screen bg-[#071a17] text-[#f3ead8]"><Header /><main className="mx-auto max-w-3xl px-4 py-16"><p>找不到這個產品。</p><Link href="/skincare" className="text-[#e6c98a] underline">← 回保養專區</Link></main><Footer /><CartDrawer /></div>);
   }
 
   if (product) {
@@ -53,7 +53,7 @@ export default function SkincarePage() {
     <div className="min-h-screen bg-[#071a17] text-[#f3ead8]">
       <Header />
       <main className="mx-auto max-w-7xl px-3 py-8 md:px-6 md:py-12">
-        <h1 className="text-3xl font-bold md:text-4xl">團購專區</h1>
+        <h1 className="text-3xl font-bold md:text-4xl">保養專區</h1>
         <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
           {skincareProducts.map((p) => (
             <Link key={p.id} href={`/skincare/${p.id}`} className="block rounded-2xl border border-[#b08d57]/40 bg-[#0e2a26] p-3 md:p-4">
