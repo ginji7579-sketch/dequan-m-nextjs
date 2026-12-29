@@ -87,6 +87,20 @@ function ScrollToTop() {
 // 後台頁面與登入中的管理員不算訪客。
 // 商家本人裝置：造訪 ?owner=1、或曾在這台瀏覽器登入管理員帳號，
 // 就標記 dequan-owner，之後沒登入看網站也不再登記訪客。
+// 自動化/無頭瀏覽器（驗證工具、爬蟲）也不登記，只用強特徵判斷，
+// 不誤殺一般客人。
+function isAutomatedBrowser() {
+  try {
+    if (navigator.webdriver) return true;
+    const ua = navigator.userAgent || "";
+    if (/HeadlessChrome|PhantomJS|Selenium|Puppeteer|Playwright/i.test(ua)) return true;
+    const w = window as unknown as Record<string, unknown>;
+    if (w.callPhantom || w._phantom || w.__nightmare) return true;
+    const doc = document as unknown as Record<string, unknown>;
+    if (doc.__selenium_unwrapped || doc.__webdriver_evaluate || doc.__driver_evaluate) return true;
+  } catch {}
+  return false;
+}
 function VisitorTracker() {
   const [location] = useLocation();
   const { user, sessionUser, loading } = useAuth();
@@ -106,6 +120,7 @@ function VisitorTracker() {
       }
       if (localStorage.getItem("dequan-owner") === "1") return;
     } catch {}
+    if (isAutomatedBrowser()) return;
     if (loading) return;
     let cancelled = false;
     (async () => {
