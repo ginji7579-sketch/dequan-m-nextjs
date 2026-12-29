@@ -113,7 +113,7 @@ function VisitorTracker() {
         if (cancelled) return;
         const guestId = getGuestId();
         if (!guestId) return;
-        const res = await fetch("/api/visitor-count", {
+        const res = await fetch("/api/ref-click", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ guestId }),
