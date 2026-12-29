@@ -11,13 +11,12 @@ service cloud.firestore {
     function isListedAdmin() {
       return request.auth != null
         && request.auth.token.email is string
-        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
     }
     function isAdmin() {
-      return request.auth != null
-        && (request.auth.token.admin == true
-            || isOwnerAdmin()
-            || isListedAdmin());
+      return isOwnerAdmin()
+        || (request.auth != null && request.auth.token.admin == true)
+        || isListedAdmin();
     }
     // 編輯權限：主要管理員永遠可編輯；其他管理員只有
     // admins 文件 permission == 'edit' 才可編輯，沒寫預設只能看。
@@ -25,8 +24,8 @@ service cloud.firestore {
       return isOwnerAdmin()
         || (request.auth != null
             && request.auth.token.email is string
-            && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
-            && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('permission', 'view') == 'edit');
+            && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()))
+            && get(/databases/$(database)/documents/admins/$(request.auth.token.email.lower())).data.get('permission', 'view') == 'edit');
     }
     // 管理員名單：只有管理員能看、能新增、能移除；
     // 不能移除主要管理員，也不能移除自己。
