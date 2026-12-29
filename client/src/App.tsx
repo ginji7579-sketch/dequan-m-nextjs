@@ -85,7 +85,8 @@ function ScrollToTop() {
  */
 // 每日訪客計數：同一台裝置一天只記一次，商家後台看得到每天幾人來。
 // 後台頁面與登入中的管理員不算訪客。
-// 商家本人裝置：造訪 ?owner=1 後標記 dequan-owner，之後不再登記訪客。
+// 商家本人裝置：造訪 ?owner=1、或曾在這台瀏覽器登入管理員帳號，
+// 就標記 dequan-owner，之後沒登入看網站也不再登記訪客。
 function VisitorTracker() {
   const [location] = useLocation();
   const { user, sessionUser, loading } = useAuth();
@@ -106,10 +107,39 @@ function VisitorTracker() {
       if (localStorage.getItem("dequan-owner") === "1") return;
     } catch {}
     if (loading) return;
-    if (location === "/admin" || location === "/partner/admin") return;
     let cancelled = false;
     (async () => {
       try {
+        // 先認本人：登入中的管理員自動把這台瀏覽器標記為本人裝置，
+        // 之後登出或沒登入看網站也不登記。後台頁也要標記，所以排在最前面。
+        const email = (user?.email || sessionUser?.email || "").toLowerCase();
+        if (email === "ginji7579@gmail.com") {
+          try {
+            localStorage.setItem("dequan-owner", "1");
+          } catch {}
+          return;
+        }
+        if (email) {
+          let notAdmin = false;
+          try {
+            notAdmin = sessionStorage.getItem("dequan-not-admin") === email;
+          } catch {}
+          if (!notAdmin) {
+            try {
+              const adminSnap = await getDoc(doc(db, "admins", email));
+              if (adminSnap.exists()) {
+                try {
+                  localStorage.setItem("dequan-owner", "1");
+                } catch {}
+                return;
+              }
+              try {
+                sessionStorage.setItem("dequan-not-admin", email);
+              } catch {}
+            } catch {}
+          }
+        }
+        if (location === "/admin" || location === "/partner/admin") return;
         const today = new Intl.DateTimeFormat("en-CA", {
           timeZone: "Asia/Taipei",
           year: "numeric",
@@ -117,14 +147,6 @@ function VisitorTracker() {
           day: "2-digit",
         }).format(new Date());
         if (localStorage.getItem("dequan-visitor-date") === today) return;
-        const email = (user?.email || sessionUser?.email || "").toLowerCase();
-        if (email === "ginji7579@gmail.com") return;
-        if (email) {
-          try {
-            const adminSnap = await getDoc(doc(db, "admins", email));
-            if (adminSnap.exists()) return;
-          } catch {}
-        }
         if (cancelled) return;
         const guestId = getGuestId();
         if (!guestId) return;
