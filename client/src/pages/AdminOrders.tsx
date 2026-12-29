@@ -51,6 +51,8 @@ interface Order {
   commissionEligibleAmount?: number;
   commissionAmount?: number;
   commissionStatus?: string;
+  merchantReceived?: boolean;
+  merchantReceivedAt?: { toDate?: () => Date } | string;
   createdAt?: { toDate?: () => Date } | string;
   paymentDate?: string;
   paymentInfo?: PaymentInfo;
@@ -411,6 +413,32 @@ export default function AdminOrders() {
     } finally { setSavingPartner(false); }
   };
 
+  const markMerchantReceived = async (order: Order) => {
+    if (!canEdit) { toast.error("你只有檢視權限，不能標記收到款項"); return; }
+    if (!order.uid) { toast.error("這筆訂單缺少會員資料，無法標記"); return; }
+    setUpdatingId(order.id);
+    const receivedAt = new Date();
+    try {
+      await updateDoc(doc(db, "users", order.uid, "orders", order.id), {
+        merchantReceived: true,
+        merchantReceivedAt: receivedAt,
+        updatedAt: receivedAt,
+      });
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, merchantReceived: true, merchantReceivedAt: receivedAt.toISOString() } : o)));
+      try {
+        await updateDoc(doc(db, "partnerOrders", order.id), {
+          merchantReceived: true,
+          merchantReceivedAt: receivedAt,
+          updatedAt: receivedAt,
+        });
+      } catch (e) { console.error("Ledger received sync failed:", e); }
+      toast.success("已標記商家收到款項，可直接結算");
+    } catch (error) {
+      console.error("Mark received failed:", error);
+      toast.error("標記失敗，請確認權限規則");
+    } finally { setUpdatingId(""); }
+  };
+
   const markCommissionSettled = async (order: Order) => {
     if (!canEdit) { toast.error("你只有檢視權限，不能標記結算"); return; }
     if (!order.uid) { toast.error("這筆訂單缺少會員資料，無法標記"); return; }
@@ -588,6 +616,8 @@ export default function AdminOrders() {
       orderCount: mine.length,
       paidAmount: payable.reduce((s, o) => s + (o.commissionEligibleAmount || 0), 0),
       unsettledCommission: unsettled.reduce((s, o) => s + (o.commissionAmount || 0), 0),
+      readyCommission: unsettled.filter((o) => o.merchantReceived).reduce((s, o) => s + (o.commissionAmount || 0), 0),
+      waitingCommission: unsettled.filter((o) => !o.merchantReceived).reduce((s, o) => s + (o.commissionAmount || 0), 0),
       settledCommission: payable
         .filter((o) => o.commissionStatus === "settled")
         .reduce((s, o) => s + (o.commissionAmount || 0), 0),
@@ -752,7 +782,7 @@ export default function AdminOrders() {
           <h2 className="text-lg font-bold text-[#2C3E50] mb-1">團購主分潤（10%）</h2>
           <p className="text-sm text-gray-500 mb-4">
             團購主加官方 LINE 申請、你確認後在這裡開代碼，專屬連結就是 dequan-m.com/?ref=代碼。
-            客人點連結後 30 天內下單自動記在團購主名下；月底結算、滿 NT$1,000 匯款，匯完在下方訂單按「標記已結算」。
+            客人點連結後 30 天內下單自動記在團購主名下；客人付款完成、你確認收到匯款後，在下方訂單按「標記已收到款項」，分潤直接結算、匯完按「標記已結算」。
             未付款、取消、退款不算分潤。開通團購主只給分潤後台（/partner/admin）看自己遮罩資料，不會變成管理員、看不到客人資料。
           </p>
           {partnersError ? <p className="text-sm text-red-500 mb-4">{partnersError}</p> : null}
@@ -760,7 +790,7 @@ export default function AdminOrders() {
             <p className="text-sm text-gray-500 mb-4">目前還沒有團購主，在下方開第一個代碼。</p>
           ) : (
             <div className="space-y-3 mb-4">
-              {commissionRows.map(({ partner, code, orderCount, paidAmount, unsettledCommission, settledCommission }) => (
+              {commissionRows.map(({ partner, code, orderCount, paidAmount, unsettledCommission, readyCommission, waitingCommission, settledCommission }) => (
                 <article key={code} className="border border-[#EFECE4] rounded-lg px-4 py-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -772,7 +802,7 @@ export default function AdminOrders() {
                       <p className="text-sm text-gray-600 mt-1">
                         帶來 {orderCount} 筆訂單・已付款參加金額 {currencyFormatter.format(paidAmount)}
                         ・未結算分潤 <span className="font-bold text-[#2C3E50]">{currencyFormatter.format(unsettledCommission)}</span>
-                        {unsettledCommission >= 1000 ? "（已滿 1,000，可匯款）" : "（未滿 1,000，累積下月）"}
+                        （可直接結算 {currencyFormatter.format(readyCommission)}・等待商家收到款項 {currencyFormatter.format(waitingCommission)}）
                         ・已結算 {currencyFormatter.format(settledCommission)}
                       </p>
                     </div>
@@ -853,7 +883,19 @@ export default function AdminOrders() {
                     ・參加金額 {currencyFormatter.format(order.commissionEligibleAmount || 0)}
                     ・分潤 {currencyFormatter.format(order.commissionAmount || 0)}
                     ・{order.commissionStatus === "settled" ? "已結算" : order.commissionStatus === "unverified" ? "代碼未開通" : "未結算"}
+                    ・商家收到款項：{order.merchantReceived ? `● 已收到${order.merchantReceivedAt ? `（${formatDate(order.merchantReceivedAt)}）` : ""}` : "○ 未收到"}
                   </span>
+                  <span className="flex flex-wrap gap-2">
+                  {canEdit && !order.merchantReceived && order.commissionStatus === "unsettled" ? (
+                    <button
+                      type="button"
+                      disabled={updatingId === order.id}
+                      onClick={() => markMerchantReceived(order)}
+                      className="text-xs text-[#2B8A8A] border border-[#BFE3E0] rounded-lg px-3 py-1 hover:bg-[#E6F2F2] disabled:text-gray-300"
+                    >
+                      標記已收到款項
+                    </button>
+                  ) : null}
                   {canEdit && order.commissionStatus === "unsettled" && paidStatuses.includes(order.status || "") ? (
                     <button
                       type="button"
@@ -864,6 +906,7 @@ export default function AdminOrders() {
                       標記已結算
                     </button>
                   ) : null}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -919,6 +962,7 @@ export default function AdminOrders() {
                       <p className="text-sm text-gray-600 mt-1">
                         來源團購主：{order.ref}・應分潤 {currencyFormatter.format(order.commissionAmount || 0)}
                         （{order.commissionStatus === "settled" ? "已結算" : order.commissionStatus === "unverified" ? "代碼未開通" : "未結算"}）
+                        ・商家收到款項：{order.merchantReceived ? "● 已收到" : "○ 未收到"}
                       </p>
                     ) : null}
                     {order.paymentInfo ? (

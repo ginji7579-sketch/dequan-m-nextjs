@@ -31,6 +31,8 @@ interface LedgerOrder {
   commissionEligibleAmount?: number;
   commissionAmount?: number;
   commissionStatus?: string;
+  merchantReceived?: boolean;
+  merchantReceivedAt?: { toDate?: () => Date } | string;
   status?: string;
   createdAt?: { toDate?: () => Date } | string;
 }
@@ -144,6 +146,9 @@ export default function PartnerBackendPage() {
       paidCount: payable.length,
       unsettled: payable
         .filter((o) => o.commissionStatus === "unsettled")
+        .reduce((s, o) => s + (o.commissionAmount || 0), 0),
+      readyToSettle: payable
+        .filter((o) => o.commissionStatus === "unsettled" && o.merchantReceived)
         .reduce((s, o) => s + (o.commissionAmount || 0), 0),
       settled: payable
         .filter((o) => o.commissionStatus === "settled")
@@ -259,11 +264,12 @@ export default function PartnerBackendPage() {
               </p>
             </section>
 
-            <section className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <section className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
               {[
                 ["連結點擊", `${clickCount} 次`],
                 ["帶來訂單", `${summary.orderCount} 筆（已付款 ${summary.paidCount}）`],
                 ["待結算分潤", currencyFormatter.format(summary.unsettled)],
+                ["可直接結算", currencyFormatter.format(summary.readyToSettle)],
                 ["已結算分潤", currencyFormatter.format(summary.settled)],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-2xl p-5" style={{ backgroundColor: "#14332E" }}>
@@ -273,8 +279,7 @@ export default function PartnerBackendPage() {
               ))}
             </section>
             <p className="text-sm mb-6" style={{ color: "#CFC6B2" }}>
-              每月月底結算，待結算滿 NT$1,000 匯款到你的帳戶，未滿累積到下個月。
-              {summary.unsettled >= 1000 ? "你已滿 1,000，這個月底會匯款。" : ""}
+              客人付款完成、商家確認收到匯款後，分潤直接結算匯給你。
             </p>
 
             <section className="rounded-2xl p-6 mb-6" style={{ backgroundColor: "#0F2A26", border: "1px solid rgba(201,168,106,0.35)" }}>
@@ -283,13 +288,14 @@ export default function PartnerBackendPage() {
                 <p style={{ color: "#CFC6B2" }}>還沒有訂單，分享你的專屬連結開始吧。</p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm min-w-[560px]">
+                  <table className="w-full text-left text-sm min-w-[680px]">
                     <thead>
                       <tr style={{ color: "#C9A86A" }}>
                         <th className="py-2 pr-4 font-medium">日期</th>
                         <th className="py-2 pr-4 font-medium">商品</th>
                         <th className="py-2 pr-4 font-medium">實付</th>
                         <th className="py-2 pr-4 font-medium">分潤 10%</th>
+                        <th className="py-2 pr-4 font-medium">商家收到款項</th>
                         <th className="py-2 font-medium">狀態</th>
                       </tr>
                     </thead>
@@ -302,6 +308,11 @@ export default function PartnerBackendPage() {
                           </td>
                           <td className="py-2 pr-4">{currencyFormatter.format(order.totalAmount || 0)}</td>
                           <td className="py-2 pr-4">{currencyFormatter.format(order.commissionAmount || 0)}</td>
+                          <td className="py-2 pr-4">
+                            {order.merchantReceived
+                              ? `● 已收到${order.merchantReceivedAt ? `（${formatDate(order.merchantReceivedAt)}）` : ""}，將直接結算`
+                              : "○ 未收到，收到後直接結算"}
+                          </td>
                           <td className="py-2">
                             {statusText[order.status || "pending"] || order.status}
                             {paidStatuses.includes(order.status || "")

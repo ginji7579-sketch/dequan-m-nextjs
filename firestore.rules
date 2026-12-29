@@ -109,7 +109,9 @@ service cloud.firestore {
                'email', 'recipientName', 'recipientPhone', 'recipientAddress',
                'remark', 'guest', 'ip', 'createdAt', 'updatedAt',
                'ref', 'commissionRate', 'commissionEligibleAmount',
-               'commissionAmount', 'commissionStatus'])
+               'commissionAmount', 'commissionStatus',
+               'merchantReceived', 'merchantReceivedAt'])
+            && request.resource.data.get('merchantReceived', false) == false
             && request.resource.data.get('ref', '') is string
             && request.resource.data.get('ref', '').size() <= 32
             && request.resource.data.get('commissionAmount', 0) is number
@@ -202,7 +204,9 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(
           ['merchantTradeNo', 'ref', 'items', 'totalAmount',
            'commissionEligibleAmount', 'commissionAmount', 'commissionRate',
-           'commissionStatus', 'status', 'createdAt', 'updatedAt'])
+           'commissionStatus', 'merchantReceived', 'merchantReceivedAt',
+           'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.get('merchantReceived', false) == false
         && request.resource.data.merchantTradeNo == merchantTradeNo
         && request.resource.data.ref is string
         && request.resource.data.ref.size() <= 32

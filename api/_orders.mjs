@@ -83,6 +83,9 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
     commissionEligibleAmount: toFsValue(commission?.eligibleAmount || 0),
     commissionAmount: toFsValue(commission?.amount || 0),
     commissionStatus: toFsValue(commission?.status || ''),
+    // 商家收到款項：預設未收到，商家在後台確認入帳後標記，分潤直接結算。
+    merchantReceived: toFsValue(false),
+    merchantReceivedAt: toFsValue(null),
     createdAt: toFsValue(new Date()),
     updatedAt: toFsValue(new Date()),
   };
@@ -102,6 +105,8 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
     delete legacy.commissionEligibleAmount;
     delete legacy.commissionAmount;
     delete legacy.commissionStatus;
+    delete legacy.merchantReceived;
+    delete legacy.merchantReceivedAt;
     legacy.remark = toFsValue(`${recipient?.remark || ''} [團購主:${ref}]`.trim().slice(0, 500));
     res = await send(legacy);
   }
@@ -199,16 +204,26 @@ export async function saveCommissionLedger({ merchantTradeNo, ref, items, totalA
     commissionAmount: toFsValue(commission?.amount || 0),
     commissionRate: toFsValue(commission?.ratePercent || 0),
     commissionStatus: toFsValue(commission?.status || ''),
+    merchantReceived: toFsValue(false),
+    merchantReceivedAt: toFsValue(null),
     status: toFsValue('pending'),
     createdAt: toFsValue(new Date()),
     updatedAt: toFsValue(new Date()),
   };
   const url = `${FS_BASE}/partnerOrders?documentId=${encodeURIComponent(merchantTradeNo)}`;
-  const res = await fetch(url, {
+  const send = (bodyFields) => fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify({ fields }),
+    body: JSON.stringify({ fields: bodyFields }),
   });
+  let res = await send(fields);
+  if (!res.ok) {
+    // 規則還沒發布 merchantReceived 白名單時，退回舊欄位形狀保住帳本。
+    const legacy = { ...fields };
+    delete legacy.merchantReceived;
+    delete legacy.merchantReceivedAt;
+    res = await send(legacy);
+  }
   if (!res.ok) console.error('Save commission ledger failed', res.status);
   return res.ok;
 }

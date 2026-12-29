@@ -2,11 +2,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 
-// 團購主招募頁：分潤 10%、連結追蹤 30 天、月底結算滿 NT$1,000 匯款。
+// 團購主招募頁：分潤 10%、連結追蹤 30 天、商家收到匯款後直接結算。
 const steps = [
   { n: "1", title: "拿到專屬連結", lines: ["加官方 LINE 申請", "德全幫你開專屬代碼"] },
   { n: "2", title: "分享給客人", lines: ["貼群組、限動、貼文", "客人直接在官網付款"] },
-  { n: "3", title: "每月領分潤", lines: ["已付款訂單自動記錄", "每月結算匯款給你"] },
+  { n: "3", title: "領分潤", lines: ["已付款訂單自動記錄", "商家收到匯款後直接結算"] },
 ];
 
 const eligible = [
@@ -26,7 +26,7 @@ export default function PartnerPage() {
         <p className="text-sm tracking-widest mb-3" style={{ color: "#C9A86A" }}>團購主招募</p>
         <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-4">分享連結，就能分潤</h1>
         <p className="text-base md:text-lg mb-10" style={{ color: "#CFC6B2" }}>
-          不用囤貨、不用先付費。客人點你的專屬連結下單，付款成功就記在你名下，每月結算匯給你。
+          不用囤貨、不用先付費。客人點你的專屬連結下單，付款成功就記在你名下，商家確認收到匯款後，分潤直接結算匯給你。
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -83,8 +83,8 @@ export default function PartnerPage() {
           <ul className="space-y-2" style={{ color: "#E8DFC9" }}>
             <li>・專屬連結長這樣：dequan-m.com/?ref=你的代碼，也可以直接連商品頁。</li>
             <li>・客人點連結後 30 天內下單都記在你名下，以最後點的連結為準，客人不用輸入代碼。</li>
-            <li>・每月月底結算，累積滿 NT$1,000 匯款，未滿累積到下個月。</li>
-            <li>・自己買自己、刷單不算分潤；結算後退款的訂單，下個月扣回。</li>
+            <li>・客人付款完成、商家確認收到匯款後，分潤直接結算匯給你。</li>
+            <li>・自己買自己、刷單不算分潤；結算後退款的訂單，於下一筆分潤扣回。</li>
             <li>・申請時請提供姓名、LINE 與匯款帳戶，德全確認後幫你開代碼。</li>
           </ul>
         </section>
