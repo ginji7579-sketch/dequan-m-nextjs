@@ -82,30 +82,6 @@ export default function Header() {
     { label: t('nav.partner'), href: '/partner/admin' },
   ];
 
-  interface DesktopNavItem {
-    label: string;
-    href: string;
-    isWebsite?: boolean;
-    isMedia?: boolean;
-    isGraphic?: boolean;
-    subItems?: { label: string; href: string }[];
-  }
-
-  const desktopNavItems: DesktopNavItem[] = [
-    { label: t('nav.home'), href: '/' },
-    { label: t('nav.about'), href: '/about' },
-    { label: t('nav.portfolio'), href: '/portfolio' },
-    { label: t('nav.websitepricing'), href: '/website-pricing', isWebsite: true, subItems: websiteSubCategories },
-    { label: t('nav.enterprisesecurity'), href: '/enterprise-security' },
-    { label: t('nav.mediamarketing'), href: '/media-marketing-pricing', isMedia: true, subItems: mediaMarketingSubCategories },
-    { label: t('nav.videoproduction'), href: '/video-production' },
-    { label: t('nav.services'), href: '/services', isGraphic: true, subItems: graphicDesignSubCategories },
-    { label: t('nav.groupbuy'), href: '/group-buy' },
-    { label: t('nav.fortune'), href: '/fortune-telling' },
-    { label: t('nav.partner'), href: '/partner/admin' },
-    { label: t('nav.contact'), href: '/contact' },
-  ];
-
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-brand-muted">
       <div className="bg-[#F25C05] h-1 md:h-1.5 w-full" />
