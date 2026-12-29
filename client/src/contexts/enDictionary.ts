@@ -683,6 +683,7 @@ export const EN_DICTIONARY: Record<string, string> = {
  "福羊滿堂 團圓套組": "Fuyang Mantang Reunion Set",
  "穩固基礎，細節致遠": "Solid foundations, attention to detail",
  "算命專區": "Fortune Telling",
+ "分潤後台": "Partner Dashboard",
  "管理員名單讀取失敗：Firestore 規則可能還沒發布新版，發布後重新整理即可。": "Failed to load admin list: the new Firestore rules may not be published yet. Publish them and refresh.",
  "管理員設定": "Admin settings",
  "簽2年加入購物車": "Add 2-year plan to cart",

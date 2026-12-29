@@ -79,6 +79,7 @@ export default function Header() {
     { label: t('nav.services'), href: '/services', hasSub: true, isGraphic: true },
     { label: t('nav.groupbuy'), href: '/group-buy' },
     { label: t('nav.fortune'), href: '/fortune-telling' },
+    { label: t('nav.partner'), href: '/partner/admin' },
   ];
 
   interface DesktopNavItem {
@@ -101,6 +102,7 @@ export default function Header() {
     { label: t('nav.services'), href: '/services', isGraphic: true, subItems: graphicDesignSubCategories },
     { label: t('nav.groupbuy'), href: '/group-buy' },
     { label: t('nav.fortune'), href: '/fortune-telling' },
+    { label: t('nav.partner'), href: '/partner/admin' },
     { label: t('nav.contact'), href: '/contact' },
   ];
 
