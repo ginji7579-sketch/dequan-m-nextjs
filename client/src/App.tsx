@@ -25,6 +25,9 @@ import ContactPage from "./pages/ContactPage";
 import GroupBuyPage from "./pages/GroupBuyPage";
 import FortuneTellingPage from "./pages/FortuneTellingPage";
 import EnterpriseSecurityPage from "./pages/EnterpriseSecurityPage";
+import PartnerPage from "./pages/PartnerPage";
+import PartnerBackendPage from "./pages/PartnerBackendPage";
+import { captureRefFromUrl } from "./lib/ref";
 import { LanguageProvider } from "./contexts/LanguageContext";
 
 /**
@@ -52,6 +55,8 @@ const PAGE_TITLES: Record<string, string> = {
   "/contact": "聯絡我們",
   "/group-buy": "年菜專區",
   "/fortune-telling": "算命專區",
+  "/partner": "團購主招募",
+  "/partner/admin": "團購主分潤後台",
   "/member": "會員中心",
   "/login": "會員登入",
 };
@@ -60,6 +65,7 @@ function ScrollToTop() {
   const [location] = useLocation();
 
   useEffect(() => {
+    captureRefFromUrl();
     window.scrollTo(0, 0);
     // 分頁標題跟著目前頁面走，分享出去的連結也看得出是哪一頁
     const name = PAGE_TITLES[location];
@@ -103,6 +109,8 @@ function Router() {
       <Route path="/contact" component={ContactPage} />
       <Route path="/group-buy" component={GroupBuyPage} />
       <Route path="/fortune-telling" component={FortuneTellingPage} />
+      <Route path="/partner/admin" component={PartnerBackendPage} />
+      <Route path="/partner" component={PartnerPage} />
       
       <Route path="/404" component={NotFound} />
       <Route path="/" component={Home} />

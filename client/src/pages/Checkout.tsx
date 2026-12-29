@@ -8,6 +8,7 @@ import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { services } from "@/data/services";
+import { getStoredRef } from "@/lib/ref";
 
 const currencyFormatter = new Intl.NumberFormat("zh-TW", {
   style: "currency",
@@ -106,6 +107,7 @@ export default function Checkout() {
           items: items.map(({ id, quantity }) => ({ id, quantity })),
           recipient,
           guestId: getGuestId(),
+          ref: getStoredRef(),
         }),
       });
       const contentType = response.headers.get("content-type") ?? "";

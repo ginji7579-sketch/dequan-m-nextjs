@@ -46,6 +46,11 @@ interface Order {
   remark?: string;
   guest?: boolean;
   ip?: string;
+  ref?: string;
+  commissionRate?: number;
+  commissionEligibleAmount?: number;
+  commissionAmount?: number;
+  commissionStatus?: string;
   createdAt?: { toDate?: () => Date } | string;
   paymentDate?: string;
   paymentInfo?: PaymentInfo;
@@ -56,6 +61,16 @@ const currencyFormatter = new Intl.NumberFormat("zh-TW", {
   currency: "TWD",
   maximumFractionDigits: 0,
 });
+
+interface Partner {
+  id: string;
+  code?: string;
+  name?: string;
+  line?: string;
+  email?: string;
+  status?: string;
+  createdAt?: { toDate?: () => Date } | string;
+}
 
 interface CustomerCart {
   id: string;
@@ -76,6 +91,8 @@ const statusOptions = [
   { value: "processing", text: "處理中" },
   { value: "completed", text: "完成" },
   { value: "failed", text: "付款未完成" },
+  { value: "cancelled", text: "已取消" },
+  { value: "refunded", text: "已退款" },
 ];
 
 function formatDate(value: Order["createdAt"]) {
@@ -112,6 +129,14 @@ export default function AdminOrders() {
   const [carts, setCarts] = useState<CustomerCart[]>([]);
   const [cartsLoading, setCartsLoading] = useState(false);
   const [cartsError, setCartsError] = useState("");
+  const [partners, setPartners] = useState<Partner[]>([]);
+  const [partnersError, setPartnersError] = useState("");
+  const [newPartnerCode, setNewPartnerCode] = useState("");
+  const [newPartnerName, setNewPartnerName] = useState("");
+  const [newPartnerLine, setNewPartnerLine] = useState("");
+  const [newPartnerEmail, setNewPartnerEmail] = useState("");
+  const [savingPartner, setSavingPartner] = useState(false);
+  const [refFilter, setRefFilter] = useState("all");
 
   // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
@@ -281,6 +306,97 @@ export default function AdminOrders() {
     };
   }, [isAdmin, user, memberEmail]);
 
+  const loadPartners = async () => {
+    try {
+      const snap = await getDocs(collection(db, "partners"));
+      const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Partner, "id">) }));
+      list.sort((a, b) => (a.code || a.id).localeCompare(b.code || b.id));
+      setPartners(list);
+      setPartnersError("");
+    } catch (error) {
+      console.error("Load partners failed:", error);
+      setPartnersError("團購主名單讀取失敗：Firestore 規則可能還沒發布新版，發布後重新整理即可。");
+    }
+  };
+
+  useEffect(() => {
+    if (isAdmin && user) loadPartners();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, user]);
+
+  const addPartner = async () => {
+    if (!canEdit) { toast.error("你只有檢視權限，不能開團購主代碼"); return; }
+    const code = newPartnerCode.trim();
+    if (!/^[A-Za-z0-9_-]{2,32}$/.test(code)) {
+      toast.error("代碼請用英文、數字、- 或 _，2 到 32 個字");
+      return;
+    }
+    if (partners.some((x) => (x.code || x.id) === code)) {
+      toast.error("這個代碼已經有人用了");
+      return;
+    }
+    setSavingPartner(true);
+    try {
+      await setDoc(doc(db, "partners", code), {
+        code,
+        name: newPartnerName.trim(),
+        line: newPartnerLine.trim(),
+        email: newPartnerEmail.trim().toLowerCase(),
+        status: "active",
+        createdAt: new Date(),
+      });
+      await setDoc(doc(db, "partnerCodes", code), { code, active: true, updatedAt: new Date() });
+      setNewPartnerCode(""); setNewPartnerName(""); setNewPartnerLine(""); setNewPartnerEmail("");
+      await loadPartners();
+      toast.success(`代碼 ${code} 已開通，連結：https://www.dequan-m.com/?ref=${code}`);
+    } catch (error) {
+      console.error("Add partner failed:", error);
+      toast.error("開通失敗：Firestore 規則可能還沒發布新版");
+    } finally { setSavingPartner(false); }
+  };
+
+  const togglePartner = async (partner: Partner) => {
+    if (!canEdit) { toast.error("你只有檢視權限，不能更改團購主"); return; }
+    const code = partner.code || partner.id;
+    const next = partner.status === "active" ? "paused" : "active";
+    setSavingPartner(true);
+    try {
+      await updateDoc(doc(db, "partners", code), { status: next });
+      await setDoc(doc(db, "partnerCodes", code), { code, active: next === "active", updatedAt: new Date() });
+      await loadPartners();
+      toast.success(next === "active" ? "已啟用" : "已暫停，之後的訂單不再計分潤");
+    } catch (error) {
+      console.error("Toggle partner failed:", error);
+      toast.error("更改失敗：Firestore 規則可能還沒發布新版");
+    } finally { setSavingPartner(false); }
+  };
+
+  const markCommissionSettled = async (order: Order) => {
+    if (!canEdit) { toast.error("你只有檢視權限，不能標記結算"); return; }
+    if (!order.uid) { toast.error("這筆訂單缺少會員資料，無法標記"); return; }
+    setUpdatingId(order.id);
+    try {
+      await updateDoc(doc(db, "users", order.uid, "orders", order.id), {
+        commissionStatus: "settled",
+        updatedAt: new Date(),
+      });
+      setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, commissionStatus: "settled" } : o)));
+      try {
+        await updateDoc(doc(db, "partnerOrders", order.id), { commissionStatus: "settled", updatedAt: new Date() });
+        await setDoc(doc(db, "partnerSettlements", order.id), {
+          ref: order.ref || "",
+          merchantTradeNo: order.merchantTradeNo || order.id,
+          amount: order.commissionAmount || 0,
+          settledAt: new Date(),
+        });
+      } catch (e) { console.error("Settlement record failed:", e); }
+      toast.success("已標記結算");
+    } catch (error) {
+      console.error("Mark settled failed:", error);
+      toast.error("標記失敗，請確認權限規則");
+    } finally { setUpdatingId(""); }
+  };
+
   useEffect(() => {
     if (!loading && !member) setLocation("/login?next=/admin");
   }, [loading, member, setLocation]);
@@ -378,6 +494,11 @@ export default function AdminOrders() {
         updatedAt: new Date(),
       });
       setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status } : o)));
+      if (order.ref) {
+        try {
+          await updateDoc(doc(db, "partnerOrders", order.id), { status, updatedAt: new Date() });
+        } catch (e) { console.error("Ledger status sync failed:", e); }
+      }
       toast.success("訂單狀態已更新");
     } catch (error) {
       console.error("Update order failed:", error);
@@ -411,6 +532,31 @@ export default function AdminOrders() {
       </div>
     );
   }
+
+  // 團購主分潤報表：只算已付款/處理中/完成且分潤未結算的訂單；
+  // 未付款、取消、退款不算，代碼未開通（unverified）分潤為 0 待人工確認。
+  const paidStatuses = ["paid", "processing", "completed"];
+  const refOrders = orders.filter((o) => o.ref);
+  const commissionRows = partners.map((partner) => {
+    const code = partner.code || partner.id;
+    const mine = refOrders.filter((o) => o.ref === code);
+    const payable = mine.filter((o) => paidStatuses.includes(o.status || ""));
+    const unsettled = payable.filter((o) => o.commissionStatus === "unsettled");
+    return {
+      partner,
+      code,
+      orderCount: mine.length,
+      paidAmount: payable.reduce((s, o) => s + (o.commissionEligibleAmount || 0), 0),
+      unsettledCommission: unsettled.reduce((s, o) => s + (o.commissionAmount || 0), 0),
+      settledCommission: payable
+        .filter((o) => o.commissionStatus === "settled")
+        .reduce((s, o) => s + (o.commissionAmount || 0), 0),
+    };
+  });
+  const unknownRefOrders = refOrders.filter(
+    (o) => !partners.some((x) => (x.code || x.id) === o.ref)
+  );
+  const visibleRefOrders = refFilter === "all" ? refOrders : refOrders.filter((o) => o.ref === refFilter);
 
   const paidTotal = orders
     .filter((o) => ["paid", "processing", "completed"].includes(o.status || ""))
@@ -562,6 +708,128 @@ export default function AdminOrders() {
           )}
         </section>
 
+        <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
+          <h2 className="text-lg font-bold text-[#2C3E50] mb-1">團購主分潤（10%）</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            團購主加官方 LINE 申請、你確認後在這裡開代碼，專屬連結就是 dequan-m.com/?ref=代碼。
+            客人點連結後 30 天內下單自動記在團購主名下；月底結算、滿 NT$1,000 匯款，匯完在下方訂單按「標記已結算」。
+            未付款、取消、退款不算分潤。
+          </p>
+          {partnersError ? <p className="text-sm text-red-500 mb-4">{partnersError}</p> : null}
+          {commissionRows.length === 0 ? (
+            <p className="text-sm text-gray-500 mb-4">目前還沒有團購主，在下方開第一個代碼。</p>
+          ) : (
+            <div className="space-y-3 mb-4">
+              {commissionRows.map(({ partner, code, orderCount, paidAmount, unsettledCommission, settledCommission }) => (
+                <article key={code} className="border border-[#EFECE4] rounded-lg px-4 py-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-[#2C3E50]">
+                        {partner.name || code}（代碼 {code}）{partner.line ? `・LINE ${partner.line}` : ""}{partner.email ? `・後台帳號 ${partner.email}` : "・尚未綁後台帳號"}
+                        <span className="text-xs text-[#2B8A8A] font-medium">　{partner.status === "active" ? "啟用中" : "已暫停"}</span>
+                      </p>
+                      <p className="text-xs text-gray-400 mt-1">專屬連結 https://www.dequan-m.com/?ref={code}</p>
+                      <p className="text-sm text-gray-600 mt-1">
+                        帶來 {orderCount} 筆訂單・已付款參加金額 {currencyFormatter.format(paidAmount)}
+                        ・未結算分潤 <span className="font-bold text-[#2C3E50]">{currencyFormatter.format(unsettledCommission)}</span>
+                        {unsettledCommission >= 1000 ? "（已滿 1,000，可匯款）" : "（未滿 1,000，累積下月）"}
+                        ・已結算 {currencyFormatter.format(settledCommission)}
+                      </p>
+                    </div>
+                    {canEdit ? (
+                      <button
+                        type="button"
+                        disabled={savingPartner}
+                        onClick={() => togglePartner(partner)}
+                        className="text-xs text-[#2B8A8A] border border-[#BFE3E0] rounded-lg px-3 py-1 hover:bg-[#E6F2F2] disabled:text-gray-300"
+                      >
+                        {partner.status === "active" ? "暫停" : "啟用"}
+                      </button>
+                    ) : null}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+          {unknownRefOrders.length > 0 ? (
+            <p className="text-sm text-amber-600 mb-4">
+              有 {unknownRefOrders.length} 筆訂單帶了未開通的代碼（分潤記 0），請確認是不是團購主打錯代碼，確認後開通代碼並人工處理。
+            </p>
+          ) : null}
+          {canEdit ? (
+            <div className="flex flex-wrap gap-2 mb-4">
+              <input
+                value={newPartnerCode}
+                onChange={(e) => setNewPartnerCode(e.target.value)}
+                placeholder="代碼（英文數字，如 mei01）"
+                className="flex-1 min-w-[180px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
+              />
+              <input
+                value={newPartnerName}
+                onChange={(e) => setNewPartnerName(e.target.value)}
+                placeholder="團購主姓名"
+                className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
+              />
+              <input
+                value={newPartnerEmail}
+                onChange={(e) => setNewPartnerEmail(e.target.value)}
+                placeholder="團購主 Google 帳號 email（登入分潤後台用）"
+                className="flex-1 min-w-[220px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
+              />
+              <input
+                value={newPartnerLine}
+                onChange={(e) => setNewPartnerLine(e.target.value)}
+                placeholder="LINE ID"
+                className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
+              />
+              <Button onClick={addPartner} disabled={savingPartner} className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">
+                開通代碼
+              </Button>
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="text-sm text-gray-500">分潤訂單篩選</span>
+            <select
+              value={refFilter}
+              onChange={(e) => setRefFilter(e.target.value)}
+              className="border border-[#E8E6E1] rounded-full px-3 py-1 text-sm text-[#2C3E50] bg-white"
+            >
+              <option value="all">全部團購主</option>
+              {partners.map((x) => {
+                const code = x.code || x.id;
+                return <option key={code} value={code}>{x.name || code}（{code}）</option>;
+              })}
+            </select>
+          </div>
+          {visibleRefOrders.length === 0 ? (
+            <p className="text-sm text-gray-500">目前沒有團購主帶來的訂單</p>
+          ) : (
+            <ul className="space-y-2">
+              {visibleRefOrders.map((order) => (
+                <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3 text-sm text-gray-600">
+                  <span>
+                    {order.merchantTradeNo || order.id}・團購主 {order.ref}・
+                    {statusOptions.find((s) => s.value === (order.status || "pending"))?.text || order.status}
+                    ・參加金額 {currencyFormatter.format(order.commissionEligibleAmount || 0)}
+                    ・分潤 {currencyFormatter.format(order.commissionAmount || 0)}
+                    ・{order.commissionStatus === "settled" ? "已結算" : order.commissionStatus === "unverified" ? "代碼未開通" : "未結算"}
+                  </span>
+                  {canEdit && order.commissionStatus === "unsettled" && paidStatuses.includes(order.status || "") ? (
+                    <button
+                      type="button"
+                      disabled={updatingId === order.id}
+                      onClick={() => markCommissionSettled(order)}
+                      className="text-xs text-[#2B8A8A] border border-[#BFE3E0] rounded-lg px-3 py-1 hover:bg-[#E6F2F2] disabled:text-gray-300"
+                    >
+                      標記已結算
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
         <div className="flex flex-wrap gap-2 mb-6">
           {[{ value: "all", text: "全部" }, ...statusOptions].map((option) => (
             <button
@@ -606,6 +874,12 @@ export default function AdminOrders() {
                     ) : null}
                     {order.remark ? (
                       <p className="text-sm text-gray-600 mt-1">備註：{order.remark}</p>
+                    ) : null}
+                    {order.ref ? (
+                      <p className="text-sm text-gray-600 mt-1">
+                        來源團購主：{order.ref}・應分潤 {currencyFormatter.format(order.commissionAmount || 0)}
+                        （{order.commissionStatus === "settled" ? "已結算" : order.commissionStatus === "unverified" ? "代碼未開通" : "未結算"}）
+                      </p>
                     ) : null}
                     {order.paymentInfo ? (
                       <p className="text-sm text-gray-600 mt-1">

@@ -63,6 +63,9 @@ export default function Footer() {
               <a href="/privacy" className="transition-colors" onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#9CA3AF'}>
                 {t('footer.terms')}
               </a>
+              <a href="/partner" className="transition-colors" onMouseEnter={(e) => e.currentTarget.style.color = '#F5A623'} onMouseLeave={(e) => e.currentTarget.style.color = '#9CA3AF'}>
+                團購主招募
+              </a>
             </div>
           </div>
         </div>
