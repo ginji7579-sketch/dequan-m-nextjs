@@ -21,7 +21,7 @@ export default function SkincarePage() {
   };
 
   if (params.id && !product) {
-    return (<div className="min-h-screen bg-[#071a17] text-[#f3ead8]"><Header /><main className="mx-auto max-w-3xl px-4 py-16"><p>找不到這個產品。</p><Link href="/skincare" className="text-[#e6c98a] underline">← 回保養專區</Link></main><Footer /><CartDrawer /></div>);
+    return (<div className="min-h-screen bg-[#071a17] text-[#f3ead8]"><Header /><main className="mx-auto max-w-3xl px-4 py-16"><p>找不到這個產品。</p><Link href="/skincare" className="text-[#e6c98a] underline">← 回保養團購</Link></main><Footer /><CartDrawer /></div>);
   }
 
   if (product) {
@@ -29,7 +29,7 @@ export default function SkincarePage() {
       <div className="min-h-screen bg-[#071a17] text-[#f3ead8]">
         <Header />
         <main className="mx-auto max-w-5xl px-4 py-8 md:py-12">
-          <Link href="/skincare" className="text-[#e6c98a]">← 回保養專區</Link>
+          <Link href="/skincare" className="text-[#e6c98a]">← 回保養團購</Link>
           <div className="mt-6 grid gap-8 md:grid-cols-2">
             <div className="flex items-center justify-center rounded-2xl bg-white p-4">
               <img src={`data:image/jpeg;base64,${product.img}`} alt={product.name} className="max-h-[480px] w-full object-contain" />
@@ -54,7 +54,7 @@ export default function SkincarePage() {
     <div className="min-h-screen bg-[#071a17] text-[#f3ead8]">
       <Header />
       <main className="mx-auto max-w-7xl px-3 py-8 md:px-6 md:py-12">
-        <h1 className="text-3xl font-bold md:text-4xl">保養專區</h1>
+        <h1 className="text-3xl font-bold md:text-4xl">保養團購</h1>
         <p className="mt-2 text-[#d8c9a8]">建議售價75折</p>
         <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
           {skincareProducts.map((p) => (

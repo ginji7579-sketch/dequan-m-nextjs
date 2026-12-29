@@ -57,7 +57,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/about": "關於我們",
   "/contact": "聯絡我們",
   "/group-buy": "年菜專區",
-  "/skincare": "保養專區",
+  "/skincare": "保養團購",
   "/fortune-telling": "算命專區",
   "/partner": "團購主招募",
   "/partner/admin": "團購主分潤後台",
