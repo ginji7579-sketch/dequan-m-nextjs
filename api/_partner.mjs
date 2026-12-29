@@ -1,6 +1,6 @@
 // 團購主分潤（最小版）：分潤 10%，依參加商品的實付小計計算。
-// 參加：形象網站島、形象網站、新聞稿撰寫/刊登、年菜套組。
-// 不參加：算命、一頁式網站與其他所有商品。
+// 參加：形象網站島、形象網站、新聞稿撰寫/刊登。
+// 不參加：年菜套組、算命、一頁式網站與其他所有商品。
 import { FS_BASE } from './_orders.mjs';
 
 export const COMMISSION_RATE_PERCENT = 10;
@@ -10,8 +10,6 @@ const ELIGIBLE_IDS = new Set([
   'website-island',
   'website-branding',
   'press-release',
-  'group-buy-fuyang',
-  'group-buy-yangju',
 ]);
 
 export function isCommissionEligible(itemId) {

@@ -14,7 +14,6 @@ const eligible = [
   ["形象網站", "NT$2,000", "NT$200"],
   ["新聞稿撰寫", "NT$3,000", "NT$300"],
   ["新聞稿刊登", "NT$6,000 起", "NT$600 起"],
-  ["年菜套組", "NT$4,200／5,200", "NT$420／520"],
 ];
 
 export default function PartnerPage() {
@@ -74,7 +73,7 @@ export default function PartnerPage() {
             </table>
           </div>
           <p className="text-sm mt-4" style={{ color: "#CFC6B2" }}>
-            算命、一頁式網站不參加分潤。分潤依客人實付金額計算，未付款、取消、退款不算。
+            年菜、算命、一頁式網站不參加分潤。分潤依客人實付金額計算，未付款、取消、退款不算。
           </p>
         </section>
 
