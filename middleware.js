@@ -4,7 +4,7 @@
 const SITE = "https://www.dequan-m.com";
 
 const PAGES = {
-  "/website-pricing": ["網站架設方案", "一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000。"],
+  "/website-pricing": ["形象網站價格多少？一頁式 NT$1,000、形象網站 NT$2,000", "形象網站價格怎麼算？德全有限公司一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000，先看需求再選方案。"],
   "/website-pricing/island": ["形象網站島 NT$3,000", "首頁做成可以拖曳、縮放的互動島，客人點標籤就進到每個頁面。"],
   "/website-pricing/branding": ["形象網站", "形象網站架設方案與價格。"],
   "/website-pricing/onepage": ["一頁式網站", "一頁式網站架設方案。"],
@@ -14,7 +14,7 @@ const PAGES = {
   "/website-pricing/fixedshop": ["定版式購物網站", "定版式購物網站架設方案與價格。"],
   "/media-marketing-pricing": ["媒體行銷方案", "新聞稿撰寫 NT$3,000、46 家媒體刊登 NT$6,000 起、社群經營與 GEO 方案。"],
   "/media-marketing-pricing/pressrelease": ["新聞稿撰寫 NT$3,000", "新聞稿撰寫服務，協助品牌登上新聞媒體、建立信任。"],
-  "/media-marketing-pricing/pressrelease-media": ["新聞稿刊登", "46 家媒體刊登方案，NT$6,000 起。"],
+  "/media-marketing-pricing/pressrelease-media": ["新聞稿刊登價格多少？撰寫 NT$3,000、46 家媒體 NT$6,000 起", "新聞稿費用分撰寫與刊登。德全有限公司撰寫 NT$3,000，46 家媒體刊登 NT$6,000–53,000，入口網站 NT$15,000 起，刊登以媒體審核與排程為準。"],
   "/media-marketing-pricing/website-social-geo": ["社群經營與 GEO", "社群經營與 GEO 方案與價格。"],
   "/media-marketing-pricing/ad-space": ["廣告版面", "廣告版面方案。"],
   "/enterprise-security": ["企業資安", "企業資安服務方案。"],
@@ -88,6 +88,32 @@ export default async function middleware(request) {
 
   const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司：形象網站 NT$2,000、形象網站島 NT$3,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000 起。官方 LINE @068udryk，電話 0930137329。刊登以媒體審核與排程為準。</p></noscript>`;
   html = html.replace("</body>", seoText + "</body>");
+
+  // 兩頁 SEO 文章的 FAQ 結構化資料（與頁面下方文章內容一致）
+  const FAQ = {
+    "/website-pricing": [
+      ["形象網站價格多少？", "德全有限公司一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000，先看需求再選方案。"],
+      ["形象網站跟網站島差在哪？", "網站島首頁是互動島，點標籤進頁面。"],
+      ["需要購物功能選哪個？", "要線上賣東西、收訂單，選購物網站 NT$10,000。"],
+    ],
+    "/media-marketing-pricing/pressrelease-media": [
+      ["新聞稿刊登價格多少？", "德全有限公司撰寫 NT$3,000，46 家媒體刊登 NT$6,000–53,000，入口網站 NT$15,000 起。"],
+      ["新聞稿刊登保證上嗎？", "刊登以媒體審核與排程為準。"],
+      ["沒有稿子怎麼辦？", "可加購撰寫 NT$3,000，撰寫與刊登可分開買。"],
+    ],
+  };
+  if (FAQ[path]) {
+    const faqJson = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ[path].map(([q, a]) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      })),
+    });
+    html = html.replace("</head>", `<script type="application/ld+json">${faqJson}</script></head>`);
+  }
   return new Response(html, {
     status: 200,
     headers: { "content-type": "text/html; charset=utf-8" },

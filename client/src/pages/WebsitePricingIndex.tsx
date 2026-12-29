@@ -69,6 +69,40 @@ export default function WebsitePricing() {
             </nav>
           </div>
         </section>
+
+        {/* SEO 文章：形象網站價格（寫在網站架設頁下方） */}
+        <section className="container pb-10 sm:pb-14">
+          <article className="mx-auto max-w-3xl rounded-2xl border border-[#C9A86A]/40 bg-[#0B1F1C] p-6 sm:p-8">
+            <h2 className="text-2xl font-extrabold text-[#F5F1E8] sm:text-3xl">形象網站價格多少？</h2>
+            <p className="mt-4 text-base leading-loose text-[#D8E2DA]">
+              形象網站價格先看需求：一頁介紹、完整形象、互動網站島，還是要線上賣東西。德全有限公司價格公開：一頁式網站
+              NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000。
+            </p>
+            <h3 className="mt-8 text-xl font-bold text-[#C9A86A]">怎麼選？</h3>
+            <p className="mt-3 text-base leading-loose text-[#D8E2DA]">
+              只放一頁介紹選一頁式；要完整公司介紹選形象網站；想要互動島首頁選形象網站島；要賣東西選購物網站。不確定點左下角
+              LINE 問我們。
+            </p>
+            <h3 className="mt-8 text-xl font-bold text-[#C9A86A]">常見問題</h3>
+            <div className="mt-3 space-y-4 text-base leading-loose text-[#D8E2DA]">
+              <p>
+                <strong className="text-[#F5F1E8]">便宜會不會很陽春？</strong>
+                <br />
+                方案包含內容下單前先問清楚。
+              </p>
+              <p>
+                <strong className="text-[#F5F1E8]">形象網站跟網站島差在哪？</strong>
+                <br />
+                網站島首頁是互動島，點標籤進頁面。
+              </p>
+              <p>
+                <strong className="text-[#F5F1E8]">需要購物功能選哪個？</strong>
+                <br />
+                要線上賣東西、收訂單，選購物網站 NT$10,000。
+              </p>
+            </div>
+          </article>
+        </section>
       </main>
 
       <Footer />

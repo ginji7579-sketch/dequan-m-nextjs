@@ -719,6 +719,33 @@ function PressReleaseMediaDetails({
           {t('pricing.inquireNow')}
         </a>
       </div>
+
+      {/* SEO 文章：新聞稿刊登價格（寫在新聞稿刊登頁下方） */}
+      <article className="rounded-2xl border border-[#C9A86A]/40 bg-[#0B1F1C] p-6 sm:p-8">
+        <h2 className="text-2xl font-extrabold text-[#F5F1E8] sm:text-3xl">新聞稿刊登價格多少？</h2>
+        <p className="mt-4 text-base leading-loose text-[#D8E2DA]">
+          新聞稿費用分撰寫與刊登兩部分。德全有限公司撰寫 NT$3,000，46 家媒體刊登
+          NT$6,000–53,000，入口網站 NT$15,000 起，刊登以媒體審核與排程為準。
+        </p>
+        <h3 className="mt-8 text-xl font-bold text-[#C9A86A]">怎麼挑媒體？</h3>
+        <p className="mt-3 text-base leading-loose text-[#D8E2DA]">
+          預算有限先選 NT$6,000 起的媒體；要入口網站曝光選 LINE、奇摩 NT$15,000
+          起；要大媒體背書再往上選。不確定點左下角 LINE 問我們。
+        </p>
+        <h3 className="mt-8 text-xl font-bold text-[#C9A86A]">常見問題</h3>
+        <div className="mt-3 space-y-4 text-base leading-loose text-[#D8E2DA]">
+          <p>
+            <strong className="text-[#F5F1E8]">保證上嗎？</strong>
+            <br />
+            刊登以媒體審核與排程為準。
+          </p>
+          <p>
+            <strong className="text-[#F5F1E8]">沒有稿子怎麼辦？</strong>
+            <br />
+            可加購撰寫 NT$3,000，撰寫與刊登可分開買。
+          </p>
+        </div>
+      </article>
     </div>
   );
 }
