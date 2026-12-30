@@ -50,7 +50,7 @@ const PAGES = {
 };
 
 export const config = {
-  matcher: ["/((?!api/|assets/|images/|__/auth/|favicon|sitemap|robots|index\\.html).*)"],
+  matcher: ["/((?!api/|assets/|images/|__/auth/|favicon|sitemap|robots|llms|index\\.html).*)"],
 };
 
 export default async function middleware(request) {
