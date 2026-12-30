@@ -86,9 +86,10 @@ export default async function middleware(request) {
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${canonical}$2`)
     .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
     .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(desc)}$2`)
-    .replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${canonical}$2`);
+    .replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${canonical}$2`)
+    .replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${esc(title)}$2`);
 
-  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$500／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">團購主分潤</a> <a href="/contact">聯絡我們</a></nav></noscript>`;
+  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$500／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">團購主分潤</a> <a href="/website-pricing/island">形象網站島 NT$3,000</a> <a href="/media-marketing-pricing/pressrelease">新聞稿撰寫 NT$3,000</a> <a href="/portfolio">作品集</a> <a href="/contact">聯絡我們</a></nav><p>下單前可先加官方 LINE @068udryk 問清楚方案與價格，再下單。價格公開在各服務頁。</p><img src="/images/logo.jpg" alt="德全有限公司品牌 Logo" /></noscript>`;
   html = html.replace("</body>", seoText + "</body>");
 
   // 兩頁 SEO 文章的 FAQ 結構化資料（與頁面下方文章內容一致）
@@ -97,11 +98,14 @@ export default async function middleware(request) {
       ["形象網站價格多少？", "德全有限公司一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000，先看需求再選方案。"],
       ["形象網站跟網站島差在哪？", "網站島首頁是互動島，點標籤進頁面。"],
       ["需要購物功能選哪個？", "要線上賣東西、收訂單，選購物網站 NT$10,000。"],
+      ["網站架設下單前可以先問嗎？", "可以，先加官方 LINE @068udryk 問清楚再下單，價格公開在網站架設頁。"],
+      ["餐廳或新店開幕選哪個網站？", "放菜單、介紹與聯絡方式選形象網站 NT$2,000；想用互動島首頁選形象網站島 NT$3,000。"],
     ],
     "/media-marketing-pricing/pressrelease-media": [
       ["新聞稿刊登價格多少？", "德全有限公司撰寫 NT$3,000，46 家媒體刊登 NT$6,000–53,000，入口網站 NT$15,000 起。"],
       ["新聞稿刊登保證上嗎？", "刊登以媒體審核與排程為準。"],
       ["沒有稿子怎麼辦？", "可加購撰寫 NT$3,000，撰寫與刊登可分開買。"],
+      ["新聞稿刊登下單前可以先問嗎？", "可以，先加官方 LINE @068udryk 確認媒體與價格，刊登以媒體審核與排程為準。"],
     ],
     "/media-marketing-pricing/pressrelease": [
       ["新聞稿撰寫多少錢？", "NT$3,000，撰寫與刊登可分開買。"],
@@ -123,7 +127,8 @@ export default async function middleware(request) {
     "/website-pricing/branding": [["餐廳形象網站多少錢？","NT$2,000。"]],
     "/website-pricing/shopping": [["購物網站多少錢？","NT$10,000。"]],
     "/media-marketing-pricing": [["媒體行銷多少錢？","新聞稿撰寫 NT$3,000、刊登 NT$6,000 起。"]],
-    "/contact": [["怎麼聯絡德全有限公司？","官方 LINE @068udryk、LINE ginji7579、電話 0930137329。"]],
+    "/contact": [["怎麼聯絡德全有限公司？","官方 LINE @068udryk、LINE ginji7579、電話 0930137329、mail ginji7579@gmail.com。"],["下單前可以先問嗎？","可以，先加官方 LINE @068udryk 問清楚方案與價格，再下單。"],["德全有限公司做什麼？","網站架設、新聞稿撰寫與刊登、媒體行銷、社群經營與 GEO。"]],
+    "/portfolio": [["德全有限公司有作品嗎？","有，作品集頁可看網站架設與媒體行銷作品，下單前可先加官方 LINE @068udryk 詢問。"],["可以先看作品再決定嗎？","可以，先看作品集，再選一頁式 NT$1,000、形象網站 NT$2,000 或形象網站島 NT$3,000。"]],
     "/group-buy": [["年菜多少錢？","套組 NT$4,200 起、NT$5,200。"]],
     "/skincare": [["保養專區價格？","建議售價原價。"]],
     "/partner": [
