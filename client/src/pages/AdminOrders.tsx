@@ -71,6 +71,9 @@ interface Partner {
   line?: string;
   email?: string;
   status?: string;
+  bankName?: string;
+  bankAccount?: string;
+  accountName?: string;
   createdAt?: { toDate?: () => Date } | string;
 }
 
@@ -137,12 +140,16 @@ export default function AdminOrders() {
   const [newPartnerName, setNewPartnerName] = useState("");
   const [newPartnerLine, setNewPartnerLine] = useState("");
   const [newPartnerEmail, setNewPartnerEmail] = useState("");
+  const [newPartnerBankName, setNewPartnerBankName] = useState("");
+  const [newPartnerBankAccount, setNewPartnerBankAccount] = useState("");
   const [savingPartner, setSavingPartner] = useState(false);
   const [editingPartnerCode, setEditingPartnerCode] = useState("");
   const [editPartnerName, setEditPartnerName] = useState("");
   const [editPartnerEmail, setEditPartnerEmail] = useState("");
   const [editPartnerLine, setEditPartnerLine] = useState("");
   const [editPartnerStatus, setEditPartnerStatus] = useState<"active" | "paused">("active");
+  const [editPartnerBankName, setEditPartnerBankName] = useState("");
+  const [editPartnerBankAccount, setEditPartnerBankAccount] = useState("");
   const [refFilter, setRefFilter] = useState("all");
   const [visitorDays, setVisitorDays] = useState<{ date: string; count: number }[]>([]);
   const [visitorsLoading, setVisitorsLoading] = useState(false);
@@ -359,11 +366,14 @@ export default function AdminOrders() {
         name: newPartnerName.trim(),
         line: newPartnerLine.trim(),
         email: partnerEmail,
+        bankName: newPartnerBankName.trim(),
+        bankAccount: newPartnerBankAccount.trim(),
         status: "active",
         createdAt: new Date(),
       });
       await setDoc(doc(db, "partnerCodes", code), { code, active: true, updatedAt: new Date() });
       setNewPartnerCode(""); setNewPartnerName(""); setNewPartnerLine(""); setNewPartnerEmail("");
+      setNewPartnerBankName(""); setNewPartnerBankAccount("");
       await loadPartners();
       toast.success(`代碼 ${code} 已開通，連結：https://www.dequan-m.com/?ref=${code}`);
     } catch (error) {
@@ -395,6 +405,8 @@ export default function AdminOrders() {
     setEditPartnerEmail(partner.email || "");
     setEditPartnerLine(partner.line || "");
     setEditPartnerStatus(partner.status === "active" ? "active" : "paused");
+    setEditPartnerBankName(partner.bankName || "");
+    setEditPartnerBankAccount(partner.bankAccount || "");
   };
 
   const saveEditPartner = async () => {
@@ -412,6 +424,8 @@ export default function AdminOrders() {
         name: editPartnerName.trim(),
         email: partnerEmail,
         line: editPartnerLine.trim(),
+        bankName: editPartnerBankName.trim(),
+        bankAccount: editPartnerBankAccount.trim(),
         status: editPartnerStatus,
         updatedAt: new Date(),
       });
@@ -972,6 +986,7 @@ export default function AdminOrders() {
                         <span className="text-xs text-[#2B8A8A] font-medium">　{partner.status === "active" ? "啟用中" : "已暫停"}</span>
                       </p>
                       <p className="text-xs text-gray-400 mt-1">專屬連結 https://www.dequan-m.com/?ref={code}</p>
+                      <p className="text-sm text-[#B08D3E] mt-1 break-all">銀行：{partner.bankName || partner.bankAccount ? `${partner.bankName || ""}${partner.bankName && partner.bankAccount ? "・帳號 " : ""}${partner.bankAccount || ""}` : "尚未填寫"}</p>
                       <p className="text-sm text-gray-600 mt-1">
                         帶來 {orderCount} 筆訂單・已付款參加金額 {currencyFormatter.format(paidAmount)}
                         ・未結算分潤 <span className="font-bold text-[#2C3E50]">{currencyFormatter.format(unsettledCommission)}</span>
@@ -1005,6 +1020,8 @@ export default function AdminOrders() {
                       <input value={editPartnerName} onChange={(e) => setEditPartnerName(e.target.value)} placeholder="團購主姓名" className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
                       <input value={editPartnerEmail} onChange={(e) => setEditPartnerEmail(e.target.value)} placeholder="團購主 Google 帳號 email（登入分潤後台用）" className="flex-1 min-w-[220px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
                       <input value={editPartnerLine} onChange={(e) => setEditPartnerLine(e.target.value)} placeholder="LINE ID" className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
+                      <input value={editPartnerBankName} onChange={(e) => setEditPartnerBankName(e.target.value)} placeholder="銀行名稱／代碼，例：玉山銀行 808" className="flex-1 min-w-[180px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
+                      <input value={editPartnerBankAccount} onChange={(e) => setEditPartnerBankAccount(e.target.value)} placeholder="銀行帳號" inputMode="numeric" className="flex-1 min-w-[180px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
                       <select value={editPartnerStatus} onChange={(e) => setEditPartnerStatus(e.target.value as "active" | "paused")} className="border border-[#E8E6E1] rounded-full px-3 py-2 text-sm text-[#2C3E50] bg-white">
                         <option value="active">啟用中</option>
                         <option value="paused">已暫停</option>
@@ -1047,6 +1064,19 @@ export default function AdminOrders() {
                 onChange={(e) => setNewPartnerLine(e.target.value)}
                 placeholder="LINE ID"
                 className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
+              />
+              <input
+                value={newPartnerBankName}
+                onChange={(e) => setNewPartnerBankName(e.target.value)}
+                placeholder="銀行名稱／代碼，例：玉山銀行 808"
+                className="flex-1 min-w-[180px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
+              />
+              <input
+                value={newPartnerBankAccount}
+                onChange={(e) => setNewPartnerBankAccount(e.target.value)}
+                placeholder="銀行帳號"
+                inputMode="numeric"
+                className="flex-1 min-w-[180px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
               />
               <Button onClick={addPartner} disabled={savingPartner} className="bg-[#2B8A8A] hover:bg-[#247777] rounded-full">
                 開通代碼
