@@ -172,6 +172,8 @@ export const serviceCatalog: ServiceCatalogItem[] = [
   { id: 'skincare-34', title: '保養專區｜摩洛哥極致護髮油 60ml', description: "可當髮油跟指緣油，預防頭髮，毛燥斷裂", price: 1280 },
   { id: 'skincare-35', title: '保養專區｜頭皮潔淨液 300ml', description: "維持頭皮毛囊健康 預防落髮的洗髮精", price: 900 },
   { id: 'skincare-36', title: '保養專區｜頭皮去角質慕絲 200ml', description: "頭皮去角質，一週1~2次即可", price: 850 },
+  { id: 'skincare-hot-suxianqie', title: '保養專區｜塑纖切 30包', description: "阻斷吸收、加速代謝、促進排出", price: 2000 },
+  { id: 'skincare-hot-lipbalm', title: '保養專區｜初生光采護唇膏 SPF35', description: "外泌體防曬護唇膏", price: 600 },
   {
     id: 'media-geo-maintenance-basic',
     title: '網站社群經營+GEO｜基礎季度維護費',
