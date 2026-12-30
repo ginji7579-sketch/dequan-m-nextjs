@@ -77,20 +77,20 @@ export default async function middleware(request) {
   let html = await res.text();
 
   const esc = (s) => s.replace(/"/g, "&quot;");
-  html = html
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
-    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${canonical}$2`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(desc)}$2`)
-    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
-    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(desc)}$2`)
-    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${canonical}$2`)
-    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
-    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(desc)}$2`)
-    .replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${canonical}$2`)
-    .replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${esc(title)}$2`);
+  const setMeta = (re, val) => { html = html.replace(re, (m,a,b)=>a+val+b); };
+  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
+  setMeta(/(<link rel="canonical" href=")[^"]*(")/, canonical);
+  setMeta(/(<meta name="description" content=")[^"]*(")/, esc(desc));
+  setMeta(/(<meta property="og:title" content=")[^"]*(")/, esc(title));
+  setMeta(/(<meta property="og:description" content=")[^"]*(")/, esc(desc));
+  setMeta(/(<meta property="og:url" content=")[^"]*(")/, canonical);
+  setMeta(/(<meta name="twitter:title" content=")[^"]*(")/, esc(title));
+  setMeta(/(<meta name="twitter:description" content=")[^"]*(")/, esc(desc));
+  setMeta(/(<meta name="twitter:url" content=")[^"]*(")/, canonical);
+  setMeta(/(<meta property="og:image:alt" content=")[^"]*(")/, esc(title));
 
   const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$500／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">團購主分潤</a> <a href="/website-pricing/island">形象網站島 NT$3,000</a> <a href="/media-marketing-pricing/pressrelease">新聞稿撰寫 NT$3,000</a> <a href="/portfolio">作品集</a> <a href="/contact">聯絡我們</a></nav><p>下單前可先加官方 LINE @068udryk 問清楚方案與價格，再下單。價格公開在各服務頁。</p><img src="/images/logo.jpg" alt="德全有限公司品牌 Logo" /></noscript>`;
-  html = html.replace("</body>", seoText + "</body>");
+  html = html.replace("</body>", () => seoText + "</body>");
 
   // 兩頁 SEO 文章的 FAQ 結構化資料（與頁面下方文章內容一致）
   const FAQ = {
