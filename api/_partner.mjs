@@ -1,14 +1,19 @@
 // 團購主分潤（最小版）：分潤 10%，依參加商品的實付小計計算。
-// 參加：形象網站島、形象網站、新聞稿撰寫/刊登。
-// 不參加：年菜套組、算命、一頁式網站與其他所有商品。
+// 參加：網站架設全部種類、新聞稿撰寫/刊登。
+// 其他服務不參與分潤計劃。
 import { FS_BASE } from './_orders.mjs';
 
 export const COMMISSION_RATE_PERCENT = 10;
 export const REF_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
 
 const ELIGIBLE_IDS = new Set([
-  'website-island',
+  'website-onepage',
   'website-branding',
+  'website-island',
+  'website-blog',
+  'website-special',
+  'website-shopping',
+  'website-fixedshop',
   'press-release',
 ]);
 

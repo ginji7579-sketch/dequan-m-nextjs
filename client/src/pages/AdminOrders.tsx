@@ -970,7 +970,7 @@ export default function AdminOrders() {
           <p className="text-sm text-gray-500 mb-4">
             團購主加官方 LINE 申請、你確認後在這裡開代碼，專屬連結就是 dequan-m.com/?ref=代碼。
             客人點連結後 30 天內下單自動記在團購主名下；客人付款完成、你確認收到匯款後，在下方訂單按「標記已收到款項」，分潤直接結算、匯完按「標記已結算」。
-            未付款、取消、退款不算分潤。開通團購主給分潤後台（/partner/admin）看自己遮罩資料；管理員權限另外在上方「管理員帳號」管理。
+            分潤範圍：網站架設、新聞稿。其他服務不參與分潤計劃。未付款、取消、退款不算分潤。開通團購主給分潤後台（/partner/admin）看自己遮罩資料；管理員權限另外在上方「管理員帳號」管理。
           </p>
           {partnersError ? <p className="text-sm text-red-500 mb-4">{partnersError}</p> : null}
           {commissionRows.length === 0 ? (

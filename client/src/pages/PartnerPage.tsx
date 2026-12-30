@@ -11,8 +11,13 @@ const steps = [
 ];
 
 const eligible = [
-  ["形象網站島", "NT$3,000", "NT$300"],
+  ["一頁式網站", "NT$1,000", "NT$100"],
   ["形象網站", "NT$2,000", "NT$200"],
+  ["形象網站島", "NT$3,000", "NT$300"],
+  ["部落格網站", "NT$2,000", "NT$200"],
+  ["特殊功能網站", "NT$2,000", "NT$200"],
+  ["購物網站", "NT$10,000", "NT$1,000"],
+  ["定版式購物網站", "NT$10,000", "NT$1,000"],
   ["新聞稿撰寫", "NT$3,000", "NT$300"],
   ["新聞稿刊登", "NT$6,000 起", "NT$600 起"],
 ];
@@ -52,6 +57,7 @@ export default function PartnerPage() {
 
         <section className="rounded-2xl p-6 mb-6" style={{ backgroundColor: "#14332E" }}>
           <h2 className="text-lg font-bold mb-3" style={{ color: "#C9A86A" }}>分潤 10%，這樣算</h2>
+          <p className="text-lg mb-2">只有網站架設與新聞稿參加分潤計劃，其他服務不參與。</p>
           <p className="text-lg mb-4">形象網站島 NT$3,000 × 10% ＝ 你的分潤 NT$300</p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm md:text-base">
@@ -74,7 +80,7 @@ export default function PartnerPage() {
             </table>
           </div>
           <p className="text-sm mt-4" style={{ color: "#CFC6B2" }}>
-            年菜、算命、一頁式網站不參加分潤。分潤依客人實付金額計算，未付款、取消、退款不算。
+            分潤範圍：網站架設、新聞稿。其他服務不參與分潤計劃。分潤依客人實付金額計算，未付款、取消、退款不算。
           </p>
         </section>
 
@@ -108,7 +114,7 @@ export default function PartnerPage() {
         </p>
         <SeoFaq
           title="團購主分潤怎麼申請？"
-          intro="德全有限公司團購主分潤 10%，分享專屬連結，客人付款完成、商家確認收到匯款後直接結算。形象網站島、形象網站、新聞稿參加分潤。"
+          intro="德全有限公司團購主分潤 10%，分享專屬連結，客人付款完成、商家確認收到匯款後直接結算。只有網站架設與新聞稿參加分潤計劃，其他服務不參與。"
           faqs={[
             ['分潤幾成？', '10%，依參加商品實付金額計算，未付款、取消、退款不算。'],
             ['怎麼申請？', '點左下角 LINE 聯絡我們，提供姓名、LINE 與匯款帳戶，確認後幫你開專屬代碼。'],

@@ -216,6 +216,9 @@ export default function PartnerBackendPage() {
             <p className="mb-6" style={{ color: "#CFC6B2" }}>
               用申請團購主時登記的 Google 帳號登入，即可查看您的專屬連結、訂單與分潤。尚未申請？請點左下角 LINE 聯絡我們申請。
             </p>
+            <p className="mb-6" style={{ color: "#CFC6B2" }}>
+              分潤範圍：網站架設、新聞稿。其他服務不參與分潤計劃。
+            </p>
             <Button
               onClick={handleLogin}
               disabled={loggingIn}
@@ -277,6 +280,9 @@ export default function PartnerBackendPage() {
                 </div>
               ))}
             </section>
+            <p className="text-sm mb-2" style={{ color: "#CFC6B2" }}>
+              分潤範圍：網站架設、新聞稿。其他服務不參與分潤計劃。
+            </p>
             <p className="text-sm mb-6" style={{ color: "#CFC6B2" }}>
               客人付款完成、商家確認收到匯款後，分潤直接結算匯給你。
             </p>
