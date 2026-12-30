@@ -117,6 +117,15 @@ export default async function middleware(request) {
     "/enterprise-security": [
       ["企業資安一次多少錢？", "NT$50,000，依企業規模與檢查範圍確認內容。"],
     ],
+
+    "/website-pricing/island": [["形象網站島多少錢？","NT$3,000，首頁互動島，點標籤進頁面。"],["手機可以滑嗎？","可以，手機可拖曳滑動。"]],
+    "/website-pricing/onepage": [["一頁式網站多少錢？","NT$1,000。"]],
+    "/website-pricing/branding": [["餐廳形象網站多少錢？","NT$2,000。"]],
+    "/website-pricing/shopping": [["購物網站多少錢？","NT$10,000。"]],
+    "/media-marketing-pricing": [["媒體行銷多少錢？","新聞稿撰寫 NT$3,000、刊登 NT$6,000 起。"]],
+    "/contact": [["怎麼聯絡德全有限公司？","官方 LINE @068udryk、LINE ginji7579、電話 0930137329。"]],
+    "/group-buy": [["年菜多少錢？","套組 NT$4,200 起、NT$5,200。"]],
+    "/skincare": [["保養專區價格？","建議售價原價。"]],
     "/partner": [
       ["團購主分潤幾成？", "10%，依參加商品實付金額計算，未付款、取消、退款不算。"],
       ["團購主連結有效多久？", "客人點連結後 30 天內下單都記在你名下，以最後點的連結為準。"],
@@ -134,6 +143,9 @@ export default async function middleware(request) {
     });
     html = html.replace("</head>", `<script type="application/ld+json">${faqJson}</script></head>`);
   }
+  const svc = {"@context":"https://schema.org","@type":"Service","name":title,"description":desc,"provider":{"@type":"Organization","name":"德全有限公司","url":SITE,"telephone":"0930137329","email":"ginji7579@gmail.com","sameAs":["https://line.me/R/ti/p/@068udryk","https://www.instagram.com/ginji7579","https://www.threads.com/@ginji7579"]},"areaServed":"TW","url":canonical};
+  const crumb = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"德全有限公司","item":SITE+"/"},{"@type":"ListItem","position":2,"name":name||"德全有限公司","item":canonical}]};
+  html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(svc)}</script><script type="application/ld+json">${JSON.stringify(crumb)}</script></head>`);
   return new Response(html, {
     status: 200,
     headers: { "content-type": "text/html; charset=utf-8" },
