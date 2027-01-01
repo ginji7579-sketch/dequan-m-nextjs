@@ -1,7 +1,11 @@
 // @ts-ignore
 import jwt from 'jsonwebtoken';
 
-const OAUTH_SESSION_SECRET = process.env.OAUTH_SESSION_SECRET || 'dev-secret';
+// Fail closed: no hardcoded fallback secret. If OAUTH_SESSION_SECRET is not
+// configured (or is too short), every session check reports unauthenticated
+// instead of verifying against a value visible in the source code.
+const OAUTH_SESSION_SECRET = process.env.OAUTH_SESSION_SECRET;
+const SITE_ORIGIN = 'https://www.dequan-m.com';
 
 type VercelRequest = {
   method: string;
@@ -19,9 +23,11 @@ type VercelResponse = {
 };
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', SITE_ORIGIN);
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).send('OK');
@@ -29,6 +35,11 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method !== 'GET') {
     return res.status(405).send('Method Not Allowed');
+  }
+
+  // Generic unauthenticated response: do not reveal configuration state.
+  if (!OAUTH_SESSION_SECRET || OAUTH_SESSION_SECRET.length < 32) {
+    return res.status(200).json({ authenticated: false, user: null });
   }
 
   const cookies = parseCookies(req.headers.cookie || '');
@@ -39,7 +50,9 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const payload = jwt.verify(sessionToken, OAUTH_SESSION_SECRET) as any;
+    const payload = jwt.verify(sessionToken, OAUTH_SESSION_SECRET, {
+      algorithms: ['HS256'],
+    }) as any;
     const { uid, email, displayName, photoURL } = payload;
     return res.status(200).json({
       authenticated: true,

@@ -1,5 +1,4 @@
-// @ts-ignore
-import jwt from 'jsonwebtoken';
+const SITE_ORIGIN = 'https://www.dequan-m.com';
 
 type VercelRequest = {
   method: string;
@@ -17,9 +16,11 @@ type VercelResponse = {
 };
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', SITE_ORIGIN);
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).send('OK');

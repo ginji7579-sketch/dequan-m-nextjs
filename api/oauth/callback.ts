@@ -1,19 +1,39 @@
 import { OAuth2Client } from 'google-auth-library';
+import { timingSafeEqual } from 'crypto';
 // @ts-ignore
 import jwt from 'jsonwebtoken';
 
+// Fail closed: no hardcoded fallback secret. If OAUTH_SESSION_SECRET is not
+// configured (or is too short), no session is ever issued.
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-const OAUTH_SESSION_SECRET = process.env.OAUTH_SESSION_SECRET || 'dev-secret';
+const OAUTH_SESSION_SECRET = process.env.OAUTH_SESSION_SECRET;
+
+// Callback URL is pinned to the production domain, never derived from
+// request headers (host / x-forwarded-host).
+const SITE_ORIGIN = 'https://www.dequan-m.com';
+const REDIRECT_URI = `${SITE_ORIGIN}/api/oauth/callback`;
+
+function isConfigured() {
+  return Boolean(
+    GOOGLE_CLIENT_ID &&
+      GOOGLE_CLIENT_SECRET &&
+      OAUTH_SESSION_SECRET &&
+      OAUTH_SESSION_SECRET.length >= 32
+  );
+}
+
+function safeEqual(a: string, b: string) {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && timingSafeEqual(bufA, bufB);
+}
 
 type VercelRequest = {
   method: string;
   query: Record<string, string | string[]>;
   headers: {
     cookie?: string;
-    host?: string;
-    'x-forwarded-proto'?: string;
-    'x-forwarded-host'?: string;
     [key: string]: string | string[] | undefined;
   };
 };
@@ -26,7 +46,8 @@ type VercelResponse = {
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Origin', SITE_ORIGIN);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
@@ -38,50 +59,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).send('Method Not Allowed');
   }
 
+  if (!isConfigured()) {
+    // Generic message only: do not reveal which setting is missing.
+    console.error('OAuth callback unavailable');
+    return res.status(503).send('登入服務暫時無法使用，請稍後再試');
+  }
+
   const code = req.query.code as string | undefined;
   const state = req.query.state as string | undefined;
-  if (!code || !state) {
-    return res.status(400).send('Missing code or state');
+  if (!code || !state || typeof code !== 'string' || typeof state !== 'string') {
+    return res.status(400).send('登入失敗，請關閉此視窗後重試');
   }
 
   // Read oauth_state from cookie
   const cookies = parseCookies(req.headers.cookie || '');
   const stateCookie = cookies.oauth_state;
-  if (!stateCookie || stateCookie !== state) {
-    return res.status(400).send('Invalid state parameter');
+  if (!stateCookie || !safeEqual(stateCookie, state)) {
+    return res.status(400).send('登入失敗，請關閉此視窗後重試');
   }
 
   try {
-    if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-      throw new Error('Missing OAuth credentials');
-    }
-
-    const protocol = req.headers['x-forwarded-proto'] || 'https';
-    const host = req.headers['x-forwarded-host'] || req.headers.host || '';
-    const redirectUri = `${protocol}://${host}/api/oauth/callback`;
-
     const oauthClient = new OAuth2Client({
       clientId: GOOGLE_CLIENT_ID,
       clientSecret: GOOGLE_CLIENT_SECRET,
-      redirectUri,
+      redirectUri: REDIRECT_URI,
     });
 
     const { tokens } = await oauthClient.getToken(code);
 
     const idToken = tokens.id_token;
-    if (!idToken) throw new Error('No ID token returned');
+    if (!idToken) throw new Error('oauth_failed');
 
     const ticket = await oauthClient.verifyIdToken({
       idToken,
       audience: GOOGLE_CLIENT_ID,
     });
     const payload = ticket.getPayload();
-    if (!payload) throw new Error('Invalid ID token payload');
+    if (!payload) throw new Error('oauth_failed');
 
     // Verify nonce
     const nonceCookie = cookies.oauth_nonce;
-    if (!nonceCookie || nonceCookie !== payload.nonce) {
-      return res.status(400).send('Invalid nonce');
+    if (!nonceCookie || !payload.nonce || !safeEqual(nonceCookie, payload.nonce)) {
+      return res.status(400).send('登入失敗，請關閉此視窗後重試');
     }
 
     // Create session JWT
@@ -92,8 +111,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         displayName: payload.name,
         photoURL: payload.picture,
       },
-      OAUTH_SESSION_SECRET,
-      { expiresIn: '7d' }
+      OAUTH_SESSION_SECRET as string,
+      { expiresIn: '7d', algorithm: 'HS256' }
     );
 
     // Clear OAuth cookies and set session cookie
@@ -127,7 +146,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   <script>
     try {
       if (window.opener && !window.opener.closed) {
-        window.opener.postMessage({ type: 'oauth-success' }, '*');
+        window.opener.postMessage({ type: 'oauth-success' }, 'https://www.dequan-m.com');
         setTimeout(function() { window.close(); }, 300);
       } else {
         window.location.href = '/';
@@ -141,7 +160,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return res.status(200).send(html);
   } catch (err: any) {
-    console.error('OAuth callback error:', err.message || err);
+    console.error('OAuth callback error');
     const errorHtml = `<!DOCTYPE html>
 <html>
 <head>
@@ -165,7 +184,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   <script>
     try {
       if (window.opener && !window.opener.closed) {
-        window.opener.postMessage({ type: 'oauth-error', error: '${(err.message || 'Unknown error').replace(/'/g, "\\'").replace(/</g, '<')}' }, '*');
+        window.opener.postMessage({ type: 'oauth-error' }, 'https://www.dequan-m.com');
       }
     } catch(e) {}
   </script>
