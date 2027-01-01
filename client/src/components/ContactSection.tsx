@@ -29,11 +29,17 @@ export default function ContactSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Honeypot check
+    // Honeypot check: the hidden _honey field is invisible to people, so
+    // anything filled in came from a bot. Silently pretend success and
+    // send nothing, so the bot cannot tell it was caught.
     const form = e.target as HTMLFormElement;
     const botField = form.querySelector('input[name="_honey"]') as HTMLInputElement;
     if (botField && botField.value) {
-      console.warn('Bot detected');
+      setSubmitted(true);
+      setTimeout(() => {
+        setSubmitted(false);
+        setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+      }, 3000);
       return;
     }
 
@@ -52,6 +58,7 @@ export default function ContactSection() {
           _subject: `網站聯絡表單: ${formData.subject}`,
           _template: 'box', // 使用更好看的郵件模板
           _captcha: 'true', // 強制開啟驗證 (預設即為 true)
+          _honey: '', // honeypot 一併送給 FormSubmit，讓它也能擋機器人
           ...formData
         })
       });
@@ -174,8 +181,17 @@ export default function ContactSection() {
 
           <div className="lg:col-span-2">
             <form onSubmit={handleSubmit} className="space-y-6 p-8 rounded-xl" style={{ backgroundColor: '#F5F1E8' }}>
-              {/* Honeypot field to prevent spam */}
-              <input type="text" name="_honey" style={{ display: 'none' }} />
+              {/* Honeypot field to prevent spam: kept off-screen instead
+                  of display:none (bots skip display:none fields), removed
+                  from tab order and screen readers so people never fill it. */}
+              <input
+                type="text"
+                name="_honey"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', top: 'auto', width: '1px', height: '1px', opacity: 0 }}
+              />
               
               {submitted && (
                 <div className="p-4 rounded-lg" style={{ backgroundColor: '#F0FDF4', borderColor: '#DCFCE7', borderWidth: '1px' }}>

@@ -34,3 +34,8 @@ client/src/hooks/*.js
 
 # Vite internal timestamp files
 vite.config.ts.timestamp-*.mjs
+
+# Secrets / private keys — never commit
+*.pem
+*.key
+*service-account*.json
