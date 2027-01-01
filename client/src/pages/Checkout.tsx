@@ -28,6 +28,14 @@ export default function Checkout() {
     remark: "",
   });
   const [discountCode, setDiscountCode] = useState("");
+  // 防重複送出：同步鎖擋連點（state 更新有延遲），idempotencyKey 讓
+  // 後端辨認同一筆結帳的重送；購物車內容變更時換新 key。
+  const checkoutLockRef = useRef(false);
+  const idempotencyKeyRef = useRef("");
+  const itemsSignature = items.map((item) => `${item.id}:${item.quantity}`).join(",");
+  useEffect(() => {
+    idempotencyKeyRef.current = "";
+  }, [itemsSignature]);
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; address?: string }>({});
 
   // LINE 圖文選單深連結：/checkout?add=website-island
@@ -58,6 +66,8 @@ export default function Checkout() {
   };
 
   const handleCheckout = async () => {
+    if (checkoutLockRef.current) return;
+    checkoutLockRef.current = true;
     // 登入狀態可能還在恢復（重新整理、登入後跳回來），
     // 先等 Firebase 確認完再判斷，避免已登入卻被擋。
     let currentUser = user ?? auth.currentUser;
@@ -88,6 +98,7 @@ export default function Checkout() {
       setFieldErrors(errors);
       toast.error(Object.values(errors)[0]);
       document.querySelector<HTMLInputElement>(`input[name="${Object.keys(errors)[0]}"]`)?.focus();
+      checkoutLockRef.current = false;
       return;
     }
     setFieldErrors({});
@@ -108,6 +119,12 @@ export default function Checkout() {
           recipient,
           guestId: getGuestId(),
           ref: getStoredRef(),
+          idempotencyKey:
+            idempotencyKeyRef.current ||
+            (idempotencyKeyRef.current =
+              typeof crypto !== "undefined" && "randomUUID" in crypto
+                ? crypto.randomUUID()
+                : `checkout-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`),
         }),
       });
       const contentType = response.headers.get("content-type") ?? "";
@@ -130,6 +147,17 @@ export default function Checkout() {
         throw new Error("付款服務回應格式錯誤，請稍後再試");
       }
 
+      if (payload.orderSaved === false) {
+        // 訂單存檔失敗不擋付款，但要明確警告客人保留訂單編號確認，
+        // 不能默默吞掉；短暫停留讓警告看得到再前往付款。
+        console.error("Order save failed on server", payload.merchantTradeNo);
+        toast.warning(
+          `訂單存檔未完成，請記下訂單編號 ${payload.merchantTradeNo ?? ""}，付款後加 LINE 與我們確認`,
+          { duration: 8000 }
+        );
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+
       const form = document.createElement("form");
       form.method = "POST";
       form.action = payload.action;
@@ -148,8 +176,13 @@ export default function Checkout() {
       document.body.appendChild(form);
       form.submit();
     } catch (error) {
+      // 內容已變更（409）時換新 key，下次點擊可直接重送。
+      if (error instanceof Error && error.message.includes("訂單內容已變更")) {
+        idempotencyKeyRef.current = "";
+      }
       toast.error(error instanceof Error ? error.message : "建立付款單失敗");
       setIsCheckingOut(false);
+      checkoutLockRef.current = false;
     }
   };
 

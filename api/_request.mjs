@@ -30,4 +30,45 @@ export function rateLimit(key, limit, windowMs) {
   return true;
 }
 
-export const GUEST_ID_RE = /^guest-[A-Za-z0-9-]{16,64}$/;
+// Guest ids are `guest-` + crypto.randomUUID() (36 chars) in the browser.
+// Require at least 32 chars so short, guessable ids (e.g. the old
+// Math.random()+Date.now() fallback, ~19 chars) are no longer accepted
+// server-side: those browsers simply stop syncing a guest cart / being
+// counted as a visitor, and checkout mints a fresh server-side guest uid.
+// This does not stop someone who already knows another guest's full id
+// from reusing it — that needs a signed guest token or Firebase App Check
+// (TODO, not enabled here).
+export const GUEST_ID_RE = /^guest-[A-Za-z0-9-]{32,64}$/;
+
+// Same-origin check for browser calls. These APIs never send CORS headers,
+// so cross-origin pages already cannot read responses or pass a JSON
+// preflight; this additionally rejects cross-site POSTs outright
+// (CSRF-style abuse from another site in the visitor's browser).
+// Normal use is unaffected: the site fetches its own /api/* paths, so the
+// Origin host always equals the Host header — on www.dequan-m.com,
+// preview deployments and localhost alike, with no domain allowlist to
+// maintain. Requests with no Origin/Referer (non-browser clients) are
+// allowed through to the rate limiter; CORS cannot stop those anyway.
+export function isSameOriginRequest(req) {
+  const fetchSite = req.headers?.['sec-fetch-site'];
+  if (fetchSite === 'cross-site') return false;
+  const host = String(req.headers?.host || '').toLowerCase();
+  const origin = req.headers?.origin;
+  if (origin) {
+    if (origin === 'null' || !host) return false;
+    try {
+      return new URL(origin).host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
+  }
+  const referer = req.headers?.referer || req.headers?.referrer;
+  if (referer && host) {
+    try {
+      return new URL(referer).host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}

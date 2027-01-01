@@ -89,14 +89,15 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
     createdAt: toFsValue(new Date()),
     updatedAt: toFsValue(new Date()),
   };
-  const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}`;
+  // create-only：訂單編號碰撞或重送時不得覆寫既有訂單（例如把已付款翻回待付款）。
+  const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}?currentDocument.exists=false`;
   const send = (bodyFields) => fetch(url, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
     body: JSON.stringify({ fields: bodyFields }),
   });
   let res = await send(fields);
-  if (!res.ok && ref) {
+  if (!res.ok && ref && res.status === 403) {
     // Firestore 規則若還沒發布分潤欄位白名單，訪客訂單會被擋；
     // 先退回舊欄位形狀、把 ref 寫進備註，訂單與追蹤都不遺失。
     const legacy = { ...fields };
@@ -152,12 +153,74 @@ export async function getAdminAccessToken() {
   return data.access_token || null;
 }
 
-export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo, paymentDate }) {
+// 用服務帳戶讀訂單現況（回呼核對金額／狀態用）。
+// 回傳 { state: 'found'|'not_found'|'unavailable', status, totalAmount, updateTime }
+// unavailable = 服務帳戶未設定或查詢失敗，無法核對（不宣稱已驗證）。
+export async function getOrder({ uid, merchantTradeNo }, token) {
+  if (!uid || !merchantTradeNo) return { state: 'unavailable' };
+  const adminToken = token || (await getAdminAccessToken());
+  if (!adminToken) return { state: 'unavailable' };
+  try {
+    const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}`;
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${adminToken}` } });
+    if (res.status === 404) return { state: 'not_found' };
+    if (!res.ok) {
+      console.error('[ecpay-callback] getOrder failed', { merchantTradeNo, status: res.status });
+      return { state: 'unavailable' };
+    }
+    const doc = await res.json();
+    const f = doc?.fields || {};
+    const totalAmount = Number(f.totalAmount?.integerValue ?? f.totalAmount?.doubleValue);
+    return {
+      state: 'found',
+      status: f.status?.stringValue || '',
+      totalAmount: Number.isFinite(totalAmount) ? totalAmount : null,
+      updateTime: doc?.updateTime || '',
+    };
+  } catch (e) {
+    console.error('[ecpay-callback] getOrder error', { merchantTradeNo, error: String(e?.message || e) });
+    return { state: 'unavailable' };
+  }
+}
+
+const PROTECTED_ORDER_STATUSES = new Set([
+  'paid', 'processing', 'completed', 'cancelled', 'refunded',
+]);
+
+export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo, paymentDate, tradeAmt }) {
   if (!uid || !merchantTradeNo) return false;
   const token = await getAdminAccessToken();
   if (!token) {
-    console.warn('Order status update skipped: Firebase service account env not configured');
+    console.warn('Order status update skipped: Firebase service account env not configured', { merchantTradeNo, status });
     return false;
+  }
+  // 寫入前先讀現況：查無訂單不建幽靈文件、金額不符不改狀態、
+  // 已付款／已取消等狀態不被舊通知或重放翻回。
+  const order = await getOrder({ uid, merchantTradeNo }, token);
+  if (order.state === 'not_found') {
+    console.error('[ecpay-callback] order not found, status update rejected', { merchantTradeNo, status });
+    return false;
+  }
+  if (order.state === 'found') {
+    if (tradeAmt !== undefined && tradeAmt !== null && Number(order.totalAmount) !== Number(tradeAmt)) {
+      console.error('[ecpay-callback] amount mismatch, status update rejected', {
+        merchantTradeNo, orderAmount: order.totalAmount, tradeAmt,
+      });
+      return false;
+    }
+    if (PROTECTED_ORDER_STATUSES.has(order.status)) {
+      console.warn('[ecpay-callback] protected status, callback ignored', {
+        merchantTradeNo, currentStatus: order.status, callbackStatus: status,
+      });
+      return false;
+    }
+    if (order.status === 'failed' && status === 'failed') return false;
+    if (order.status !== 'pending' && order.status !== 'failed') {
+      console.warn('[ecpay-callback] unknown status, callback ignored', {
+        merchantTradeNo, currentStatus: order.status, callbackStatus: status,
+      });
+      return false;
+    }
   }
   const fields = {
     status: toFsValue(status),
@@ -166,28 +229,46 @@ export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo,
     updatedAt: toFsValue(new Date()),
   };
   const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
-  const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}?${mask}`;
+  // exists=true 防建幽靈文件；updateTime 前置條件防兩個回呼併發互相覆寫
+  // （先寫入者成功，後到者因文件已變更被拒）。
+  const precondition = order.updateTime
+    ? `currentDocument.updateTime=${encodeURIComponent(order.updateTime)}`
+    : 'currentDocument.exists=true';
+  const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}?${mask}&${precondition}`;
   const res = await fetch(url, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ fields }),
   });
-  if (!res.ok) console.error('Order status update failed', res.status);
-  // 同步團購主分潤帳本的付款狀態（文件不存在就跳過，不擋付款流程）。
+  if (!res.ok) {
+    console.error('[ecpay-callback] order status update failed', { merchantTradeNo, status, httpStatus: res.status });
+    return false;
+  }
+  // 同步團購主分潤帳本的付款狀態：帳本不存在（無分潤）就跳過，不建幽靈帳本；
+  // 帳本已是受保護狀態且回呼為失敗時不翻回。
   try {
-    const ledgerFields = {
-      status: toFsValue(status),
-      paymentDate: toFsValue(paymentDate || ''),
-      updatedAt: toFsValue(new Date()),
-    };
-    const ledgerMask = Object.keys(ledgerFields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
-    await fetch(`${FS_BASE}/partnerOrders/${encodeURIComponent(merchantTradeNo)}?${ledgerMask}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ fields: ledgerFields }),
-    });
+    const ledgerUrl = `${FS_BASE}/partnerOrders/${encodeURIComponent(merchantTradeNo)}`;
+    const ledgerRes = await fetch(ledgerUrl, { headers: { Authorization: `Bearer ${token}` } });
+    if (ledgerRes.ok) {
+      const ledger = await ledgerRes.json();
+      const ledgerStatus = ledger?.fields?.status?.stringValue || '';
+      if (!(PROTECTED_ORDER_STATUSES.has(ledgerStatus) && status === 'failed')) {
+        const ledgerFields = {
+          status: toFsValue(status),
+          paymentDate: toFsValue(paymentDate || ''),
+          updatedAt: toFsValue(new Date()),
+        };
+        const ledgerMask = Object.keys(ledgerFields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
+        const syncRes = await fetch(`${ledgerUrl}?${ledgerMask}&currentDocument.exists=true`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ fields: ledgerFields }),
+        });
+        if (!syncRes.ok) console.error('Commission ledger sync failed', syncRes.status);
+      }
+    }
   } catch (e) { console.error('Commission ledger sync failed', e); }
-  return res.ok;
+  return true;
 }
 
 // 團購主分潤帳本：結帳時寫一筆遮罩版訂單（無客人姓名電話地址），
@@ -217,7 +298,7 @@ export async function saveCommissionLedger({ merchantTradeNo, ref, items, totalA
     body: JSON.stringify({ fields: bodyFields }),
   });
   let res = await send(fields);
-  if (!res.ok) {
+  if (!res.ok && res.status === 403) {
     // 規則還沒發布 merchantReceived 白名單時，退回舊欄位形狀保住帳本。
     const legacy = { ...fields };
     delete legacy.merchantReceived;
@@ -235,19 +316,31 @@ export async function savePaymentInfo({ uid, merchantTradeNo, info }) {
   if (!merchantTradeNo || !info) return false;
   const token = await getAdminAccessToken();
   if (token && uid) {
-    const fields = {
-      paymentInfo: toFsValue(info),
-      updatedAt: toFsValue(new Date()),
-    };
-    const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
-    const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}?${mask}`;
-    const res = await fetch(url, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ fields }),
-    });
-    if (res.ok) return true;
-    console.error('Save payment info to order failed', res.status);
+    // 查得到訂單時核對取號金額；不符就不存，避免錯誤取號資訊蓋掉正確的。
+    const order = await getOrder({ uid, merchantTradeNo }, token);
+    if (order.state === 'found' && Number(info.tradeAmt) > 0
+        && Number(order.totalAmount) !== Number(info.tradeAmt)) {
+      console.error('[ecpay-callback] payment-info amount mismatch, not saved', {
+        merchantTradeNo, orderAmount: order.totalAmount, tradeAmt: info.tradeAmt,
+      });
+      return false;
+    }
+    if (order.state === 'found') {
+      const fields = {
+        paymentInfo: toFsValue(info),
+        updatedAt: toFsValue(new Date()),
+      };
+      const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
+      // exists=true：訂單不存在時不建幽靈文件，改走下方 paymentInfos 後備紀錄。
+      const url = `${FS_BASE}/users/${encodeURIComponent(uid)}/orders/${encodeURIComponent(merchantTradeNo)}?${mask}&currentDocument.exists=true`;
+      const res = await fetch(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ fields }),
+      });
+      if (res.ok) return true;
+      console.error('Save payment info to order failed', res.status);
+    }
   }
   const fields = {
     merchantTradeNo: toFsValue(merchantTradeNo),

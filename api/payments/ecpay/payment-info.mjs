@@ -1,6 +1,6 @@
 import { savePaymentInfo } from '../../_orders.mjs';
 import {
-  verifyCheckMacValue, isPaymentInfoSuccess, extractPaymentInfo,
+  verifyCheckMacValue, isExpectedMerchant, isPaymentInfoSuccess, extractPaymentInfo,
   paymentTypeLabel, code39Svg, resultPage, orderBlock, esc,
 } from '../../_ecpay.mjs';
 
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     return;
   }
   const fields = req.body || {};
-  const verified = verifyCheckMacValue(fields);
+  const verified = verifyCheckMacValue(fields) && isExpectedMerchant(fields);
   const success = verified && isPaymentInfoSuccess(fields);
   const info = extractPaymentInfo(fields);
   const merchantTradeNo = String(fields.MerchantTradeNo || '');

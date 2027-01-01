@@ -1,7 +1,7 @@
 // 團購主分潤（最小版）：分潤 10%，依參加商品的實付小計計算。
 // 參加：網站架設全部種類、新聞稿撰寫/刊登。
 // 其他服務不參與分潤計劃。
-import { FS_BASE } from './_orders.mjs';
+import { FS_BASE, getAdminAccessToken } from './_orders.mjs';
 
 export const COMMISSION_RATE_PERCENT = 10;
 export const REF_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
@@ -43,5 +43,40 @@ export async function isActivePartnerCode(code) {
     return doc?.fields?.active?.booleanValue === true;
   } catch {
     return false;
+  }
+}
+
+// 團購主自買檢查：買家登入 email 與該團購主綁定 email（partners/{code}.email，
+// 後台開通時填的）相同時，回 selfPurchase=true，結帳端應把分潤記 0
+// （建議 status 記 'self-purchase' 以便後台辨識，不要擋下訂單本身）。
+// partners 文件含個資、規則只允許管理員或本人讀，所以這裡用 service
+// account 在伺服器端讀，email 不會送到前端。
+// 回傳 verifiable=false 代表這次查不了（訪客沒登入 email、service
+// account 環境變數未設定、或讀取失敗）：呼叫端不應因此把正常分潤歸零，
+// 維持原流程、靠人工抽查。訪客自買（不登入、用自己的 ref 結帳）沒有
+// 可信 email 可比對，這支擋不到，只能人工看訂單判斷。
+// 整合方式（結帳端，api/payments/ecpay/checkout.mjs）：
+//   const self = await checkPartnerSelfPurchase(ref, member?.email);
+//   if (self.selfPurchase) { commission.amount = 0; commission.status = 'self-purchase'; }
+export async function checkPartnerSelfPurchase(code, buyerEmail) {
+  const email = String(buyerEmail || '').trim().toLowerCase();
+  if (!code || !REF_CODE_RE.test(code) || !email) {
+    return { selfPurchase: false, verifiable: false };
+  }
+  try {
+    const token = await getAdminAccessToken();
+    if (!token) return { selfPurchase: false, verifiable: false };
+    const res = await fetch(`${FS_BASE}/partners/${encodeURIComponent(code)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return { selfPurchase: false, verifiable: false };
+    const doc = await res.json();
+    const partnerEmail = String(doc?.fields?.email?.stringValue || '')
+      .trim()
+      .toLowerCase();
+    if (!partnerEmail) return { selfPurchase: false, verifiable: false };
+    return { selfPurchase: partnerEmail === email, verifiable: true };
+  } catch {
+    return { selfPurchase: false, verifiable: false };
   }
 }

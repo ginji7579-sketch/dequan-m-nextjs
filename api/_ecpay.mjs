@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { getOrder, updateOrderStatus } from './_orders.mjs';
 
 export const LINE_URL = 'https://line.me/R/ti/p/@068udryk';
 
@@ -18,7 +19,121 @@ export function verifyCheckMacValue(fields) {
     .replace(/%20/g, '+').replace(/%2d/g, '-').replace(/%5f/g, '_')
     .replace(/%2e/g, '.').replace(/%21/g, '!').replace(/%2a/g, '*')
     .replace(/%28/g, '(').replace(/%29/g, ')');
-  return createHash('sha256').update(encoded).digest('hex').toUpperCase() === fields.CheckMacValue;
+  const calculated = Buffer.from(
+    createHash('sha256').update(encoded).digest('hex').toUpperCase(),
+    'utf8'
+  );
+  const provided = Buffer.from(String(fields.CheckMacValue).trim().toUpperCase(), 'utf8');
+  // 常數時間比對；長度不同直接不通過（timingSafeEqual 要求等長）。
+  return calculated.length === provided.length && timingSafeEqual(calculated, provided);
+}
+
+// 回呼的 MerchantID 必須是自家商店代號；環境變數未設定時不通過，
+// 避免把別家商店（或測試商店）的通知當成自家付款。
+export function isExpectedMerchant(fields) {
+  const merchantId = process.env.ECPAY_MERCHANT_ID || '';
+  return Boolean(merchantId) && String(fields?.MerchantID || '') === merchantId;
+}
+
+// 綠界後台「模擬付款」通知 SimulatePaid=1，簽章有效但不是真付款。
+export function isSimulatedPayment(fields) {
+  return String(fields?.SimulatePaid ?? '') === '1';
+}
+
+// TradeAmt 必須是正整數字串；回傳整數或 null。
+export function parseTradeAmt(fields) {
+  const raw = String(fields?.TradeAmt ?? '').trim();
+  if (!/^\d+$/.test(raw)) return null;
+  const amount = Number(raw);
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+}
+
+// 商家已處理／已結案的狀態：回呼（包含重放的舊通知）不得覆蓋。
+const PROTECTED_ORDER_STATUSES = new Set([
+  'paid', 'processing', 'completed', 'cancelled', 'refunded',
+]);
+
+// 依回呼內容與訂單現況決定要不要改狀態（純函式，可離線測試）。
+// order: getOrder() 的結果 { state: 'found'|'not_found'|'unavailable', status, totalAmount }
+//   - found：金額與狀態都核對通過才允許 pending/failed -> paid、pending -> failed。
+//   - not_found：有服務帳戶可查但查無訂單，拒絕（不可用回呼建出幽靈訂單）。
+//   - unavailable：服務帳戶未設定、查不到訂單現況；維持既有行為交給
+//     updateOrderStatus（它在無金鑰時只 log 不寫入），但明確標記未驗證，
+//     不宣稱已核對金額／狀態。
+// 回傳 { action: 'paid'|'failed'|'ignore'|'reject', reason, verified }
+export function evaluateEcpayCallback(fields, order) {
+  if (isSimulatedPayment(fields)) {
+    return { action: 'ignore', reason: 'simulated-payment', verified: true };
+  }
+  if (isPaymentInfoSuccess(fields)) {
+    return { action: 'ignore', reason: 'payment-info', verified: true };
+  }
+  const amount = parseTradeAmt(fields);
+  if (amount === null) {
+    return { action: 'reject', reason: 'invalid-trade-amt', verified: true };
+  }
+  const nextStatus = String(fields?.RtnCode || '') === '1' ? 'paid' : 'failed';
+  if (!order || order.state === 'unavailable') {
+    return { action: nextStatus, reason: 'order-unavailable-unverified', verified: false };
+  }
+  if (order.state === 'not_found') {
+    return { action: 'reject', reason: 'order-not-found', verified: true };
+  }
+  if (Number(order.totalAmount) !== amount) {
+    return { action: 'reject', reason: 'amount-mismatch', verified: true };
+  }
+  const current = String(order.status || '');
+  if (PROTECTED_ORDER_STATUSES.has(current)) {
+    // 已付款（或已取消／退款等）不被舊的失敗／重放通知翻回。
+    return { action: 'ignore', reason: `protected-status-${current}`, verified: true };
+  }
+  if (current === 'failed' && nextStatus === 'failed') {
+    return { action: 'ignore', reason: 'already-failed', verified: true };
+  }
+  if (current !== 'pending' && current !== 'failed') {
+    return { action: 'ignore', reason: `unknown-status-${current || 'empty'}`, verified: true };
+  }
+  return { action: nextStatus, reason: 'ok', verified: true };
+}
+
+// ReturnURL / OrderResultURL 共用處理：驗簽 -> 商店代號 -> 查訂單核對
+// 金額與狀態 -> 才更新。模擬付款、金額不符、查無訂單、已付款後重放的
+// 舊通知都不會改狀態。服務帳戶未設定時查不到訂單，維持既有行為
+// （updateOrderStatus 只 log 不寫入），verified=false 明確標記未核對。
+export async function processEcpayCallback(fields) {
+  if (!verifyCheckMacValue(fields) || !isExpectedMerchant(fields)) {
+    console.error('[ecpay-callback] verification failed', {
+      merchantTradeNo: String(fields?.MerchantTradeNo || '').slice(0, 20),
+    });
+    return { ok: false, action: 'reject', reason: 'verification-failed', verified: false, isPaid: false };
+  }
+  const uid = String(fields?.CustomField1 || '');
+  const merchantTradeNo = String(fields?.MerchantTradeNo || '');
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || !/^[A-Za-z0-9]{1,20}$/.test(merchantTradeNo)) {
+    console.error('[ecpay-callback] invalid identifiers', { merchantTradeNo: merchantTradeNo.slice(0, 20) });
+    return { ok: false, action: 'reject', reason: 'invalid-identifiers', verified: true, isPaid: false };
+  }
+  const order = await getOrder({ uid, merchantTradeNo });
+  const decision = evaluateEcpayCallback(fields, order);
+  console.log('[ecpay-callback]', {
+    merchantTradeNo,
+    rtnCode: String(fields?.RtnCode || ''),
+    simulatePaid: isSimulatedPayment(fields),
+    action: decision.action,
+    reason: decision.reason,
+    verified: decision.verified,
+  });
+  if (decision.action === 'paid' || decision.action === 'failed') {
+    await updateOrderStatus({
+      uid,
+      merchantTradeNo,
+      status: decision.action,
+      tradeNo: fields?.TradeNo,
+      paymentDate: fields?.PaymentDate,
+      tradeAmt: parseTradeAmt(fields),
+    });
+  }
+  return { ok: true, ...decision, isPaid: decision.action === 'paid' };
 }
 
 export function esc(value) {

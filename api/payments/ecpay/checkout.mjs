@@ -4,7 +4,7 @@ import { notifyNewOrder } from '../../_notify.mjs';
 import { notifyLineNewOrder } from '../../_line.mjs';
 import { serviceCatalog } from '../../_catalog.mjs';
 import { getClientIp, rateLimit, GUEST_ID_RE } from '../../_request.mjs';
-import { REF_CODE_RE, COMMISSION_RATE_PERCENT, computeCommission, isActivePartnerCode } from '../../_partner.mjs';
+import { REF_CODE_RE, COMMISSION_RATE_PERCENT, computeCommission, isActivePartnerCode, checkPartnerSelfPurchase } from '../../_partner.mjs';
 
 
 function getEcpayConfig() {
@@ -73,10 +73,15 @@ function getRequestOrigin(headers) {
 }
 
 function createMerchantTradeNo() {
-  return `DQ${Date.now().toString(36).toUpperCase()}${randomBytes(3).toString('hex').toUpperCase()}`.slice(
-    0,
-    20
-  );
+  // 綠界 MerchantTradeNo 上限 20 碼：DQ + 時間戳 + 隨機段補滿 20 碼，
+  // 隨機段由 6 碼 hex（24 bit）加長到 10 碼（40 bit）降低碰撞。
+  const timestamp = Date.now().toString(36).toUpperCase();
+  const randomLength = Math.max(6, 20 - 2 - timestamp.length);
+  const random = randomBytes(Math.ceil(randomLength / 2))
+    .toString('hex')
+    .toUpperCase()
+    .slice(0, randomLength);
+  return `DQ${timestamp}${random}`.slice(0, 20);
 }
 
 function createCheckout(body, headers, uid) {
@@ -84,9 +89,15 @@ function createCheckout(body, headers, uid) {
   if (!Array.isArray(body?.items) || body.items.length === 0) {
     throw new Error('購物車格式不正確');
   }
+  // 防灌水上限：原始品項列數、合併後單品數量、總數量都有上限。
+  if (body.items.length > 100) {
+    throw new Error('購物車品項太多，請分次結帳');
+  }
 
-  const cartItems = body.items.map((item) => {
-    if (!item || typeof item.id !== 'string' || !item.id) {
+  // 同 id 重複列先合併，避免用重複列繞過單品 99 件上限。
+  const merged = new Map();
+  for (const item of body.items) {
+    if (!item || typeof item.id !== 'string' || !item.id || item.id.length > 128) {
       throw new Error('購物車項目缺少服務代號');
     }
     const quantity = Number(item.quantity);
@@ -96,8 +107,15 @@ function createCheckout(body, headers, uid) {
     if (!serviceCatalog.has(item.id)) {
       throw new Error('購物車包含不存在的服務項目');
     }
-    return { id: item.id, quantity };
-  });
+    merged.set(item.id, (merged.get(item.id) || 0) + quantity);
+  }
+  const cartItems = [...merged.entries()].map(([id, quantity]) => ({ id, quantity }));
+  if (cartItems.some((item) => item.quantity > 99)) {
+    throw new Error('單一商品數量上限 99 件');
+  }
+  if (cartItems.reduce((sum, item) => sum + item.quantity, 0) > 1000) {
+    throw new Error('購物車總數量太多，請分次結帳');
+  }
 
   const payableItems = cartItems.flatMap(({ id, quantity }) => {
     const [title, price] = serviceCatalog.get(id);
@@ -110,7 +128,7 @@ function createCheckout(body, headers, uid) {
     .map(({ id }) => id);
   const totalAmount = payableItems.reduce((total, item) => total + item.subtotal, 0);
 
-  if (totalAmount <= 0) {
+  if (!Number.isSafeInteger(totalAmount) || totalAmount <= 0) {
     throw new Error('購物車內沒有可直接付款的固定價格項目');
   }
 
@@ -150,17 +168,34 @@ function createCheckout(body, headers, uid) {
   };
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.status(405).end('Method Not Allowed');
-    return;
-  }
+// 防重複送出：前端每次結帳嘗試帶 idempotencyKey，同一 key + 同內容
+// 在 15 分鐘內重送（連點、網路重試）回同一張付款單，不重建訂單、
+// 不重寄新訂單信。注意：serverless 各 instance 記憶體不共享，這是
+// 同 instance 內的防重複，不是跨 instance 的全域保證。
+const IDEMPOTENCY_TTL_MS = 15 * 60_000;
+const idempotencyCache = new Map(); // key -> { fingerprint, expiresAt, promise }
+const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9-]{16,64}$/;
 
+function checkoutFingerprint(req) {
+  const auth = String(req.headers?.authorization || '');
+  return createHash('sha256')
+    .update(JSON.stringify({
+      items: req.body?.items || null,
+      recipient: req.body?.recipient || null,
+      ref: req.body?.ref || '',
+      guestId: req.body?.guestId || '',
+      authHash: auth ? createHash('sha256').update(auth).digest('hex') : '',
+    }))
+    .digest('hex');
+}
+
+async function processCheckout(req) {
   try {
     const ip = getClientIp(req);
-    if (!rateLimit(`checkout:${ip}`, 10, 10 * 60_000)) {
-      res.status(429).json({ message: '操作太頻繁，請稍後再試' });
-      return;
+    // 分層 rate limit：短時間爆發 + 10 分鐘總量（in-memory，見 _request.mjs 說明）。
+    if (!rateLimit(`checkout-burst:${ip}`, 5, 60_000)
+        || !rateLimit(`checkout:${ip}`, 10, 10 * 60_000)) {
+      return { status: 429, body: { message: '操作太頻繁，請稍後再試' } };
     }
     // 登入是選用的：有登入綁會員，沒登入用訪客身分結帳。
     const authHeader = req.headers.authorization || '';
@@ -171,6 +206,9 @@ export default async function handler(req, res) {
         ? req.body.guestId
         : `guest-${randomBytes(12).toString('hex')}`;
     const uid = member?.uid || guestId;
+    if (!rateLimit(`checkout-user:${uid}`, 10, 10 * 60_000)) {
+      return { status: 429, body: { message: '操作太頻繁，請稍後再試' } };
+    }
     const recipient = {
       name: typeof req.body?.recipient?.name === 'string' ? req.body.recipient.name.trim().slice(0, 100) : '',
       phone: typeof req.body?.recipient?.phone === 'string' ? req.body.recipient.phone.trim().slice(0, 30) : '',
@@ -202,6 +240,14 @@ export default async function handler(req, res) {
         amount: active ? commissionAmount : 0,
         status: active ? 'unsettled' : 'unverified',
       };
+      // 團購主自買不給分潤（登入 email 比對；查不了時不誤殺，訪客自買擋不到靠人工）
+      if (active && member?.email) {
+        const self = await checkPartnerSelfPurchase(ref, member.email);
+        if (self.selfPurchase) {
+          commission.amount = 0;
+          commission.status = '';
+        }
+      }
     }
     let orderSaved = true;
     try {
@@ -219,9 +265,16 @@ export default async function handler(req, res) {
         commission,
       });
     } catch (orderError) {
-      // Never block payment because order persistence failed; log for follow-up.
+      // Never block payment because order persistence failed; but never
+      // swallow it silently either: structured log here, orderSaved=false
+      // in the response so the frontend warns the customer explicitly.
       orderSaved = false;
-      console.error('Order save failed:', orderError);
+      console.error('[checkout] ORDER_SAVE_FAILED', {
+        merchantTradeNo: checkout.merchantTradeNo,
+        totalAmount: checkout.totalAmount,
+        guest: !member,
+        error: String(orderError?.message || orderError),
+      });
     }
     if (ref) {
       try {
@@ -232,7 +285,12 @@ export default async function handler(req, res) {
           totalAmount: checkout.totalAmount,
           commission,
         });
-      } catch (e) { console.error('Commission ledger failed:', e); }
+      } catch (e) {
+      console.error('[checkout] COMMISSION_LEDGER_FAILED', {
+        merchantTradeNo: checkout.merchantTradeNo,
+        error: String(e?.message || e),
+      });
+    }
     }
     await Promise.allSettled([
       notifyNewOrder({
@@ -256,11 +314,56 @@ export default async function handler(req, res) {
         ip,
       }),
     ]);
-    res.status(200).json({ ...checkout, orderSaved });
+    return { status: 200, body: { ...checkout, orderSaved } };
   } catch (error) {
     console.error('Checkout error:', error);
-    res.status(400).json({
-      message: error instanceof Error ? error.message : '建立付款單失敗',
-    });
+    return {
+      status: 400,
+      body: { message: error instanceof Error ? error.message : '建立付款單失敗' },
+    };
   }
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.status(405).end('Method Not Allowed');
+    return;
+  }
+  const key = req.body?.idempotencyKey;
+  if (key === undefined || key === null || key === '') {
+    // 舊版前端不帶 key：維持既有行為（無防重複保證）。
+    const result = await processCheckout(req);
+    res.status(result.status).json(result.body);
+    return;
+  }
+  if (typeof key !== 'string' || !IDEMPOTENCY_KEY_RE.test(key)) {
+    res.status(400).json({ message: '結帳識別碼格式不正確，請重新整理頁面' });
+    return;
+  }
+  const now = Date.now();
+  for (const [k, v] of idempotencyCache) {
+    if (v.expiresAt <= now) idempotencyCache.delete(k);
+  }
+  const fingerprint = checkoutFingerprint(req);
+  const existing = idempotencyCache.get(key);
+  if (existing) {
+    if (existing.fingerprint !== fingerprint) {
+      res.status(409).json({ message: '訂單內容已變更，請重新整理頁面後再結帳' });
+      return;
+    }
+    const result = await existing.promise;
+    res.status(result.status).json(
+      result.status === 200 ? { ...result.body, idempotentReplay: true } : result.body
+    );
+    return;
+  }
+  if (idempotencyCache.size >= 1000) {
+    idempotencyCache.delete(idempotencyCache.keys().next().value);
+  }
+  const promise = processCheckout(req);
+  idempotencyCache.set(key, { fingerprint, expiresAt: now + IDEMPOTENCY_TTL_MS, promise });
+  const result = await promise;
+  // 失敗不佔 key：客人修正資料後可用同一 key 重送。
+  if (result.status !== 200) idempotencyCache.delete(key);
+  res.status(result.status).json(result.body);
 }

@@ -6,7 +6,7 @@
 //   只存時間與來源分類（threads/dcard/facebook/instagram/line/google/direct），不存 IP、不存個資（IP 只做頻率限制）。
 import { FS_BASE, toFsValue } from './_orders.mjs';
 import { REF_CODE_RE, isActivePartnerCode } from './_partner.mjs';
-import { getClientIp, rateLimit, GUEST_ID_RE } from './_request.mjs';
+import { getClientIp, rateLimit, GUEST_ID_RE, isSameOriginRequest } from './_request.mjs';
 
 function taiwanDate(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -22,6 +22,10 @@ export default async function handler(req, res) {
     res.status(405).end('Method Not Allowed');
     return;
   }
+  if (!isSameOriginRequest(req)) {
+    res.status(403).json({ ok: false });
+    return;
+  }
   try {
     const ip = getClientIp(req);
     if (!rateLimit(`ref-click:${ip}`, 60, 10 * 60_000)) {
@@ -32,6 +36,12 @@ export default async function handler(req, res) {
     if (guestId) {
       if (!GUEST_ID_RE.test(guestId)) {
         res.status(200).json({ ok: false });
+        return;
+      }
+      // Per-guest brake on top of the per-IP one, so one guest id cannot
+      // be replayed to hammer the visitor counter from many IPs.
+      if (!rateLimit(`ref-click-guest:${guestId}`, 30, 10 * 60_000)) {
+        res.status(429).json({ ok: false });
         return;
       }
       const source = ['threads', 'dcard', 'facebook', 'instagram', 'line', 'google', 'direct'].includes(req.body?.source)
@@ -57,7 +67,13 @@ export default async function handler(req, res) {
     }
     const fields = {
       ref: toFsValue(ref),
-      ip: toFsValue(ip || ''),
+      // Click records no longer store the visitor's IP (the IP above is
+      // only used for rate limiting). The empty string is transitional:
+      // current firestore.rules for partnerClicks require an `ip` string
+      // field, so dropping the field entirely would make every click
+      // write fail until the rules are updated in the same deploy.
+      // Once the rules drop the ip requirement, remove this field.
+      ip: toFsValue(''),
       createdAt: toFsValue(new Date()),
     };
     const r = await fetch(`${FS_BASE}/partnerClicks`, {
