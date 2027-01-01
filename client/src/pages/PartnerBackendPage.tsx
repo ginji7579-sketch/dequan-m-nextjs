@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { db } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 
-// 團購主分潤後台：Google 登入，email 須與商家後台綁定的團購主帳號相同。
+// 分潤後台：Google 登入，email 須與商家後台綁定的分潤帳號相同。
 // 只看得到自己的連結、點擊、訂單（遮罩）與分潤，客人個資不顯示。
 interface Partner {
   id: string;
@@ -204,7 +204,7 @@ export default function PartnerBackendPage() {
       <Header />
       <CartDrawer />
       <main className="container mx-auto px-4 max-w-5xl pt-28 md:pt-36 pb-16">
-        <p className="text-sm tracking-widest mb-3" style={{ color: "#C9A86A" }}>團購主分潤後台</p>
+        <p className="text-sm tracking-widest mb-3" style={{ color: "#C9A86A" }}>分潤後台</p>
         <h1 className="text-3xl md:text-4xl font-bold mb-8">我的分潤</h1>
 
         {loading || !checked ? (
@@ -214,10 +214,10 @@ export default function PartnerBackendPage() {
         ) : !user ? (
           <section className="rounded-2xl p-6 md:p-8" style={{ backgroundColor: "#0F2A26", border: "1px solid rgba(201,168,106,0.35)" }}>
             <p className="mb-6" style={{ color: "#CFC6B2" }}>
-              用申請團購主時登記的 Google 帳號登入，即可查看您的專屬連結、訂單與分潤。尚未申請？請點左下角 LINE 聯絡我們申請。
+              用申請分潤時登記的 Google 帳號登入，即可查看您的專屬連結、訂單與分潤。尚未申請？請點左下角 LINE 聯絡我們申請。
             </p>
             <p className="mb-6" style={{ color: "#CFC6B2" }}>
-              分潤範圍：網站架設、新聞稿。其他服務不參與分潤計劃。
+              分潤範圍：網站架設。其他服務不參與分潤計劃。
             </p>
             <Button
               onClick={handleLogin}
@@ -232,9 +232,9 @@ export default function PartnerBackendPage() {
         ) : !partner ? (
           <section className="rounded-2xl p-6 md:p-8 text-center" style={{ backgroundColor: "#0F2A26", border: "1px solid rgba(201,168,106,0.35)" }}>
             <ShieldAlert className="w-12 h-12 mx-auto mb-4" style={{ color: "#35B5AC" }} />
-            <h2 className="text-xl font-bold mb-3">這個帳號還不是團購主</h2>
+            <h2 className="text-xl font-bold mb-3">這個帳號還沒有分潤資格</h2>
             <p className="mb-6" style={{ color: "#CFC6B2" }}>
-              {email} 尚未綁定團購主代碼。請加官方 LINE @068udryk 申請，
+              {email} 尚未綁定分潤代碼。請加官方 LINE @068udryk 申請，
               並提供這個 Google 帳號，德全開通後重新整理就能進來。
             </p>
             <Button onClick={() => logout()} className="rounded-full" style={{ backgroundColor: "#14332E", color: "#F3EAD8" }}>
@@ -281,7 +281,7 @@ export default function PartnerBackendPage() {
               ))}
             </section>
             <p className="text-sm mb-2" style={{ color: "#CFC6B2" }}>
-              分潤範圍：網站架設、新聞稿。其他服務不參與分潤計劃。
+              分潤範圍：網站架設。其他服務不參與分潤計劃。
             </p>
             <p className="text-sm mb-6" style={{ color: "#CFC6B2" }}>
               客人付款完成、商家確認收到匯款後，分潤直接結算匯給你。

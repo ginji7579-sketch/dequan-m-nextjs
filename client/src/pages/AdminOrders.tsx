@@ -334,7 +334,7 @@ export default function AdminOrders() {
       setPartnersError("");
     } catch (error) {
       console.error("Load partners failed:", error);
-      setPartnersError("團購主名單讀取失敗：Firestore 規則可能還沒發布新版，發布後重新整理即可。");
+      setPartnersError("分潤名單讀取失敗：Firestore 規則可能還沒發布新版，發布後重新整理即可。");
     }
   };
 
@@ -344,7 +344,7 @@ export default function AdminOrders() {
   }, [isAdmin, user]);
 
   const addPartner = async () => {
-    if (!canEdit) { toast.error("你只有檢視權限，不能開團購主代碼"); return; }
+    if (!canEdit) { toast.error("你只有檢視權限，不能開分潤代碼"); return; }
     const code = newPartnerCode.trim();
     if (!/^[A-Za-z0-9_-]{2,32}$/.test(code)) {
       toast.error("代碼請用英文、數字、- 或 _，2 到 32 個字");
@@ -356,7 +356,7 @@ export default function AdminOrders() {
     }
     const partnerEmail = newPartnerEmail.trim().toLowerCase();
     if (partnerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(partnerEmail)) {
-      toast.error("團購主 Google 帳號 email 格式不正確");
+      toast.error("Google 帳號 email 格式不正確");
       return;
     }
     setSavingPartner(true);
@@ -383,7 +383,7 @@ export default function AdminOrders() {
   };
 
   const togglePartner = async (partner: Partner) => {
-    if (!canEdit) { toast.error("你只有檢視權限，不能更改團購主"); return; }
+    if (!canEdit) { toast.error("你只有檢視權限，不能更改分潤資料"); return; }
     const code = partner.code || partner.id;
     const next = partner.status === "active" ? "paused" : "active";
     setSavingPartner(true);
@@ -410,12 +410,12 @@ export default function AdminOrders() {
   };
 
   const saveEditPartner = async () => {
-    if (!canEdit) { toast.error("你只有檢視權限，不能更改團購主"); return; }
+    if (!canEdit) { toast.error("你只有檢視權限，不能更改分潤資料"); return; }
     const code = editingPartnerCode;
     if (!code) return;
     const partnerEmail = editPartnerEmail.trim().toLowerCase();
     if (partnerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(partnerEmail)) {
-      toast.error("團購主 Google 帳號 email 格式不正確");
+      toast.error("Google 帳號 email 格式不正確");
       return;
     }
     setSavingPartner(true);
@@ -432,7 +432,7 @@ export default function AdminOrders() {
       await setDoc(doc(db, "partnerCodes", code), { code, active: editPartnerStatus === "active", updatedAt: new Date() });
       setEditingPartnerCode("");
       await loadPartners();
-      toast.success("團購主資料已更新");
+      toast.success("分潤資料已更新");
     } catch (error) {
       console.error("Edit partner failed:", error);
       toast.error("編輯失敗：Firestore 規則可能還沒發布新版");
@@ -691,7 +691,7 @@ export default function AdminOrders() {
     );
   }
 
-  // 團購主分潤報表：只算已付款/處理中/完成且分潤未結算的訂單；
+  // 分潤報表：只算已付款/處理中/完成且分潤未結算的訂單；
   // 未付款、取消、退款不算，代碼未開通（unverified）分潤為 0 待人工確認。
   const paidStatuses = ["paid", "processing", "completed"];
   const refOrders = orders.filter((o) => o.ref);
@@ -839,7 +839,7 @@ export default function AdminOrders() {
         <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
           <h2 className="text-lg font-bold text-[#2C3E50] mb-1">管理員帳號</h2>
           <p className="text-sm text-gray-500 mb-4">
-            只有主要管理員可以編輯與更改權限；其他管理員預設可檢視（看得到全部客人完整資料）。主要管理員可把個別管理員改為可編輯。團購主不要加在這裡，團購主在下方「團購主分潤」區塊開通。
+            只有主要管理員可以編輯與更改權限；其他管理員預設可檢視（看得到全部客人完整資料）。主要管理員可把個別管理員改為可編輯。申請分潤的人不要加在這裡，分潤在下方「分潤」區塊開通。
           </p>
           <ul className="space-y-2 mb-4">
             <li className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3">
@@ -969,15 +969,15 @@ export default function AdminOrders() {
         </section>
 
         <section className="bg-white rounded-xl border border-[#E8E6E1] p-6 mb-6">
-          <h2 className="text-lg font-bold text-[#2C3E50] mb-1">團購主分潤（10%）</h2>
+          <h2 className="text-lg font-bold text-[#2C3E50] mb-1">分潤（10%）</h2>
           <p className="text-sm text-gray-500 mb-4">
-            團購主加官方 LINE 申請、你確認後在這裡開代碼，專屬連結就是 dequan-m.com/?ref=代碼。
-            客人點連結後 30 天內下單自動記在團購主名下；客人付款完成、你確認收到匯款後，在下方訂單按「標記已收到款項」，分潤直接結算、匯完按「標記已結算」。
-            分潤範圍：網站架設、新聞稿。其他服務不參與分潤計劃。未付款、取消、退款不算分潤。開通團購主給分潤後台（/partner/admin）看自己遮罩資料；管理員權限另外在上方「管理員帳號」管理。
+            申請分潤加官方 LINE、你確認後在這裡開代碼，專屬連結就是 dequan-m.com/?ref=代碼。
+            客人點連結後 30 天內下單自動記在對方名下；客人付款完成、你確認收到匯款後，在下方訂單按「標記已收到款項」，分潤直接結算、匯完按「標記已結算」。
+            分潤範圍：網站架設。其他服務不參與分潤計劃。未付款、取消、退款不算分潤。開通後給分潤後台（/partner/admin）看自己遮罩資料；管理員權限另外在上方「管理員帳號」管理。
           </p>
           {partnersError ? <p className="text-sm text-red-500 mb-4">{partnersError}</p> : null}
           {commissionRows.length === 0 ? (
-            <p className="text-sm text-gray-500 mb-4">目前還沒有團購主，在下方開第一個代碼。</p>
+            <p className="text-sm text-gray-500 mb-4">目前還沒有人申請分潤，在下方開第一個代碼。</p>
           ) : (
             <div className="space-y-3 mb-4">
               {commissionRows.map(({ partner, code, orderCount, paidAmount, unsettledCommission, readyCommission, waitingCommission, settledCommission }) => (
@@ -1020,8 +1020,8 @@ export default function AdminOrders() {
                   </div>
                   {canEdit && editingPartnerCode === code ? (
                     <div className="flex flex-wrap gap-2 mt-3">
-                      <input value={editPartnerName} onChange={(e) => setEditPartnerName(e.target.value)} placeholder="團購主姓名" className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
-                      <input value={editPartnerEmail} onChange={(e) => setEditPartnerEmail(e.target.value)} placeholder="團購主 Google 帳號 email（登入分潤後台用）" className="flex-1 min-w-[220px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
+                      <input value={editPartnerName} onChange={(e) => setEditPartnerName(e.target.value)} placeholder="姓名" className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
+                      <input value={editPartnerEmail} onChange={(e) => setEditPartnerEmail(e.target.value)} placeholder="Google 帳號 email（登入分潤後台用）" className="flex-1 min-w-[220px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
                       <input value={editPartnerLine} onChange={(e) => setEditPartnerLine(e.target.value)} placeholder="LINE ID" className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
                       <input value={editPartnerBankName} onChange={(e) => setEditPartnerBankName(e.target.value)} placeholder="銀行名稱／代碼，例：玉山銀行 808" className="flex-1 min-w-[180px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
                       <input value={editPartnerBankAccount} onChange={(e) => setEditPartnerBankAccount(e.target.value)} placeholder="銀行帳號" inputMode="numeric" className="flex-1 min-w-[180px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white" />
@@ -1039,7 +1039,7 @@ export default function AdminOrders() {
           )}
           {unknownRefOrders.length > 0 ? (
             <p className="text-sm text-amber-600 mb-4">
-              有 {unknownRefOrders.length} 筆訂單帶了未開通的代碼（分潤記 0），請確認是不是團購主打錯代碼，確認後開通代碼並人工處理。
+              有 {unknownRefOrders.length} 筆訂單帶了未開通的代碼（分潤記 0），請確認是不是打錯分潤代碼，確認後開通代碼並人工處理。
             </p>
           ) : null}
           {canEdit ? (
@@ -1053,13 +1053,13 @@ export default function AdminOrders() {
               <input
                 value={newPartnerName}
                 onChange={(e) => setNewPartnerName(e.target.value)}
-                placeholder="團購主姓名"
+                placeholder="姓名"
                 className="flex-1 min-w-[140px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
               />
               <input
                 value={newPartnerEmail}
                 onChange={(e) => setNewPartnerEmail(e.target.value)}
-                placeholder="團購主 Google 帳號 email（登入分潤後台用）"
+                placeholder="Google 帳號 email（登入分潤後台用）"
                 className="flex-1 min-w-[220px] border border-[#E8E6E1] rounded-full px-4 py-2 text-sm text-[#2C3E50] bg-white"
               />
               <input
@@ -1093,7 +1093,7 @@ export default function AdminOrders() {
               onChange={(e) => setRefFilter(e.target.value)}
               className="border border-[#E8E6E1] rounded-full px-3 py-1 text-sm text-[#2C3E50] bg-white"
             >
-              <option value="all">全部團購主</option>
+              <option value="all">全部</option>
               {partners.map((x) => {
                 const code = x.code || x.id;
                 return <option key={code} value={code}>{x.name || code}（{code}）</option>;
@@ -1101,13 +1101,13 @@ export default function AdminOrders() {
             </select>
           </div>
           {visibleRefOrders.length === 0 ? (
-            <p className="text-sm text-gray-500">目前沒有團購主帶來的訂單</p>
+            <p className="text-sm text-gray-500">目前沒有分潤訂單</p>
           ) : (
             <ul className="space-y-2">
               {visibleRefOrders.map((order) => (
                 <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 border border-[#EFECE4] rounded-lg px-4 py-3 text-sm text-gray-600">
                   <span>
-                    {order.merchantTradeNo || order.id}・團購主 {order.ref}・
+                    {order.merchantTradeNo || order.id}・分潤代碼 {order.ref}・
                     {statusOptions.find((s) => s.value === (order.status || "pending"))?.text || order.status}
                     ・參加金額 {currencyFormatter.format(order.commissionEligibleAmount || 0)}
                     ・分潤 {currencyFormatter.format(order.commissionAmount || 0)}
@@ -1189,7 +1189,7 @@ export default function AdminOrders() {
                     ) : null}
                     {order.ref ? (
                       <p className="text-sm text-gray-600 mt-1">
-                        來源團購主：{order.ref}・應分潤 {currencyFormatter.format(order.commissionAmount || 0)}
+                        來源分潤代碼：{order.ref}・應分潤 {currencyFormatter.format(order.commissionAmount || 0)}
                         （{order.commissionStatus === "settled" ? "已結算" : order.commissionStatus === "unverified" ? "代碼未開通" : "未結算"}）
                         ・商家收到款項：{order.merchantReceived ? "● 已收到" : "○ 未收到"}
                       </p>
