@@ -3,6 +3,17 @@
 // LINE、Facebook、Threads 抓預覽時不跑 JS，所以在 Edge 依網址換成該頁的標題與說明。
 const SITE = "https://www.dequan-m.com";
 
+// 安全標頭（與 vercel.json 同步，改一邊要改另一邊）。
+// CSP 只用 Report-Only：瀏覽器只在 console 回報違規、完全不擋，
+// 所以不會擋 Firebase 登入或綠界 ECPay 付款；正式強制前先看回報再收緊。
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), accelerometer=(), gyroscope=(), magnetometer=(), usb=()",
+  "content-security-policy-report-only": "default-src 'self'; script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.google-analytics.com https://*.google-analytics.com; frame-src 'self' https://dequan-m.firebaseapp.com https://accounts.google.com https://payment.ecpay.com.tw https://payment-stage.ecpay.com.tw; form-action 'self' https://payment.ecpay.com.tw https://payment-stage.ecpay.com.tw; worker-src 'self' blob:; manifest-src 'self'; base-uri 'self'; object-src 'none'",
+};
+
 const PAGES = {
   "/website-pricing": ["形象網站價格多少？一頁式 NT$1,000、形象網站 NT$2,000", "形象網站價格怎麼算？德全有限公司一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000，先看需求再選方案。"],
   "/website-pricing/island": ["形象網站島 NT$3,000", "首頁做成可以拖曳、縮放的互動島，客人點標籤就進到每個頁面。"],
@@ -153,6 +164,6 @@ export default async function middleware(request) {
   html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(svc)}</script><script type="application/ld+json">${JSON.stringify(crumb)}</script></head>`);
   return new Response(html, {
     status: 200,
-    headers: { "content-type": "text/html; charset=utf-8" },
+    headers: { "content-type": "text/html; charset=utf-8", ...SECURITY_HEADERS },
   });
 }

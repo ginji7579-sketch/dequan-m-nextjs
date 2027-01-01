@@ -2,12 +2,22 @@
 // Secrets come only from environment variables, never from code:
 //   LINE_CHANNEL_SECRET       - verifies webhook x-line-signature
 //   LINE_CHANNEL_ACCESS_TOKEN - sends push messages
-//   LINE_NOTIFY_USER_ID       - optional fixed recipient userId
-// Recipients who follow/message the official account are saved by the
-// webhook to Firestore lineRecipients/{userId} (service-account write).
+//   LINE_NOTIFY_USER_ID       - the single allowlisted recipient userId
+//   LINE_NOTIFY_USER_IDS      - optional comma-separated allowlist instead
+//
+// Fail closed / paused by default:
+// - Followers and people who message the official account are NEVER added
+//   as recipients. The webhook does not store anyone, and the legacy
+//   lineRecipients collection is no longer read for push targets.
+// - Push messages go only to the allowlist configured above. With no
+//   allowlist configured (the current paused state) nothing is sent.
+// - The push text never contains the customer's address or IP.
 // Nothing here ever blocks or fails checkout: errors are logged only.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { getAdminAccessToken, FS_BASE } from './_orders.mjs';
+
+// LINE userIds are "U" followed by 32 hex characters. Anything else in the
+// allowlist configuration is ignored (fail closed, never guessed).
+const LINE_USER_ID_RE = /^U[0-9a-f]{32}$/;
 
 export function verifyLineSignature(rawBody, signature) {
   const secret = process.env.LINE_CHANNEL_SECRET;
@@ -18,72 +28,51 @@ export function verifyLineSignature(rawBody, signature) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export async function saveLineRecipient(userId, eventType) {
-  if (!userId || typeof userId !== 'string') return false;
-  const token = await getAdminAccessToken();
-  if (!token) {
-    console.warn('LINE recipient save skipped: Firebase service account env not configured');
-    return false;
-  }
-  const fields = {
-    userId: { stringValue: userId },
-    lastEvent: { stringValue: eventType || '' },
-    updatedAt: { timestampValue: new Date().toISOString() },
-  };
-  const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${k}`).join('&');
-  const res = await fetch(`${FS_BASE}/lineRecipients/${encodeURIComponent(userId)}?${mask}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ fields }),
-  });
-  if (!res.ok) console.error('LINE recipient save failed', res.status);
-  return res.ok;
+// Kept only so existing imports keep working. It intentionally stores
+// nothing: following or messaging the official account must not subscribe
+// anyone to order notifications that contain customer details.
+export async function saveLineRecipient() {
+  return false;
 }
 
-async function listLineRecipients() {
-  const ids = new Set();
-  if (process.env.LINE_NOTIFY_USER_ID) ids.add(process.env.LINE_NOTIFY_USER_ID);
-  const token = await getAdminAccessToken();
-  if (token) {
-    try {
-      const res = await fetch(`${FS_BASE}/lineRecipients?pageSize=100`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        for (const doc of data.documents || []) {
-          const id = doc.fields?.userId?.stringValue;
-          if (id) ids.add(id);
-        }
-      }
-    } catch (error) {
-      console.error('LINE recipient list failed:', error);
-    }
-  }
-  return [...ids];
+function listLineRecipients() {
+  const configured = [
+    process.env.LINE_NOTIFY_USER_ID || '',
+    ...(process.env.LINE_NOTIFY_USER_IDS || '').split(','),
+  ]
+    .map((id) => id.trim())
+    .filter((id) => LINE_USER_ID_RE.test(id));
+  return [...new Set(configured)];
 }
 
-export async function notifyLineNewOrder({ merchantTradeNo, recipient, items, totalAmount, email, guest, ip }) {
+function clean(value, maxLength) {
+  return typeof value === 'string' ? value.slice(0, maxLength) : '';
+}
+
+// Note: `recipient.address` and `ip` may still be passed by existing
+// callers; they are deliberately not read here and never pushed.
+export async function notifyLineNewOrder({ merchantTradeNo, recipient, items, totalAmount, email, guest }) {
   const accessToken = process.env.LINE_CHANNEL_ACCESS_TOKEN;
-  if (!accessToken) return; // not configured yet: skip, never block checkout
+  if (!accessToken) return; // paused / not configured: skip, never block checkout
   try {
-    const recipients = await listLineRecipients();
+    const recipients = listLineRecipients();
     if (!recipients.length) {
-      console.warn('LINE order notify skipped: no recipient userId saved yet');
+      // No allowlisted recipient configured: send to nobody.
+      console.warn('LINE order notify skipped');
       return;
     }
     const text = [
-      `德全有限公司新訂單 ${merchantTradeNo}`,
+      `德全有限公司新訂單 ${clean(String(merchantTradeNo || ''), 64)}`,
       '狀態：待付款（客人前往綠界付款中）',
-      `姓名：${recipient?.name || ''}`,
-      `電話：${recipient?.phone || ''}`,
-      `地址：${recipient?.address || ''}`,
-      `備註：${recipient?.remark || ''}`,
-      `客人帳號：${email || (guest ? '訪客（未登入）' : '')}`,
-      ...(ip ? [`IP：${ip}`] : []),
+      `姓名：${clean(recipient?.name, 100)}`,
+      `電話：${clean(recipient?.phone, 30)}`,
+      `備註：${clean(recipient?.remark, 500)}`,
+      `客人帳號：${clean(email, 254) || (guest ? '訪客（未登入）' : '')}`,
       '項目：',
-      ...(items || []).map((i) => `  ${i.title} x ${i.quantity} = NT$${i.subtotal}`),
-      `總金額：NT$${totalAmount}`,
+      ...(Array.isArray(items) ? items.slice(0, 50) : []).map(
+        (i) => `  ${clean(i?.title, 200)} x ${Number(i?.quantity) || 0} = NT$${Number(i?.subtotal) || 0}`
+      ),
+      `總金額：NT$${Number(totalAmount) || 0}`,
       '商家後台：https://www.dequan-m.com/admin',
     ].join('\n').slice(0, 4900);
     for (const to of recipients) {
@@ -96,12 +85,12 @@ export async function notifyLineNewOrder({ merchantTradeNo, recipient, items, to
           body: JSON.stringify({ to, messages: [{ type: 'text', text }] }),
           signal: controller.signal,
         });
-        if (!res.ok) console.error('LINE push failed', res.status, (await res.text().catch(() => '')).slice(0, 200));
+        if (!res.ok) console.error('LINE push failed', res.status);
       } finally {
         clearTimeout(timer);
       }
     }
   } catch (error) {
-    console.error('LINE order notify failed:', error);
+    console.error('LINE order notify failed');
   }
 }
