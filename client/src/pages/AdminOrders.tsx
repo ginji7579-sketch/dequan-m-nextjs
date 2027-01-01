@@ -155,7 +155,7 @@ export default function AdminOrders() {
   const [visitorsLoading, setVisitorsLoading] = useState(false);
   const [visitorsError, setVisitorsError] = useState("");
   const [visitorRange, setVisitorRange] = useState<7 | 30>(7);
-  const [visitorSources, setVisitorSources] = useState<{ threads: number; dcard: number; google: number; direct: number }>({ threads: 0, dcard: 0, google: 0, direct: 0 });
+  const [visitorSources, setVisitorSources] = useState<{ threads: number; dcard: number; facebook: number; instagram: number; line: number; google: number; direct: number }>({ threads: 0, dcard: 0, facebook: 0, instagram: 0, line: 0, google: 0, direct: 0 });
 
   // 舊的 server session（sessionUser）與 Firebase Google 登入（user）
   // Firebase（user）；商家後台兩種都要認，否則會被踢去登入頁再導到會員中心。
@@ -584,10 +584,10 @@ export default function AdminOrders() {
         const counts = snaps.map((snap, i) => ({ date: dates[i], count: snap ? snap.size : 0 }));
         // 今天來源：讀今天訪客文件的 source 分類，舊紀錄沒有來源歸直接／其他。
         const todaySnap = snaps[snaps.length - 1];
-        const sources = { threads: 0, dcard: 0, google: 0, direct: 0 };
+        const sources = { threads: 0, dcard: 0, facebook: 0, instagram: 0, line: 0, google: 0, direct: 0 };
         todaySnap?.forEach((d) => {
           const src = d.data()?.source;
-          if (src === "threads" || src === "dcard" || src === "google") sources[src] += 1;
+          if (src === "threads" || src === "dcard" || src === "facebook" || src === "instagram" || src === "line" || src === "google") sources[src] += 1;
           else sources.direct += 1;
         });
         if (!cancelled) {
@@ -810,10 +810,13 @@ export default function AdminOrders() {
                   {([
                     ["Threads 脆", visitorSources.threads],
                     ["Dcard 低卡", visitorSources.dcard],
+                    ["Facebook 臉書", visitorSources.facebook],
+                    ["Instagram IG", visitorSources.instagram],
+                    ["LINE 賴", visitorSources.line],
                     ["Google 搜尋", visitorSources.google],
                     ["直接輸入／其他", visitorSources.direct],
                   ] as const).map(([label, count]) => {
-                    const max = Math.max(1, visitorSources.threads, visitorSources.dcard, visitorSources.google, visitorSources.direct);
+                    const max = Math.max(1, visitorSources.threads, visitorSources.dcard, visitorSources.facebook, visitorSources.instagram, visitorSources.line, visitorSources.google, visitorSources.direct);
                     return (
                       <div key={label} className="flex items-center gap-3">
                         <span className="w-32 sm:w-40 shrink-0 text-sm">{label}</span>

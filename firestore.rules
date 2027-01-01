@@ -235,7 +235,7 @@ service cloud.firestore {
       allow create: if date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
         && visitorId.matches('guest-[A-Za-z0-9-]{16,64}')
         && request.resource.data.keys().hasOnly(['createdAt', 'source'])
-        && request.resource.data.source in ['threads', 'dcard', 'google', 'direct'];
+        && request.resource.data.source in ['threads', 'dcard', 'facebook', 'instagram', 'line', 'google', 'direct'];
       allow update, delete: if false;
     }
     match /{document=**} {

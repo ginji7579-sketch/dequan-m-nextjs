@@ -3,7 +3,7 @@
 // - 帶 ref：客人點 ?ref=代碼 進站時前端呼叫一次，寫遮罩點擊紀錄。
 // - 帶 guestId：每日訪客計數，用訪客代號當文件編號寫進
 //   dailyVisitors/{台灣日期}/visitors/{訪客代號}，同一人同一天不重複算，
-//   只存時間與來源分類（threads/dcard/google/direct），不存 IP、不存個資（IP 只做頻率限制）。
+//   只存時間與來源分類（threads/dcard/facebook/instagram/line/google/direct），不存 IP、不存個資（IP 只做頻率限制）。
 import { FS_BASE, toFsValue } from './_orders.mjs';
 import { REF_CODE_RE, isActivePartnerCode } from './_partner.mjs';
 import { getClientIp, rateLimit, GUEST_ID_RE } from './_request.mjs';
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
         res.status(200).json({ ok: false });
         return;
       }
-      const source = ['threads', 'dcard', 'google', 'direct'].includes(req.body?.source)
+      const source = ['threads', 'dcard', 'facebook', 'instagram', 'line', 'google', 'direct'].includes(req.body?.source)
         ? req.body.source
         : 'direct';
       const date = taiwanDate();

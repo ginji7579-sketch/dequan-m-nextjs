@@ -103,15 +103,31 @@ function isAutomatedBrowser() {
   } catch {}
   return false;
 }
-// 訪客來源：依 utm_source 與 referrer 判斷，只存分類不存完整網址。
+// 訪客來源：只存分類，不存完整網址、不存完整 UA。
+// 三層判斷：utm_source 標記 → App 內建瀏覽器 UA 特徵 → referrer 網域。
 function visitorSource() {
   try {
     const utm = (new URLSearchParams(window.location.search).get("utm_source") || "").toLowerCase();
+    if (utm) {
+      if (/threads/.test(utm)) return "threads";
+      if (/dcard/.test(utm)) return "dcard";
+      if (/instagram|^ig$/.test(utm)) return "instagram";
+      if (/facebook|^fb$/.test(utm)) return "facebook";
+      if (/^line$|line\.me/.test(utm)) return "line";
+      if (/google/.test(utm)) return "google";
+    }
+    const ua = navigator.userAgent || "";
+    if (/Threads|Barcelona/i.test(ua)) return "threads";
+    if (/Instagram/i.test(ua)) return "instagram";
+    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return "facebook";
+    if (/\bLine\//i.test(ua)) return "line";
     const ref = (document.referrer || "").toLowerCase();
-    const hay = `${utm} ${ref}`;
-    if (/threads|instagram/.test(hay)) return "threads";
-    if (/dcard/.test(hay)) return "dcard";
-    if (/google/.test(hay)) return "google";
+    if (/threads\.net|threads\.com/.test(ref)) return "threads";
+    if (/dcard\.tw/.test(ref)) return "dcard";
+    if (/instagram\.com/.test(ref)) return "instagram";
+    if (/facebook\.com|fb\.com|fb\.me/.test(ref)) return "facebook";
+    if (/line\.me|line-apps\.com/.test(ref)) return "line";
+    if (/google\./.test(ref)) return "google";
   } catch {}
   return "direct";
 }
