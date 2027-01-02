@@ -74,6 +74,9 @@ export default async function middleware(request) {
   let name = page ? page[0] : null;
   let desc = page ? page[1] : "德全有限公司提供新聞稿撰寫、新聞稿刊登、精準媒體行銷與網站架設服務。";
   if (path.startsWith("/skincare/")) { name = "保養專區"; desc = "德全有限公司保養專區，建議售價原價。"; }
+  if (path === "/skincare/skincare-hot-mask") { name = "保濕修護面膜（熱賣）"; desc = "德全有限公司保養專區熱賣保濕修護面膜，價格待定，請加 LINE 詢問。"; }
+  if (path === "/skincare/skincare-hot-suxianqie") { name = "塑纖切 30包 NT$2,000（熱賣）"; desc = "德全有限公司保養專區熱賣塑纖切 30包 NT$2,000，建議售價原價。"; }
+  if (path === "/skincare/skincare-hot-lipbalm") { name = "初生光采護唇膏 SPF35 NT$600（熱賣）"; desc = "德全有限公司保養專區熱賣初生光采護唇膏 SPF35 NT$600，建議售價原價。"; }
   if (path === "/checkout" && url.searchParams.get("add") === "website-island") {
     name = "形象網站島 NT$3,000 結帳";
     desc = "形象網站島 NT$3,000，點連結直接結帳。";
@@ -141,9 +144,16 @@ export default async function middleware(request) {
     "/contact": [["怎麼聯絡德全有限公司？","官方 LINE @068udryk、LINE ginji7579、電話 0930137329、mail ginji7579@gmail.com。"],["下單前可以先問嗎？","可以，先加官方 LINE @068udryk 問清楚方案與價格，再下單。"],["德全有限公司做什麼？","網站架設、新聞稿撰寫與刊登、媒體行銷、社群經營與 GEO。"]],
     "/portfolio": [["德全有限公司有作品嗎？","有，作品集頁可看網站架設與媒體行銷作品，下單前可先加官方 LINE @068udryk 詢問。"],["可以先看作品再決定嗎？","可以，先看作品集，再選一頁式 NT$1,000、形象網站 NT$2,000 或形象網站島 NT$3,000。"]],
     "/group-buy": [["年菜多少錢？","套組 NT$4,200 起、NT$5,200。"]],
-    "/skincare": [["保養專區價格？","建議售價原價。"]],
+    "/skincare": [["保養專區價格？","建議售價原價。"],["保養專區熱賣有什麼？","保濕修護面膜價格待定請詢問、塑纖切 30包 NT$2,000、初生光采護唇膏 SPF35 NT$600。"]],
+    "/website-pricing/blog": [["部落格網站多少錢？","NT$2,000。"]],
+    "/website-pricing/special": [["特殊功能網站多少錢？","NT$2,000，依功能確認內容。"]],
+    "/website-pricing/fixedshop": [["定版式購物網站多少錢？","NT$10,000。"]],
+    "/services": [["美編設計做什麼？","名片設計、Logo 設計、廣告文宣，依需求報價。"]],
+    "/video-production": [["影音製作多少錢？","依需求報價，下單前可先加官方 LINE @068udryk 詢問。"]],
+    "/about": [["德全有限公司做什麼？","網站架設、新聞稿撰寫與刊登、媒體行銷、社群經營與 GEO。"]],
     "/partner": [
-      ["分潤幾成？", "10%，依參加商品實付金額計算，未付款、取消、退款不算。"],
+      ["哪些服務有分潤？", "只有網站架設參加分潤計劃，其他服務不參與。"],
+      ["分潤幾成？", "10%，依網站架設實付金額計算，未付款、取消、退款不算。"],
       ["分潤連結有效多久？", "客人點連結後 30 天內下單都記在你名下，以最後點的連結為準。"],
     ],
   };
