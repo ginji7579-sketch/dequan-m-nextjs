@@ -64,7 +64,7 @@ export default function FortuneTellingPage() {
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-3xl font-extrabold text-white sm:text-4xl">算命專區</h1>
             <p className="mt-5 text-left text-base leading-loose text-[#D8E2DA] sm:text-lg">
-              德全有限公司算命專區提供算命綜合分析，結合八字、星宿與星盤交叉比對，協助你看清事業、財運、感情與人生走向。每次 500 元，點下方方案即可查看詳細內容。
+              德全有限公司算命專區提供算命綜合分析，結合八字、星宿與星盤交叉比對，協助你看清事業、財運、感情與人生走向。每次 2,000 元，點下方方案即可查看詳細內容。
             </p>
           </div>
         </section>
@@ -84,6 +84,20 @@ export default function FortuneTellingPage() {
             ))}
           </div>
 
+          {/* 服務內容 */}
+          <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-gray-100 bg-white p-8 shadow-sm">
+            <h2 className="text-2xl font-bold text-gray-900 mb-3">服務內容</h2>
+            <p className="text-gray-600 leading-relaxed mb-4">除了看自己的命盤，也可以幫你看身邊的人：</p>
+            <ul className="space-y-2 text-gray-700 leading-relaxed">
+              <li>• 誰是你的喜用，接近他對你最好</li>
+              <li>• 誰會給你錢，財運貴人是誰</li>
+              <li>• 誰會給你官做，事業上誰能提拔你</li>
+              <li>• 誰要遠離他，接近了容易破財惹事</li>
+              <li>• 誰對你有幫助，困難時誰會拉你一把</li>
+            </ul>
+            <p className="text-gray-600 leading-relaxed mt-4">把想看的人的出生資料給我們，一起幫你看。</p>
+          </div>
+
           {/* 價格卡 */}
           <div className="flex justify-center mt-8">
             <div
@@ -98,7 +112,7 @@ export default function FortuneTellingPage() {
                 <h2 className="text-white text-2xl font-bold mb-1">算命綜合分析</h2>
                 <p className="text-white/70 text-sm mb-3">八字・星宿・星盤</p>
                 <p className="text-3xl font-extrabold text-white">
-                  NT$<span className="text-amber-300">500</span>
+                  NT$<span className="text-amber-300">2,000</span>
                   <span className="text-base font-medium text-white/70"> ／次</span>
                 </p>
               </div>
@@ -137,9 +151,9 @@ export default function FortuneTellingPage() {
         </section>
         <SeoFaq
           title="線上算命多少錢？"
-          intro="德全有限公司算命綜合分析 NT$500／次，結合八字、星宿、星盤，下單後點左下角 LINE 提供出生資料即可。命理分析僅供參考。"
+          intro="德全有限公司算命綜合分析 NT$2,000／次，結合八字、星宿、星盤，也可以幫你看身邊的人：誰是你的喜用、誰會給你錢、誰會給你官做、誰要遠離他、誰對你有幫助。下單後點左下角 LINE 提供出生資料即可。命理分析僅供參考。"
           faqs={[
-            ['算命一次多少錢？', 'NT$500／次，算命綜合分析結合八字、星宿、星盤。'],
+            ['算命一次多少錢？', 'NT$2,000／次，算命綜合分析結合八字、星宿、星盤。'],
             ['下單後要提供什麼？', '出生日期、時間、地點與想問的問題，點左下角 LINE 傳給我們。'],
             ['算命準嗎？', '命理分析僅供參考，人生方向仍取決於自身努力與選擇。'],
           ]}
