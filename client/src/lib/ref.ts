@@ -1,5 +1,5 @@
-// 團購主分潤連結追蹤：客人點 ?ref=代碼 進站，代碼存 localStorage 30 天，
-// 最後點擊為準；結帳時把代碼一起送出，訂單就記在該團購主名下。
+// 分潤連結追蹤：客人點 ?ref=代碼 進站，代碼存 localStorage 30 天，
+// 最後點擊為準；結帳時把代碼一起送出，訂單就記在該分潤代碼名下。
 const REF_KEY = "dequan-ref";
 const REF_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const REF_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;

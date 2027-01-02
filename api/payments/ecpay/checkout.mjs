@@ -227,7 +227,7 @@ async function processCheckout(req) {
     if (recipient.address && (recipient.address.length < 10 || !/(縣|市)/.test(recipient.address) || !/(區|鄉|鎮|市)/.test(recipient.address) || !/(路|街|大道)/.test(recipient.address) || !/\d+號/.test(recipient.address)))
       throw new Error('地址要完整，請填縣市、區、路名和門牌號碼，例如：臺北市信義區永吉路77號');
     const checkout = createCheckout(req.body, req.headers, uid);
-    // 團購主分潤：ref 格式先驗，代碼須為後台開通中才計分潤；
+    // 分潤：ref 格式先驗，代碼須為後台開通中才計分潤；
     // 分潤金額後端依參加商品小計算，客人送什麼都不影響。
     const ref = typeof req.body?.ref === 'string' && REF_CODE_RE.test(req.body.ref) ? req.body.ref : '';
     let commission = { ratePercent: 0, eligibleAmount: 0, amount: 0, status: '' };
@@ -240,7 +240,7 @@ async function processCheckout(req) {
         amount: active ? commissionAmount : 0,
         status: active ? 'unsettled' : 'unverified',
       };
-      // 團購主自買不給分潤（登入 email 比對；查不了時不誤殺，訪客自買擋不到靠人工）
+      // 自買不給分潤（登入 email 比對；查不了時不誤殺，訪客自買擋不到靠人工）
       if (active && member?.email) {
         const self = await checkPartnerSelfPurchase(ref, member.email);
         if (self.selfPurchase) {
