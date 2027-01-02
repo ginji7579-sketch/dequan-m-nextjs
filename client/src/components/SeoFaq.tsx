@@ -4,12 +4,12 @@ export default function SeoFaq({
   title,
   intro,
   faqs,
-  links,
+  links = [],
 }: {
   title: string;
   intro: string;
   faqs: [string, string][];
-  links: [string, string][];
+  links?: [string, string][];
 }) {
   return (
     <section className="container mx-auto px-4 py-6 sm:py-8">
@@ -26,17 +26,19 @@ export default function SeoFaq({
             </p>
           ))}
         </div>
-        <p className="mt-6 text-base leading-loose text-[#D8E2DA]">
-          {links.map(([label, href], i) => (
-            <span key={href}>
-              {i > 0 ? '・' : ''}
-              <a href={href} className="font-bold text-[#C9A86A] underline">
-                {label}
-              </a>
-            </span>
-          ))}
-          ，不確定點左下角 LINE 問我們。
-        </p>
+        {links.length > 0 && (
+          <p className="mt-6 text-base leading-loose text-[#D8E2DA]">
+            {links.map(([label, href], i) => (
+              <span key={href}>
+                {i > 0 ? '・' : ''}
+                <a href={href} className="font-bold text-[#C9A86A] underline">
+                  {label}
+                </a>
+              </span>
+            ))}
+            ，不確定點左下角 LINE 問我們。
+          </p>
+        )}
       </article>
     </section>
   );

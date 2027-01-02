@@ -157,7 +157,6 @@ export default function FortuneTellingPage() {
             ['下單後要提供什麼？', '出生日期、時間、地點與想問的問題，點左下角 LINE 傳給我們。'],
             ['算命準嗎？', '命理分析僅供參考，人生方向仍取決於自身努力與選擇。'],
           ]}
-          links={[['網站架設', '/website-pricing'], ['新聞稿刊登', '/media-marketing-pricing/pressrelease-media']]}
         />
       </main>
 
