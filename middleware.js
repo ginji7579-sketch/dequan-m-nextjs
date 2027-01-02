@@ -36,7 +36,7 @@ const PAGES = {
   "/contact": ["聯絡我們", "官方 LINE @068udryk、LINE ginji7579、電話 0930137329、mail ginji7579@gmail.com。"],
   "/skincare": ["保養專區", "德全有限公司保養專區，建議售價原價。"],
   "/group-buy": ["年菜外帶團圓套組 NT$4,200 起", "德全有限公司富貴金燦年菜，福羊滿堂團圓套組 NT$5,200、羊聚豐年富貴套組 NT$4,200。"],
-  "/fortune-telling": ["線上算命多少錢？算命綜合分析 NT$500", "德全有限公司算命綜合分析 NT$500／次，八字、星宿、星盤，命理分析僅供參考。"],
+  "/fortune-telling": ["線上算命多少錢？算命綜合分析 NT$2,000", "德全有限公司算命綜合分析 NT$2,000／次，八字、星宿、星盤，也可以幫你看身邊的人：誰是你的喜用、誰會給你錢、誰會給你官做、誰要遠離他、誰對你有幫助。命理分析僅供參考。"],
   "/partner": ["分潤怎麼申請？分潤 10%", "德全有限公司分潤 10%，分享專屬連結，只有網站架設參加分潤計劃，其他服務不參與，商家收到匯款後直接結算。"],
   "/partner/admin": ["分潤後台", "登入看專屬連結、訂單與分潤。"],
   "/member": ["會員中心", "德全有限公司會員中心。"],
@@ -103,7 +103,7 @@ export default async function middleware(request) {
   setMeta(/(<meta name="twitter:url" content=")[^"]*(")/, canonical);
   setMeta(/(<meta property="og:image:alt" content=")[^"]*(")/, esc(title));
 
-  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$500／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">分潤</a> <a href="/website-pricing/island">形象網站島 NT$3,000</a> <a href="/media-marketing-pricing/pressrelease">新聞稿撰寫 NT$3,000</a> <a href="/portfolio">作品集</a> <a href="/contact">聯絡我們</a></nav><p>下單前可先加官方 LINE @068udryk 問清楚方案與價格，再下單。價格公開在各服務頁。</p><img src="/images/logo.jpg" alt="德全有限公司品牌 Logo" /></noscript>`;
+  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$2,000／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">分潤</a> <a href="/website-pricing/island">形象網站島 NT$3,000</a> <a href="/media-marketing-pricing/pressrelease">新聞稿撰寫 NT$3,000</a> <a href="/portfolio">作品集</a> <a href="/contact">聯絡我們</a></nav><p>下單前可先加官方 LINE @068udryk 問清楚方案與價格，再下單。價格公開在各服務頁。</p><img src="/images/logo.jpg" alt="德全有限公司品牌 Logo" /></noscript>`;
   html = html.replace("</body>", () => seoText + "</body>");
 
   // 兩頁 SEO 文章的 FAQ 結構化資料（與頁面下方文章內容一致）
@@ -129,7 +129,7 @@ export default async function middleware(request) {
       ["GEO 跟 SEO 差在哪？", "SEO 讓 Google 找得到你，GEO 讓 AI 回答時引用你，AEO 讓問答直接用你的答案。"],
     ],
     "/fortune-telling": [
-      ["算命一次多少錢？", "NT$500／次，算命綜合分析結合八字、星宿、星盤。"],
+      ["算命一次多少錢？", "NT$2,000／次，算命綜合分析結合八字、星宿、星盤，也可以幫你看身邊的人：誰是你的喜用、誰會給你錢、誰會給你官做、誰要遠離他、誰對你有幫助。"],
       ["算命準嗎？", "命理分析僅供參考，人生方向仍取決於自身努力與選擇。"],
     ],
     "/enterprise-security": [

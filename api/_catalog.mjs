@@ -13,7 +13,7 @@ export const serviceCatalog = new Map([
   ['logo-design', ['logo設計', null]],
   ['ad-copy', ['廣告文宣', null]],
   ['press-release', ['新聞稿撰寫', 3000]],
-  ['fortune-telling', ['算命（八字・星宿・星盤多種綜合分析）', 500]],
+  ['fortune-telling', ['算命綜合分析', 2000]],
   ['group-buy-fuyang', ['富貴金燦｜福羊滿堂 團圓套組', 5200]],
   ['group-buy-yangju', ['富貴金燦｜羊聚豐年 富貴套組', 4200]],
   ['media-geo-maintenance-basic', ['網站社群經營+GEO｜基礎季度維護費', 34000]],
