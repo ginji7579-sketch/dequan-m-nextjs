@@ -37,8 +37,8 @@ const PAGES = {
   "/skincare": ["保養專區", "德全有限公司保養專區，建議售價原價。"],
   "/group-buy": ["年菜外帶團圓套組 NT$4,200 起", "德全有限公司富貴金燦年菜，福羊滿堂團圓套組 NT$5,200、羊聚豐年富貴套組 NT$4,200。"],
   "/fortune-telling": ["線上算命多少錢？算命綜合分析 NT$500", "德全有限公司算命綜合分析 NT$500／次，八字、星宿、星盤，命理分析僅供參考。"],
-  "/partner": ["團購主分潤怎麼申請？分潤 10%", "德全有限公司團購主分潤 10%，分享專屬連結，只有網站架設與新聞稿參加分潤計劃，其他服務不參與，商家收到匯款後直接結算。"],
-  "/partner/admin": ["團購主分潤後台", "團購主登入看專屬連結、訂單與分潤。"],
+  "/partner": ["分潤怎麼申請？分潤 10%", "德全有限公司分潤 10%，分享專屬連結，只有網站架設參加分潤計劃，其他服務不參與，商家收到匯款後直接結算。"],
+  "/partner/admin": ["分潤後台", "登入看專屬連結、訂單與分潤。"],
   "/member": ["會員中心", "德全有限公司會員中心。"],
   "/login": ["會員登入", "德全有限公司會員登入。"],
   "/checkout": ["結帳", "德全有限公司線上結帳。"],
@@ -100,7 +100,7 @@ export default async function middleware(request) {
   setMeta(/(<meta name="twitter:url" content=")[^"]*(")/, canonical);
   setMeta(/(<meta property="og:image:alt" content=")[^"]*(")/, esc(title));
 
-  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$500／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">團購主分潤</a> <a href="/website-pricing/island">形象網站島 NT$3,000</a> <a href="/media-marketing-pricing/pressrelease">新聞稿撰寫 NT$3,000</a> <a href="/portfolio">作品集</a> <a href="/contact">聯絡我們</a></nav><p>下單前可先加官方 LINE @068udryk 問清楚方案與價格，再下單。價格公開在各服務頁。</p><img src="/images/logo.jpg" alt="德全有限公司品牌 Logo" /></noscript>`;
+  const seoText = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p>德全有限公司服務與價格：一頁式網站 NT$1,000、形象網站 NT$2,000、形象網站島 NT$3,000、購物網站 NT$10,000、新聞稿撰寫 NT$3,000、新聞稿刊登 46 家媒體 NT$6,000–53,000、算命綜合分析 NT$500／次、企業資安 NT$50,000、年菜套組 NT$4,200 起。官方 LINE @068udryk，LINE ginji7579，電話 0930137329，mail ginji7579@gmail.com。新聞稿刊登以媒體審核與排程為準，命理分析僅供參考。</p><nav><a href="/website-pricing">網站架設費用</a> <a href="/media-marketing-pricing/pressrelease-media">新聞稿刊登價格</a> <a href="/fortune-telling">算命專區</a> <a href="/partner">分潤</a> <a href="/website-pricing/island">形象網站島 NT$3,000</a> <a href="/media-marketing-pricing/pressrelease">新聞稿撰寫 NT$3,000</a> <a href="/portfolio">作品集</a> <a href="/contact">聯絡我們</a></nav><p>下單前可先加官方 LINE @068udryk 問清楚方案與價格，再下單。價格公開在各服務頁。</p><img src="/images/logo.jpg" alt="德全有限公司品牌 Logo" /></noscript>`;
   html = html.replace("</body>", () => seoText + "</body>");
 
   // 兩頁 SEO 文章的 FAQ 結構化資料（與頁面下方文章內容一致）
@@ -143,8 +143,8 @@ export default async function middleware(request) {
     "/group-buy": [["年菜多少錢？","套組 NT$4,200 起、NT$5,200。"]],
     "/skincare": [["保養專區價格？","建議售價原價。"]],
     "/partner": [
-      ["團購主分潤幾成？", "10%，依參加商品實付金額計算，未付款、取消、退款不算。"],
-      ["團購主連結有效多久？", "客人點連結後 30 天內下單都記在你名下，以最後點的連結為準。"],
+      ["分潤幾成？", "10%，依參加商品實付金額計算，未付款、取消、退款不算。"],
+      ["分潤連結有效多久？", "客人點連結後 30 天內下單都記在你名下，以最後點的連結為準。"],
     ],
   };
   if (FAQ[path]) {

@@ -77,7 +77,7 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
     remark: toFsValue(recipient?.remark || ''),
     guest: toFsValue(Boolean(guest)),
     ip: toFsValue(ip || ''),
-    // 團購主分潤：ref 代碼與後端算好的分潤（金額後端算，客人改不了）。
+    // 分潤：ref 代碼與後端算好的分潤（金額後端算，客人改不了）。
     ref: toFsValue(ref || ''),
     commissionRate: toFsValue(commission?.ratePercent || 0),
     commissionEligibleAmount: toFsValue(commission?.eligibleAmount || 0),
@@ -108,7 +108,7 @@ export async function createOrder({ uid, email, idToken, merchantTradeNo, items,
     delete legacy.commissionStatus;
     delete legacy.merchantReceived;
     delete legacy.merchantReceivedAt;
-    legacy.remark = toFsValue(`${recipient?.remark || ''} [團購主:${ref}]`.trim().slice(0, 500));
+    legacy.remark = toFsValue(`${recipient?.remark || ''} [分潤:${ref}]`.trim().slice(0, 500));
     res = await send(legacy);
   }
   if (!res.ok) {
@@ -244,7 +244,7 @@ export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo,
     console.error('[ecpay-callback] order status update failed', { merchantTradeNo, status, httpStatus: res.status });
     return false;
   }
-  // 同步團購主分潤帳本的付款狀態：帳本不存在（無分潤）就跳過，不建幽靈帳本；
+  // 同步分潤帳本的付款狀態：帳本不存在（無分潤）就跳過，不建幽靈帳本；
   // 帳本已是受保護狀態且回呼為失敗時不翻回。
   try {
     const ledgerUrl = `${FS_BASE}/partnerOrders/${encodeURIComponent(merchantTradeNo)}`;
@@ -271,8 +271,8 @@ export async function updateOrderStatus({ uid, merchantTradeNo, status, tradeNo,
   return true;
 }
 
-// 團購主分潤帳本：結帳時寫一筆遮罩版訂單（無客人姓名電話地址），
-// 團購主後台只能讀自己 ref 的帳本。create-only，欄位白名單在 Firestore 規則。
+// 分潤帳本：結帳時寫一筆遮罩版訂單（無客人姓名電話地址），
+// 分潤後台只能讀自己 ref 的帳本。create-only，欄位白名單在 Firestore 規則。
 export async function saveCommissionLedger({ merchantTradeNo, ref, items, totalAmount, commission }) {
   if (!merchantTradeNo || !ref) return false;
   const token = await getAdminAccessToken();

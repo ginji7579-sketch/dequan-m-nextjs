@@ -1,5 +1,5 @@
-// 團購主分潤（最小版）：分潤 10%，依參加商品的實付小計計算。
-// 參加：網站架設全部種類、新聞稿撰寫/刊登。
+// 分潤（最小版）：分潤 10%，依網站架設實付小計計算。
+// 參加：只有網站架設。
 // 其他服務不參與分潤計劃。
 import { FS_BASE, getAdminAccessToken } from './_orders.mjs';
 
@@ -14,11 +14,10 @@ const ELIGIBLE_IDS = new Set([
   'website-special',
   'website-shopping',
   'website-fixedshop',
-  'press-release',
 ]);
 
 export function isCommissionEligible(itemId) {
-  return ELIGIBLE_IDS.has(itemId) || itemId.startsWith('press-release-media-');
+  return ELIGIBLE_IDS.has(itemId);
 }
 
 export function computeCommission(payableItems) {
@@ -32,7 +31,7 @@ export function computeCommission(payableItems) {
 }
 
 // 代碼必須是德全在後台開通的（partnerCodes/{code} 公開可讀、只含啟用狀態，
-// 不含團購主個資）。查不到或未啟用：訂單仍記錄 ref，但分潤先記 0 待人工確認，
+// 不含個資）。查不到或未啟用：訂單仍記錄 ref，但分潤先記 0 待人工確認，
 // 避免客人自己亂填代碼就產生分潤。
 export async function isActivePartnerCode(code) {
   if (!code || !REF_CODE_RE.test(code)) return false;
@@ -46,7 +45,7 @@ export async function isActivePartnerCode(code) {
   }
 }
 
-// 團購主自買檢查：買家登入 email 與該團購主綁定 email（partners/{code}.email，
+// 分潤自買檢查：買家登入 email 與該分潤綁定 email（partners/{code}.email，
 // 後台開通時填的）相同時，回 selfPurchase=true，結帳端應把分潤記 0
 // （建議 status 記 'self-purchase' 以便後台辨識，不要擋下訂單本身）。
 // partners 文件含個資、規則只允許管理員或本人讀，所以這裡用 service
